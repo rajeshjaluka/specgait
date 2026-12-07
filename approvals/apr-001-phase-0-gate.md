@@ -14,9 +14,9 @@ membership: [rajeshjaluka]
 approver: rajeshjaluka
 approver_role: tech-lead
 outcome: approve
-timestamp: YYYY-MM-DDTHH:MM:SSZ
+timestamp: 2026-12-07T16:02:03Z
 evidence:
-  - PR for branch phase-0-foundation
+  - PR #13
 ---
 
 # APR-001 Approval of the Phase 0 foundation
