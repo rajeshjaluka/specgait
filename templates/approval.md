@@ -9,7 +9,7 @@ quorum_policy: "1, overall"   # the quorum and scope in effect when approving
 membership: [rajeshjaluka]    # group members at the time of approval
 approver: rajeshjaluka
 approver_role: tech-lead
-outcome: approve          # approve | reject | request-changes
+outcome: approve          # approve | return | park
 timestamp: YYYY-MM-DDTHH:MM:SSZ
 evidence:                 # pull request, review reports, test results
   - PR #N
@@ -19,7 +19,7 @@ evidence:                 # pull request, review reports, test results
 
 ## Feedback
 
-Required for reject or request-changes. Optional for approve.
+Required for return or park. Optional for approve.
 
 ## Notes
 

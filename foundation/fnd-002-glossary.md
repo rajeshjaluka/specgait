@@ -2,7 +2,7 @@
 id: FND-002
 type: foundation
 title: Domain glossary
-version: 1
+version: 2
 status: proposed
 owner: rajeshjaluka
 ---
@@ -21,7 +21,8 @@ Every term used in an epic, story or assertion must have a row here. Add a sourc
 | Behavioral Assertion | A testable statement of behavior in Given/When/Then form; states what must be true |
 | Problem Context Graph | The map of domain entities and relationships for an epic |
 | Link | A typed relationship between two artifacts: derives from, verifies, implements, supersedes, caused by, or governed by |
-| Status | One of draft, proposed, approved, stale or superseded |
+| Status | One of draft, proposed, approved, stale, superseded or parked |
+| Parked | Set aside for future consideration; kept, never deleted, and can be reactivated to draft. Nothing is rejected outright |
 | Stale | An approved artifact whose upstream artifact has since changed; it needs re-approval or a confirmation that it is unaffected |
 | Superseded | Replaced by a newer approved version and kept for history |
 | Gate | A point where an approval group must approve before work moves on |
@@ -45,7 +46,7 @@ Every term used in an epic, story or assertion must have a row here. Add a sourc
 | Output slot | A named, typed output that a step must produce, such as a document, text or metrics |
 | Connector | An adapter that sends a step's inputs to a target (a model, an agent or a person) and ingests its outputs |
 | Acceptance check | An automated check on an output, such as a schema, eval or threshold, that runs before human review |
-| Feedback | A reviewer's text or document attached to one output version, with an outcome of approve, reject or request changes |
+| Feedback | A reviewer's text or document attached to one output version, with an outcome of approve, return with feedback, or park |
 | Run | One execution of a workflow definition, pinned to the definition version it started on |
 
 ## Terms used in EP-001

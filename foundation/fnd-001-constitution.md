@@ -3,7 +3,7 @@ id: FND-001
 type: foundation
 title: Project constitution
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 ---
 
