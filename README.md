@@ -17,7 +17,7 @@ The **SpecGait** workflow brings the discipline of traditional software engineer
 * **Everything is traceable.** Every artifact links to its parent and children, including agent runs and production signals.
 * **Close the loop.** Production signals create new epics.
 
-### Roles and Resposibilities
+### Roles and Responsibilities
 
 | Roles | Responsibility |
 | ----------- | ----------- |
@@ -30,6 +30,8 @@ The **SpecGait** workflow brings the discipline of traditional software engineer
 | Reviewer Agent | Independent agent that reviews the Coding Agent's work and has not seen how it was produced |
 
 ### Workflow Overview
+
+The full workflow, with every step, gate and cross-cutting rule, is in [docs/workflow.md](docs/workflow.md). That document is the source of truth; this table is a summary.
 
 | Phase | Description |
 | ----------- | ----------- |
