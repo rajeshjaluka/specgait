@@ -3,7 +3,7 @@ id: OQ-003
 type: open-question
 title: Rounding a percentage quorum
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 affects: [BA-001-004-003]

@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Agent cannot approve
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-005]
 ---

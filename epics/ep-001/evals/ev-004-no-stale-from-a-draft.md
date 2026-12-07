@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: No stale from a draft
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-005-003]
 ---

@@ -3,7 +3,7 @@ id: BA-001-004-007
 type: assertion
 title: Show the approval record
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-004]
 governed_by: [FND-002]

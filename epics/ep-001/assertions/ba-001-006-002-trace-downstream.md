@@ -3,7 +3,7 @@ id: BA-001-006-002
 type: assertion
 title: Trace downstream
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-006]
 governed_by: [FND-002]

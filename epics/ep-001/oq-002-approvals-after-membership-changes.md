@@ -3,7 +3,7 @@ id: OQ-002
 type: open-question
 title: Approvals after membership changes
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 affects: [BA-001-004-007]

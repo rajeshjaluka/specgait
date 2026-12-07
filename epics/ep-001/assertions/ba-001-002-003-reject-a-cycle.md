@@ -3,7 +3,7 @@ id: BA-001-002-003
 type: assertion
 title: Reject a cycle
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-002]
 governed_by: [FND-002]

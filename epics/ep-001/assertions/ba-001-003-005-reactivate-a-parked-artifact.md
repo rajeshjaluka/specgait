@@ -3,7 +3,7 @@ id: BA-001-003-005
 type: assertion
 title: Reactivate a parked artifact
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-003]
 governed_by: [FND-002]

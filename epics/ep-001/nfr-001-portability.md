@@ -3,7 +3,7 @@ id: NFR-001
 type: nfr
 title: Portability
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 ---

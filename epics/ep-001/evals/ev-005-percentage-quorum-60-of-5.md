@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Percentage quorum 60 of 5
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-003]
 ---
