@@ -3,7 +3,7 @@ id: BA-001-002-002
 type: assertion
 title: Reject a disallowed link pair
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-002]
 governed_by: [FND-002]

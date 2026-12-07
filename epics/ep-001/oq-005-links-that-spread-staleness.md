@@ -3,7 +3,7 @@ id: OQ-005
 type: open-question
 title: Links that spread staleness
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 affects: [BA-001-005-001, BA-001-005-007]

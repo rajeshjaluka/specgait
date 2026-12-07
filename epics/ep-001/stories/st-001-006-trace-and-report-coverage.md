@@ -3,7 +3,7 @@ id: ST-001-006
 type: story
 title: Trace and report coverage
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 governed_by: [FND-002]

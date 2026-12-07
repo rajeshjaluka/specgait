@@ -3,7 +3,7 @@ id: ST-001-007
 type: story
 title: Keep an append-only history
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 governed_by: [FND-002]

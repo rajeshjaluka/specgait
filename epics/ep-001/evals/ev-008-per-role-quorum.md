@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Per-role quorum
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-004]
 ---

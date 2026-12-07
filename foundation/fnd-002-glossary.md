@@ -3,7 +3,7 @@ id: FND-002
 type: foundation
 title: Domain glossary
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 ---
 

@@ -3,7 +3,7 @@ id: NFR-003
 type: nfr
 title: Fast stale propagation
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 ---

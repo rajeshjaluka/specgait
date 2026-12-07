@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Cycle rejected
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-002-003]
 ---

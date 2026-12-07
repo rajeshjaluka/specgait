@@ -3,7 +3,7 @@ id: NFR-004
 type: nfr
 title: Fast traces
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 ---

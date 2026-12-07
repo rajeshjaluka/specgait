@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Park and reactivate
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-010, BA-001-003-005, BA-001-006-004]
 ---

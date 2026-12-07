@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Returns send a version back to draft
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-008, BA-001-003-002]
 ---

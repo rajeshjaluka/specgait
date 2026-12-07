@@ -3,7 +3,7 @@ id: BA-001-001-001
 type: assertion
 title: Create an artifact
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-001]
 governed_by: [FND-002]
