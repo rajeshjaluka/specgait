@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Stale along a chain
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-005-002]
 ---

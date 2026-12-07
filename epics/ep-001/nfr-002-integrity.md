@@ -3,7 +3,7 @@ id: NFR-002
 type: nfr
 title: Integrity
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 ---

@@ -3,7 +3,7 @@ id: BA-001-005-004
 type: assertion
 title: Confirm a stale version is unaffected
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-005]
 governed_by: [FND-002]

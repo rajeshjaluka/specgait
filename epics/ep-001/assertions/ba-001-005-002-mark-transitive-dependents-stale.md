@@ -3,7 +3,7 @@ id: BA-001-005-002
 type: assertion
 title: Mark transitive dependents stale
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-005]
 governed_by: [FND-002]

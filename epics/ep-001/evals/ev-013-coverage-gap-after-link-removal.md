@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Coverage gap after link removal
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-002-006, BA-001-006-003, BA-001-006-004]
 ---

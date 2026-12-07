@@ -3,7 +3,7 @@ id: BA-001-004-004
 type: assertion
 title: Approve with a per-role quorum
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-004]
 governed_by: [FND-002]

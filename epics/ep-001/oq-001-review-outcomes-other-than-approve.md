@@ -3,7 +3,7 @@ id: OQ-001
 type: open-question
 title: Review outcomes other than approve
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 affects: [BA-001-003-002, BA-001-003-005, BA-001-004-008, BA-001-004-010, BA-001-006-004]

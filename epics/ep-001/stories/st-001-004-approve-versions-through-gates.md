@@ -3,7 +3,7 @@ id: ST-001-004
 type: story
 title: Approve versions through gates
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 governed_by: [FND-002]

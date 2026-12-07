@@ -3,7 +3,7 @@ id: BA-001-004-005
 type: assertion
 title: Reject approval by a non-member or agent
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-004]
 governed_by: [FND-002]

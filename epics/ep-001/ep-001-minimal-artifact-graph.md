@@ -3,7 +3,7 @@ id: EP-001
 type: epic
 title: Minimal artifact graph
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 governed_by: [FND-001, FND-002]
 ---

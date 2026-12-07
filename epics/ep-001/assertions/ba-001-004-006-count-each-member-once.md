@@ -3,7 +3,7 @@ id: BA-001-004-006
 type: assertion
 title: Count each member once
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-001-004]
 governed_by: [FND-002]

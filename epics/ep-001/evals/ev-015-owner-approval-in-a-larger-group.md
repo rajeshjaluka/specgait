@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Owner approval in a larger group
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-009]
 ---

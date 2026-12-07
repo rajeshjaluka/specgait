@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Quorum larger than group
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-001]
 ---
