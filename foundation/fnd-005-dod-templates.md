@@ -3,7 +3,7 @@ id: FND-005
 type: foundation
 title: Definition of Done templates
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 ---
 

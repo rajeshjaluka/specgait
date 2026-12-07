@@ -3,7 +3,7 @@ id: FND-004
 type: foundation
 title: Budgets and security policy
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 ---
 

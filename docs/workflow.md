@@ -217,7 +217,7 @@ Phase 2 kills unviable paths before any code or UI is designed. **Gate:** Busine
 *Draft step 6.* The Business User and Developer review the agent-scored ideas and prioritize the sprint backlog by value, cost, risk and effort.
 
 - **Owner:** Business User and Developer.
-- **Artifact:** Ranked backlog, sprint commitment, and a record of rejected ideas with reasons so they are not re-proposed.
+- **Artifact:** Ranked backlog, sprint commitment, and a record of parked ideas with reasons, so they are not lost and are not re-proposed by accident.
 - **Done when:** both approve the backlog at the Phase 2 gate.
 
 ## Phase 3: Experience Design
@@ -246,7 +246,7 @@ Phase 3 fails fast visually: design low-fidelity first, validate, and build high
 
 - **Owner:** Coding Agent proposes; Business User and Developer confirm.
 - **Artifact:** Down-selection record with rationale.
-- **Done when:** one or two concepts remain and the rejected ones are recorded.
+- **Done when:** one or two concepts remain and the others are parked with reasons.
 
 ### 3.4 High-fidelity design
 
@@ -314,7 +314,7 @@ Phase 4 defines the data contracts, tools and system schemas that the build and 
 
 - **Owner:** Developer.
 - **Artifact:** Approved architecture baseline.
-- **Done when:** the baseline is approved. A rejected or superseded ADR reopens Phase 4 and marks Phase 5 and Phase 6 artifacts that depend on it as stale.
+- **Done when:** the baseline is approved. A returned or superseded ADR reopens Phase 4 and marks Phase 5 and Phase 6 artifacts that depend on it as stale.
 
 ## Phase 5: Test and Eval Design
 
@@ -504,15 +504,16 @@ Every artifact links to its parent and children: Epic, Story, Behavioral Asserti
 
 ### Artifact lifecycle
 
-Every artifact carries a version, an owner, an approver, timestamps and its links, plus one of five statuses.
+Every artifact carries a version, an owner, an approver, timestamps and its links, plus one of six statuses. Nothing is rejected outright: work that is not approved is returned with feedback or parked, so no idea is lost.
 
 | Status | Meaning | Who can change it |
 | --- | --- | --- |
 | Draft | Being written by the owner or the agent | Owner or agent |
-| Proposed | Submitted for review at a gate | Approver (approve or reject) |
+| Proposed | Submitted for review at a gate | Approver (approve, return with feedback, or park) |
 | Approved | Baseline that downstream work builds on | Approver only, through a new version |
 | Stale | An upstream artifact changed; needs re-approval or confirmation that it is unaffected | Owner, then approver |
 | Superseded | Replaced by a newer version; kept for history | Nobody |
+| Parked | Set aside for future consideration; kept and never deleted | Approver parks; owner reactivates to draft |
 
 ### Re-entry triggers
 
@@ -523,7 +524,7 @@ Because the flow is iterative, each change has defined effects. The system marks
 | Behavioral Assertion added or changed | Tests, evals, designs and ADRs that cite it; code that implements it | 1.3, then 1.4 and 5.1 |
 | Non-functional requirement or budget changed | Feasibility scores, ADR budgets, eval thresholds, alert thresholds | 1.5, 2.2, 4.5 |
 | Design changed after sign-off | Prototype, UI tests, affected evals | 3.4, 6.4 |
-| ADR rejected or superseded | Contracts, tests and code built on it | 4.1 or 4.4 |
+| ADR returned or superseded | Contracts, tests and code built on it | 4.1 or 4.4 |
 | Spike or eval misses its kill criterion or threshold | The idea or ADR that depends on it | 2.3 or 4.1 |
 | Incident or drift alert | Golden datasets, possibly assertions | 5.2, or 8.5 then 1.1 |
 | Phase 0 policy or standard changed | In-flight artifacts that cite it | The affected step |
@@ -592,7 +593,7 @@ The product is not limited to software. The core knows only artifacts, links, st
 - **Step contract.** Each step has named, typed input slots and output slots, a connector, acceptance checks and a review gate.
 - **Connector.** An adapter that sends a step's inputs to a model, an agent or a person and ingests the outputs. Connectors are also how SpecGait works with any language or test framework: a connector runs a project's own tooling and reports results in a standard format (for example JUnit XML), so the core never depends on a project's stack.
 - **Acceptance checks** (schemas, evals, thresholds) run on an output before human review.
-- **Review outcomes** are approve, reject or request changes, with feedback attached to one output version.
+- **Review outcomes** are approve, return with feedback, or park, with feedback attached to one output version. There is no reject: no idea is lost.
 
 The artifact graph and gates stay the differentiator. The abstraction is tested by expressing one non-software workflow in the same step contract (open question below).
 
@@ -603,7 +604,7 @@ The manual, file-based version of this workflow runs in the `specgait` repositor
 - One Markdown file per artifact, with a front-matter header (`id`, `type`, `title`, `version`, `status`, `owner` and link fields). Folders stay flat; links, not folders, carry relationships. Files are created as work happens, not as placeholders.
 - IDs are zero-padded to three digits. Stories and assertions are numbered within their parent (`EP-001`, `ST-001-001`, `BA-001-001-001`); other types are numbered globally (`ADR-001`, `EV-001`). IDs are never reused.
 - A status changes only in a pull request, and each approval is a file in `approvals/` (APR prefix). Each agent run is a file in `runs/` (RUN prefix). Both follow the formats in `templates/` and are append-only.
-- Each approver reviews the pull request, then adds their approval file as the last commit on its branch. The pull request is squash-merged, so `main` gets one commit with the changes and the approval. Until the tool exists, approval files are written by hand.
+- Each approver reviews the pull request, then adds their approval file as the last commit on its branch. When quorum is met, that commit also changes the approved artifacts' status from proposed to approved. The pull request is squash-merged, so `main` gets one commit with the changes and the approval. Until the tool exists, approval files are written by hand.
 - The tool itself is built in TypeScript on Node.js LTS, with pnpm and Vitest (FND-001).
 
 ## Open questions and next steps
@@ -640,3 +641,4 @@ One topic is deliberately deferred.
 | Nov 2026 | Gates approved by groups with quorums; Phase 5 at sprint level; Phase 0 may have several owners; regulated domains deferred |
 | Dec 7, 2026 | Moved into the repository as the single workflow description. Added the domain-neutral core, repository conventions, the sixth link type (governed by) and the open questions. Aligned Step 0.3 (autonomy per phase with step overrides) and Step 0.5 (six lane templates) with FND-003 and FND-005. Linked the epic and sprint Definitions of Done. Replaced the overview image with a Mermaid diagram |
 | Dec 7, 2026 | Approval files are added by the approver as the last commit before a squash merge |
+| Dec 7, 2026 | Review outcomes are approve, return with feedback, or park; a sixth status, parked, replaces rejection (EP-001 OQ-001). The approver's last commit also sets the approved artifacts' status to approved |

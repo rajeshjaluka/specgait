@@ -3,7 +3,7 @@ id: FND-003
 type: foundation
 title: Autonomy, approval groups and quorums
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 ---
 
