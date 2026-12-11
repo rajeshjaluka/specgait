@@ -275,6 +275,7 @@ Phase 4 defines the data contracts, tools and system schemas that the build and 
 - **Owner:** Coding Agent.
 - **Artifact:** Options analysis comparing each option against the non-functional requirements, budgets and spike results.
 - **Done when:** at least two viable options are compared, including a simpler non-AI baseline.
+- **Ask first:** who will read or write what this decides, including tools in other languages. The owner reviews the options and chooses before any ADR is written (FND-001 decision rules).
 
 ### 4.2 Threat model and risk review
 
@@ -307,6 +308,7 @@ Phase 4 defines the data contracts, tools and system schemas that the build and 
 - **Owner:** Coding Agent drafts; Developer reviews.
 - **Artifact:** Versioned schemas and contracts, and a budget table.
 - **Done when:** contracts are machine-readable and the sum of component budgets fits the epic's overall budget.
+- **Readable by reviewers:** contracts are written in a compact form with one line per field (TypeSpec in this repository), and machine formats are generated from it.
 
 ### 4.6 Gatekeeper approval
 
@@ -643,3 +645,5 @@ One topic is deliberately deferred.
 | Dec 7, 2026 | Approval files are added by the approver as the last commit before a squash merge |
 | Dec 7, 2026 | ID prefixes added for ideas (IDEA), spike reports (SPK) and sprint scopes (SPR); spikes keep their code and results in `spikes/` (FND-001 version 2) |
 | Dec 11, 2026 | Merging a pull request is the approval; the Coding Agent prepares approval files and handles all git work (lesson L-001 in `docs/lessons.md`) |
+| Dec 11, 2026 | Step 4.1 names who reads or writes the decided formats, and the owner chooses before ADRs are written (lessons L-002, L-003). Phase 4 adds `schemas/`, `workflow/` and `packages/` (FND-001 version 4) |
+| Dec 11, 2026 | Step 4.5 contracts are written for reviewers to read, one line per field, with machine formats generated (lesson L-004) |

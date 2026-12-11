@@ -1,0 +1,37 @@
+# Non-software workflow (EP-001 risk R-2): authoring and approving company policies.
+# It must validate against the same schema as software-engineering.yaml and run through the same core.
+name: policy-documents
+schema_version: 1
+description: Draft a policy from a request, review it with legal and the policy owner, publish it, and revisit it after incidents.
+types:
+  request: { prefix: REQ, id_levels: 1, gate: { phase: intake, group: policy-owner } }
+  policy: { prefix: POL, id_levels: 1, gate: { phase: review, group: legal-and-owner } }
+  clause: { prefix: CL, id_levels: 2, numbered_within: policy, gate: { phase: review, group: legal-and-owner } }
+  training: { prefix: TRN, id_levels: 1, gate: { phase: publish, group: policy-owner } }
+  incident: { prefix: INC, id_levels: 1, gate: { phase: operate, group: policy-owner } }
+links:
+  derives_from:
+    spreads_staleness: true
+    allowed:
+      - { from: policy, to: [request] }
+      - { from: clause, to: [policy] }
+  verifies:
+    spreads_staleness: true
+    allowed:
+      - { from: training, to: [clause] }
+  implements:
+    spreads_staleness: true
+    allowed: []
+  governed_by:
+    spreads_staleness: true
+    allowed:
+      - { from: "*", to: [policy] }
+  supersedes:
+    spreads_staleness: false
+    allowed:
+      - { from: "*", to: [same] }
+  caused_by:
+    spreads_staleness: false
+    allowed:
+      - { from: request, to: [incident] }
+root_types: [request, incident]

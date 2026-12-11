@@ -1,0 +1,59 @@
+# Workflow definition for software engineering (DS-002 section 2, schema: schemas/v1/workflow.schema.json).
+# Approval groups come from FND-003. APR and RUN records are not here: the tool records approvals and runs in history.
+name: software-engineering
+schema_version: 1
+description: The nine-phase AI-assisted software engineering workflow in docs/workflow.md.
+types:
+  foundation: { prefix: FND, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: foundation }
+  epic: { prefix: EP, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
+  story: { prefix: ST, id_levels: 2, numbered_within: epic, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/stories" }
+  assertion: { prefix: BA, id_levels: 3, numbered_within: story, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/assertions" }
+  nfr: { prefix: NFR, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
+  open-question: { prefix: OQ, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
+  idea: { prefix: IDEA, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "epics/ep-{epic}" }
+  spike: { prefix: SPK, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "spikes/spk-{number}" }
+  sprint-scope: { prefix: SPR, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "sprints/sprint-{number}" }
+  design: { prefix: DS, id_levels: 1, gate: { phase: "3", group: business-and-developer }, folder: designs }
+  adr: { prefix: ADR, id_levels: 1, gate: { phase: "4", group: developer }, folder: adrs }
+  eval: { prefix: EV, id_levels: 1, gate: { phase: "5", group: developer }, folder: "epics/ep-{epic}/evals" }
+  increment: { prefix: INC, id_levels: 1, gate: { phase: "6", group: developer } }
+  release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner } }
+  signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner } }
+links:
+  derives_from:
+    spreads_staleness: true
+    allowed:
+      - { from: story, to: [epic] }
+      - { from: assertion, to: [story] }
+      - { from: nfr, to: [epic] }
+      - { from: open-question, to: [epic, story, assertion, design, adr] }
+      - { from: idea, to: [epic] }
+      - { from: spike, to: [idea, epic] }
+      - { from: sprint-scope, to: [epic, idea] }
+      - { from: design, to: [epic, story, idea, sprint-scope, design, spike] }
+      - { from: adr, to: [design, spike, nfr, adr] }
+      - { from: eval, to: [assertion, nfr] }
+      - { from: increment, to: [sprint-scope, story] }
+      - { from: release, to: [increment] }
+  verifies:
+    spreads_staleness: true
+    allowed:
+      - { from: eval, to: [assertion, nfr, design, adr] }
+  implements:
+    spreads_staleness: true
+    allowed:
+      - { from: increment, to: [story, assertion, design, adr] }
+  governed_by:
+    spreads_staleness: true
+    allowed:
+      - { from: "*", to: [foundation] }
+  supersedes:
+    spreads_staleness: false
+    allowed:
+      - { from: "*", to: [same] }
+  caused_by:
+    spreads_staleness: false
+    allowed:
+      - { from: epic, to: [signal] }
+      - { from: open-question, to: ["*"] }
+root_types: [foundation, epic, signal]
