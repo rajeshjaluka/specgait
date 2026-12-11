@@ -1,0 +1,16 @@
+{
+  "name": "@specgait/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "specgait": "./src/main.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@specgait/core": "workspace:*",
+    "commander": "15.1.0"
+  }
+}

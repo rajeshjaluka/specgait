@@ -8,8 +8,8 @@ using JsonSchema;
 @id("urn:specgait:schema:v1")
 namespace SpecGait.V1;
 
-/** Prefix, then one to three zero-padded numbers: EP-001, ST-001-001, BA-001-001-001 */
-@pattern("^[A-Z]{2,6}-[0-9]{3}(-[0-9]{3}){0,2}$")
+/** Prefix, then one to three numbers zero-padded to at least three digits: EP-001, ST-001-001, BA-001-001-001, EV-1000 */
+@pattern("^[A-Z]{2,6}-[0-9]{3,}(-[0-9]{3,}){0,2}$")
 scalar ArtifactId extends string;
 
 /** A GitHub-style user name */

@@ -37,8 +37,8 @@
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "ArtifactId.json",
             "type": "string",
-            "pattern": "^[A-Z]{2,6}-[0-9]{3}(-[0-9]{3}){0,2}$",
-            "description": "Prefix, then one to three zero-padded numbers: EP-001, ST-001-001, BA-001-001-001"
+            "pattern": "^[A-Z]{2,6}-[0-9]{3,}(-[0-9]{3,}){0,2}$",
+            "description": "Prefix, then one to three numbers zero-padded to at least three digits: EP-001, ST-001-001, BA-001-001-001, EV-1000"
         },
         "Name": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -140,11 +140,35 @@
                 "feedback": {
                     "type": "string"
                 },
+                "attachment": {
+                    "type": "string"
+                },
                 "reason": {
                     "type": "string"
                 },
                 "cause": {
                     "$ref": "ArtifactId.json"
+                },
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "quorum_policy": {
+                    "type": "string"
+                },
+                "membership": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Username.json"
+                    }
+                },
+                "evidence": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "parents": {
                     "type": "array",
@@ -559,8 +583,17 @@
                         }
                     ]
                 },
+                "counted": {
+                    "type": "boolean"
+                },
                 "quorum_met": {
                     "type": "boolean"
+                },
+                "short_roles": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Name.json"
+                    }
                 },
                 "marked_stale": {
                     "type": "array",
@@ -572,7 +605,10 @@
             "required": [
                 "artifact",
                 "outcome",
-                "quorum_met"
+                "counted",
+                "quorum_met",
+                "short_roles",
+                "marked_stale"
             ]
         },
         "ImpactResult": {
@@ -583,12 +619,165 @@
                 "would_mark_stale": {
                     "type": "array",
                     "items": {
-                        "$ref": "ArtifactRef.json"
+                        "$ref": "StaleMark.json"
                     }
                 }
             },
             "required": [
                 "would_mark_stale"
+            ]
+        },
+        "StaleMark": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "StaleMark.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "cause": {
+                    "$ref": "ArtifactId.json"
+                },
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "version",
+                "cause",
+                "path"
+            ]
+        },
+        "ShowResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ShowResult.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "status": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "draft"
+                        },
+                        {
+                            "type": "string",
+                            "const": "proposed"
+                        },
+                        {
+                            "type": "string",
+                            "const": "approved"
+                        },
+                        {
+                            "type": "string",
+                            "const": "stale"
+                        },
+                        {
+                            "type": "string",
+                            "const": "superseded"
+                        },
+                        {
+                            "type": "string",
+                            "const": "parked"
+                        }
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "Name.json"
+                },
+                "owner": {
+                    "$ref": "Username.json"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "hash": {
+                    "$ref": "Sha256.json"
+                },
+                "hash_matches": {
+                    "type": "boolean"
+                },
+                "parents": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "LinkView.json"
+                    }
+                },
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "LinkView.json"
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "version",
+                "status",
+                "type",
+                "owner",
+                "content",
+                "hash",
+                "hash_matches",
+                "parents",
+                "children"
+            ]
+        },
+        "LinkView": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "LinkView.json",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "derives_from"
+                        },
+                        {
+                            "type": "string",
+                            "const": "verifies"
+                        },
+                        {
+                            "type": "string",
+                            "const": "implements"
+                        },
+                        {
+                            "type": "string",
+                            "const": "supersedes"
+                        },
+                        {
+                            "type": "string",
+                            "const": "caused_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "governed_by"
+                        }
+                    ]
+                },
+                "id": {
+                    "$ref": "ArtifactId.json"
+                }
+            },
+            "required": [
+                "type",
+                "id"
             ]
         },
         "TraceResult": {
@@ -613,7 +802,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "ArtifactRef.json"
+                            "$ref": "TraceStep.json"
                         }
                     }
                 }
@@ -622,6 +811,52 @@
                 "direction",
                 "chains"
             ]
+        },
+        "TraceStep": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TraceStep.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "link": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "derives_from"
+                        },
+                        {
+                            "type": "string",
+                            "const": "verifies"
+                        },
+                        {
+                            "type": "string",
+                            "const": "implements"
+                        },
+                        {
+                            "type": "string",
+                            "const": "supersedes"
+                        },
+                        {
+                            "type": "string",
+                            "const": "caused_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "governed_by"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "link"
+            ],
+            "description": "One step of a chain; link is null on the starting artifact"
         },
         "CoverageResult": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -648,16 +883,79 @@
                     "$ref": "ArtifactId.json"
                 },
                 "assertions": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "type": "array",
+                    "items": {
+                        "$ref": "AssertionCoverage.json"
+                    }
+                }
+            },
+            "required": [
+                "epic",
+                "assertions"
+            ]
+        },
+        "AssertionCoverage": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AssertionCoverage.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
                 },
-                "verified": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                "verified_by": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
                 },
-                "gaps": {
+                "implemented_by": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "gap": {
+                    "type": "boolean"
+                },
+                "not_implemented": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "verified_by",
+                "implemented_by",
+                "gap",
+                "not_implemented"
+            ]
+        },
+        "ReadinessResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ReadinessResult.json",
+            "type": "object",
+            "properties": {
+                "ready": {
+                    "type": "boolean"
+                },
+                "stale": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "not_approved": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "unverified": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "parked": {
                     "type": "array",
                     "items": {
                         "$ref": "ArtifactId.json"
@@ -665,10 +963,59 @@
                 }
             },
             "required": [
-                "epic",
-                "assertions",
-                "verified",
-                "gaps"
+                "ready",
+                "stale",
+                "not_approved",
+                "unverified",
+                "parked"
+            ]
+        },
+        "ApprovalRecord": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ApprovalRecord.json",
+            "type": "object",
+            "properties": {
+                "approver": {
+                    "$ref": "Username.json"
+                },
+                "role": {
+                    "$ref": "Name.json"
+                },
+                "at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "quorum_policy": {
+                    "type": "string"
+                },
+                "membership": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Username.json"
+                    }
+                },
+                "evidence": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "counted": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "approver",
+                "role",
+                "at",
+                "version",
+                "quorum_policy",
+                "membership",
+                "evidence",
+                "counted"
             ]
         },
         "HistoryResult": {

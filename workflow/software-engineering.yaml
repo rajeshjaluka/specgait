@@ -1,11 +1,12 @@
 # Workflow definition for software engineering (DS-002 section 2, schema: schemas/v1/workflow.schema.json).
+# Each artifact is a folder named by its lowercase ID inside its type's folder, for example epics/ep-001/stories/st-001-001.
 # Approval groups come from FND-003. APR and RUN records are not here: the tool records approvals and runs in history.
 name: software-engineering
 schema_version: 1
 description: The nine-phase AI-assisted software engineering workflow in docs/workflow.md.
 types:
   foundation: { prefix: FND, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: foundation }
-  epic: { prefix: EP, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
+  epic: { prefix: EP, id_levels: 1, gate: { phase: "1", group: business-user }, folder: epics }
   story: { prefix: ST, id_levels: 2, numbered_within: epic, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/stories" }
   assertion: { prefix: BA, id_levels: 3, numbered_within: story, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/assertions" }
   nfr: { prefix: NFR, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
@@ -16,9 +17,9 @@ types:
   design: { prefix: DS, id_levels: 1, gate: { phase: "3", group: business-and-developer }, folder: designs }
   adr: { prefix: ADR, id_levels: 1, gate: { phase: "4", group: developer }, folder: adrs }
   eval: { prefix: EV, id_levels: 1, gate: { phase: "5", group: developer }, folder: "epics/ep-{epic}/evals" }
-  increment: { prefix: INC, id_levels: 1, gate: { phase: "6", group: developer } }
-  release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner } }
-  signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner } }
+  increment: { prefix: INC, id_levels: 1, gate: { phase: "6", group: developer }, folder: increments }
+  release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: releases }
+  signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: signals }
 links:
   derives_from:
     spreads_staleness: true
@@ -31,7 +32,7 @@ links:
       - { from: spike, to: [idea, epic] }
       - { from: sprint-scope, to: [epic, idea] }
       - { from: design, to: [epic, story, idea, sprint-scope, design, spike] }
-      - { from: adr, to: [design, spike, nfr, adr] }
+      - { from: adr, to: [design, spike, nfr, assertion, adr] }
       - { from: eval, to: [assertion, nfr] }
       - { from: increment, to: [sprint-scope, story] }
       - { from: release, to: [increment] }

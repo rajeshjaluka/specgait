@@ -40,17 +40,48 @@ model ArtifactRef {
 model DecideResult {
   artifact:       ArtifactRef;
   outcome:        "approve" | "return" | "park";
+  counted:        boolean;
   quorum_met:     boolean;
-  marked_stale?:  ArtifactRef[];
+  short_roles:    Name[];
+  marked_stale:   ArtifactRef[];
 }
 
 model ImpactResult {
-  would_mark_stale:  ArtifactRef[];
+  would_mark_stale:  StaleMark[];
+}
+
+model StaleMark {
+  id:       ArtifactId;
+  version:  VersionNumber;
+  cause:    ArtifactId;
+  path:     ArtifactId[];
+}
+
+model ShowResult {
+  ...ArtifactRef;
+  type:          Name;
+  owner:         Username;
+  content:       string;
+  hash:          Sha256;
+  hash_matches:  boolean;
+  parents:       LinkView[];
+  children:      LinkView[];
+}
+
+model LinkView {
+  type:  LinkType;
+  id:    ArtifactId;
 }
 
 model TraceResult {
   direction:  "up" | "down";
-  chains:     ArtifactRef[][];
+  chains:     TraceStep[][];
+}
+
+/** One step of a chain; link is null on the starting artifact */
+model TraceStep {
+  id:    ArtifactId;
+  link:  LinkType | null;
 }
 
 model CoverageResult {
@@ -59,9 +90,34 @@ model CoverageResult {
 
 model EpicCoverage {
   epic:        ArtifactId;
-  assertions:  int32;
-  verified:    int32;
-  gaps:        ArtifactId[];
+  assertions:  AssertionCoverage[];
+}
+
+model AssertionCoverage {
+  id:               ArtifactId;
+  verified_by:      ArtifactId[];
+  implemented_by:   ArtifactId[];
+  gap:              boolean;
+  not_implemented:  boolean;
+}
+
+model ReadinessResult {
+  ready:         boolean;
+  stale:         ArtifactId[];
+  not_approved:  ArtifactId[];
+  unverified:    ArtifactId[];
+  parked:        ArtifactId[];
+}
+
+model ApprovalRecord {
+  approver:       Username;
+  role:           Name;
+  at:             utcDateTime;
+  version:        VersionNumber;
+  quorum_policy:  string;
+  membership:     Username[];
+  evidence:       string[];
+  counted:        boolean;
 }
 
 model HistoryResult {

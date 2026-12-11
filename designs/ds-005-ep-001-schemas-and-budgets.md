@@ -2,7 +2,7 @@
 id: DS-005
 type: design
 title: EP-001 schemas and budgets
-version: 1
+version: 2
 status: approved
 owner: rajeshjaluka
 derives_from: [DS-002, ADR-003, ADR-004]
@@ -57,3 +57,7 @@ Latency budgets, for 10,000 artifacts and 50,000 links on a developer laptop, wi
 | **Trace, end to end** (start-up, load, replay, query) | **1,700 ms** | | Fits NFR-004, under 2 s |
 
 Phase 6 adds a benchmark to CI that fails if any end-to-end figure passes its budget. ADR-004 is revisited if load time passes 700 ms.
+
+## Change log
+
+- Version 2 (Phase 5, writing the tests): `ArtifactId` allows numbers longer than three digits (EV-1000 onwards). `HistoryEntry` adds `attachment` (BA-001-004-008), `path` (BA-001-005-002), and `quorum_policy`, `membership` and `evidence` on approvals (BA-001-004-007). The command results add `ShowResult`, `StaleMark`, `TraceStep`, per-assertion `AssertionCoverage`, `ReadinessResult` and `ApprovalRecord`, and `DecideResult` adds `counted` and `short_roles`; the version 1 shapes could not express what BA-001-004-004, BA-001-004-009, BA-001-006-001, BA-001-006-003 and BA-001-006-004 require. The workflow definition gives increments, releases and signals a folder, puts an epic's folder at `epics/ep-NNN`, and lets an ADR derive from an assertion (needed by EV-001). In JSON output fields are snake_case; the TypeScript library uses camelCase.
