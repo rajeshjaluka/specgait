@@ -1,0 +1,172 @@
+// The only module that reads or writes artifact folders (ADR-004 boundary rule).
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import { sha256 } from "./hash.ts";
+import { parseYaml } from "./safe-yaml.ts";
+import { type HistoryEntry, SpecGaitError } from "./types.ts";
+
+export const MAX_VERSION_BYTES = 1_000_000;
+export const MAX_HISTORY_BYTES = 10_000_000;
+const SKIP = new Set(["node_modules", "workflow", "schemas", "packages", "scripts", "templates"]);
+
+export interface VersionHeader {
+  id: string;
+  type: string;
+  title: string;
+  version: number;
+  owner: string;
+}
+
+export interface StoredVersion {
+  number: number;
+  text: string;
+  header: VersionHeader;
+  content: string;
+}
+
+export interface StoredArtifact {
+  id: string;
+  folder: string;
+  versions: StoredVersion[];
+  lines: string[];
+  entries: HistoryEntry[];
+  hasDraft: boolean;
+}
+
+export function versionText(header: VersionHeader, content: string): string {
+  return `---\nid: ${header.id}\ntype: ${header.type}\ntitle: ${header.title}\nversion: ${header.version}\nowner: ${header.owner}\n---\n\n${content}\n`;
+}
+
+/** Splits a Markdown file into its YAML header and its body. */
+export function splitFrontMatter(text: string, where: string): { header: Record<string, unknown>; body: string } {
+  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
+  if (!match) return { header: {}, body: text };
+  const header = parseYaml(match[1] ?? "", where);
+  return {
+    header: (header ?? {}) as Record<string, unknown>,
+    body: (match[2] ?? "").replace(/^\n/, "").replace(/\n$/, ""),
+  };
+}
+
+function findFolders(dir: string, found: string[]): void {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return;
+  }
+  if (names.includes("history.jsonl")) found.push(dir);
+  for (const name of names) {
+    if (name.startsWith(".") || SKIP.has(name)) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) findFolders(path, found);
+  }
+}
+
+function readLimited(path: string, limit: number): string {
+  const size = statSync(path).size;
+  if (size > limit)
+    throw new SpecGaitError("invalid_field", `${path} is larger than ${limit} bytes`, [{ path, rule: "size" }]);
+  return readFileSync(path, "utf8");
+}
+
+export function loadArtifacts(root: string): StoredArtifact[] {
+  const folders: string[] = [];
+  findFolders(root, folders);
+  return folders.map((folder) => loadFolder(root, folder));
+}
+
+function loadFolder(root: string, folder: string): StoredArtifact {
+  const where = relative(root, folder);
+  const versions: StoredVersion[] = [];
+  for (const name of readdirSync(folder)) {
+    const match = /^v(\d+)\.md$/.exec(name);
+    if (!match) continue;
+    const text = readLimited(join(folder, name), MAX_VERSION_BYTES);
+    const { header, body } = splitFrontMatter(text, `${where}/${name}`);
+    versions.push({ number: Number(match[1]), text, header: header as unknown as VersionHeader, content: body });
+  }
+  versions.sort((a, b) => a.number - b.number);
+  const historyText = readLimited(join(folder, "history.jsonl"), MAX_HISTORY_BYTES);
+  const lines = historyText.split("\n").filter((l) => l.length > 0);
+  const entries = lines.map((line, index) => {
+    try {
+      return JSON.parse(line) as HistoryEntry;
+    } catch {
+      throw new SpecGaitError("history_chain_broken", `${where}/history.jsonl line ${index + 1} is not JSON`);
+    }
+  });
+  const id = versions[0]?.header.id ?? where;
+  return { id, folder, versions, lines, entries, hasDraft: existsSync(join(folder, "draft.md")) };
+}
+
+/** Resolves a folder inside the repository and refuses anything outside it (DS-004 T-6). */
+export function insideRepo(root: string, path: string): string {
+  const full = resolve(root, path);
+  const base = resolve(root);
+  if (full !== base && !full.startsWith(base + sep)) {
+    throw new SpecGaitError("invalid_field", `${path} is outside the repository`, [
+      { path: "id", rule: "inside repository" },
+    ]);
+  }
+  return full;
+}
+
+/** Writes a new immutable version file; refuses to overwrite one. Returns its text. */
+export function writeVersion(folder: string, header: VersionHeader, content: string): string {
+  const text = versionText(header, content);
+  if (Buffer.byteLength(text, "utf8") > MAX_VERSION_BYTES) {
+    throw new SpecGaitError("invalid_field", `Content is larger than ${MAX_VERSION_BYTES} bytes`, [
+      { path: "content", rule: "size" },
+    ]);
+  }
+  mkdirSync(folder, { recursive: true });
+  const path = join(folder, `v${header.version}.md`);
+  if (existsSync(path)) throw new SpecGaitError("invalid_field", `${path} already exists; versions are immutable`);
+  writeFileSync(path, text);
+  return text;
+}
+
+/** Appends one history line, chained to the last line on disk. Never rewrites earlier lines. */
+export function appendHistory(folder: string, entry: Omit<HistoryEntry, "seq" | "prev">): HistoryEntry {
+  mkdirSync(folder, { recursive: true });
+  const path = join(folder, "history.jsonl");
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const existing = text.split("\n").filter((l) => l.length > 0);
+  const last = existing.at(-1);
+  const written = {
+    seq: existing.length + 1,
+    ...entry,
+    prev: last === undefined ? null : sha256(last),
+  } as HistoryEntry;
+  const separator = text.length > 0 && !text.endsWith("\n") ? "\n" : "";
+  appendFileSync(path, `${separator}${JSON.stringify(written)}\n`);
+  return written;
+}
+
+export const draftPath = (folder: string) => join(folder, "draft.md");
+
+export function writeDraftIfMissing(folder: string, text: string): string {
+  const path = draftPath(folder);
+  if (!existsSync(path)) writeFileSync(path, text);
+  return path;
+}
+
+export function readDraft(folder: string): string | undefined {
+  const path = draftPath(folder);
+  return existsSync(path) ? readLimited(path, MAX_VERSION_BYTES) : undefined;
+}
+
+export function removeDraft(folder: string): void {
+  const path = draftPath(folder);
+  if (existsSync(path)) unlinkSync(path);
+}
