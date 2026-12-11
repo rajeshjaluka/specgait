@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { type Group, loadGroups } from "./groups.ts";
+import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
+import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
 import { requireTransition } from "./lifecycle.ts";
@@ -20,9 +21,12 @@ import {
 } from "./storage.ts";
 import {
   type Actor,
+  type ApprovalRecord,
   type ArtifactRef,
   type CheckResult,
   type CreateInput,
+  type DecideInput,
+  type DecideResult,
   type FieldProblem,
   type HistoryEntry,
   type LinkType,
@@ -347,8 +351,97 @@ export class FileRepo implements Repo {
     appendHistory(state.stored.folder, { ...actorFields(actor), action: "submitted", version: current.number });
     return ref(this.load().get(id));
   }
-  async decide(): Promise<never> {
-    notImplemented("decide (ST-001-004)");
+  /**
+   * Approve, return or park (ST-001-004). Agents never decide (BA-001-004-005). A vote is recorded with the
+   * policy and membership in force (BA-001-004-007); the tally is recomputed now, and only the vote that
+   * completes the quorum carries quorum_met (DS-005 v3). The owner may park their own draft directly.
+   */
+  async decide(id: string, input: DecideInput): Promise<DecideResult> {
+    const { outcome, actor } = input;
+    const snap = this.load();
+    const state = snap.get(id);
+    const current = latest(state);
+    if (actor.kind === "agent") {
+      throw new SpecGaitError("agent_cannot_decide", `An agent cannot ${outcome} ${id}; a group member must`, [
+        { path: "actor", rule: "user" },
+      ]);
+    }
+    const action = VOTE_ACTION[outcome];
+    if (!action)
+      throw new SpecGaitError("invalid_field", `Unknown outcome ${outcome}`, [
+        { path: "outcome", rule: "approve, return or park" },
+      ]);
+    const target = outcome === "approve" ? "approved" : outcome === "return" ? "draft" : "parked";
+    requireTransition(id, current.number, current.status, target);
+    if (outcome === "return" && !input.feedback?.trim() && !input.attachment) {
+      throw new SpecGaitError("invalid_field", "A return needs feedback: text or an attached document", [
+        { path: "feedback", rule: "required" },
+      ]);
+    }
+    if (outcome === "park" && !input.reason?.trim()) {
+      throw new SpecGaitError("invalid_field", "Parking needs a reason", [{ path: "reason", rule: "required" }]);
+    }
+    const details = {
+      ...actorFields(actor),
+      role: input.role,
+      action,
+      version: current.number,
+      ...(input.feedback ? { feedback: input.feedback } : {}),
+      ...(input.attachment ? { attachment: input.attachment } : {}),
+      ...(input.reason ? { reason: input.reason } : {}),
+      ...(input.evidence?.length ? { evidence: input.evidence } : {}),
+    };
+    if (current.status === "draft") {
+      // Only parking can leave draft here (draft to proposed is submit). The owner parks their own idea.
+      if (actor.name !== state.owner) {
+        throw new SpecGaitError("not_a_member", `Only the owner ${state.owner} can park ${id} while it is a draft`, [
+          { path: "actor", rule: "owner" },
+        ]);
+      }
+      appendHistory(state.stored.folder, { ...details, counted: true, quorum_met: true });
+      return {
+        artifact: ref(this.load().get(id)),
+        outcome,
+        counted: true,
+        quorumMet: true,
+        shortRoles: [],
+        markedStale: [],
+      };
+    }
+    const groupName = snap.workflow.type(state.type)?.gate?.group;
+    const group = groupName ? snap.groups.get(groupName) : undefined;
+    if (!group) {
+      throw new SpecGaitError(
+        "not_a_member",
+        `No approval group ${groupName ?? "(none)"} for ${state.type} in FND-003`,
+      );
+    }
+    if (!group.members.some((m) => m.name === actor.name && m.role === input.role)) {
+      throw new SpecGaitError("not_a_member", `${actor.name} is not a ${input.role} in group ${group.name}`, [
+        { path: "actor", rule: `member of ${group.name}`, allowed: group.members.map((m) => `${m.name} (${m.role})`) },
+      ]);
+    }
+    if (outcome === "approve") this.requireParent(snap, state);
+    const counted = counts(group, state.owner, actor.name);
+    const votes = currentVotes(state.stored.entries, current.number, {
+      actor: actor.name,
+      role: input.role,
+      action,
+      counted,
+    });
+    const { met, shortRoles } = tally(group, votes, action);
+    if (met && outcome === "approve" && state.versions.some((v) => v.status === "approved" || v.status === "stale")) {
+      // A new baseline replaces an old one, which marks dependents stale (ST-001-005). Nothing is written until then.
+      notImplemented("re-approving with staleness (ST-001-005)");
+    }
+    appendHistory(state.stored.folder, {
+      ...details,
+      quorum_policy: policy(group),
+      membership: people(group),
+      counted,
+      quorum_met: met,
+    });
+    return { artifact: ref(this.load().get(id)), outcome, counted, quorumMet: met, shortRoles, markedStale: [] };
   }
   /**
    * Parked to draft, by the owner only (BA-001-003-005). Earlier outcomes and feedback stay in history;
@@ -385,11 +478,26 @@ export class FileRepo implements Repo {
   async readiness(): Promise<never> {
     notImplemented("readiness (ST-001-006)");
   }
-  async approvals(): Promise<never> {
-    notImplemented("approvals (ST-001-004)");
+  /** The approval records for one version, as recorded at the time (BA-001-004-007). */
+  async approvals(id: string, version: number): Promise<ApprovalRecord[]> {
+    return this.load()
+      .get(id)
+      .stored.entries.filter((e) => e.action === "approved" && e.version === version)
+      .map((e) => ({
+        approver: e.actor,
+        role: e.role ?? "",
+        at: e.at,
+        version,
+        quorumPolicy: e.quorum_policy ?? "",
+        membership: e.membership ?? [],
+        evidence: e.evidence ?? [],
+        counted: e.counted !== false,
+      }));
   }
-  async parked(): Promise<never> {
-    notImplemented("parked (ST-001-004)");
+
+  /** Artifacts whose latest version is parked (BA-001-004-010). */
+  async parked(): Promise<ArtifactRef[]> {
+    return [...this.load().artifacts.values()].filter((a) => latest(a).status === "parked").map((a) => ref(a));
   }
   /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
   async check(): Promise<CheckResult> {

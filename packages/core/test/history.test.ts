@@ -1,5 +1,5 @@
 // ST-001-007 Keep an append-only history, and the ADR-002 merge driver
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { mergeHistory } from "@specgait/core";
 import { describe, expect, it } from "vitest";
@@ -98,7 +98,9 @@ describe("ADR-002 history merge driver", () => {
     await repo.submit(assertion, RJ);
     await approve(repo, assertion, RJ.name, "business-user");
     const ours = readFileSync(assertionHistory(repo.path), "utf8");
+    // Switch to the other branch: its history is the base and it has no v2.md yet.
     writeFileSync(assertionHistory(repo.path), base);
+    rmSync(join(assertionHistory(repo.path), "../v2.md"));
     await saveContent(repo, assertion, "theirs");
     await repo.submit(assertion, RJ);
     await approve(repo, assertion, RJ.name, "business-user");

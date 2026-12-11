@@ -86,11 +86,12 @@ export function parseGroups(content: string): Map<string, Group> {
   return groups;
 }
 
-/** Groups from the newest approved FND-003 version (newest version until the lifecycle is built). */
+/** Groups from the newest approved (or stale) FND-003 version, else its newest version. */
 export function loadGroups(artifacts: Map<string, ArtifactState>): Map<string, Group> {
   const fnd = artifacts.get(GROUPS_ARTIFACT);
   if (!fnd) return new Map();
-  const approved = [...fnd.versions].reverse().find((v) => v.status === "approved") ?? fnd.versions.at(-1);
+  const approved =
+    [...fnd.versions].reverse().find((v) => v.status === "approved" || v.status === "stale") ?? fnd.versions.at(-1);
   const stored = fnd.stored.versions.find((v) => v.number === approved?.number);
   return parseGroups(stored?.content ?? "");
 }
