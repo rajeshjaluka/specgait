@@ -3,7 +3,7 @@ id: BA-002-004-001
 type: assertion
 title: Show quorum status
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-004]
 governed_by: [FND-002]

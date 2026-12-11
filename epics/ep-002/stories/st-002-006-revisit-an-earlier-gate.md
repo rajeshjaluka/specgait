@@ -3,7 +3,7 @@ id: ST-002-006
 type: story
 title: Revisit an earlier gate
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 governed_by: [FND-002]

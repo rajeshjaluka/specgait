@@ -3,7 +3,7 @@ id: NFR-008
 type: nfr
 title: Responsive views
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 ---

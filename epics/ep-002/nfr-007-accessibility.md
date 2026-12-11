@@ -3,7 +3,7 @@ id: NFR-007
 type: nfr
 title: Accessibility
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 ---

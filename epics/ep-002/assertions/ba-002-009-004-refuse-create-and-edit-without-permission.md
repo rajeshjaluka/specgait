@@ -3,7 +3,7 @@ id: BA-002-009-004
 type: assertion
 title: Refuse create and edit without permission
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-009]
 governed_by: [FND-002]

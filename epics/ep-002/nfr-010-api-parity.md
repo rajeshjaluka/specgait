@@ -3,7 +3,7 @@ id: NFR-010
 type: nfr
 title: API parity
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 ---

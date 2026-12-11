@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Locked while under review
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-005-003]
 ---

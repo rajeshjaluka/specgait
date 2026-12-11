@@ -3,7 +3,7 @@ id: OQ-010
 type: open-question
 title: Where it runs
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 affects: [NFR-008, BA-002-008-001]

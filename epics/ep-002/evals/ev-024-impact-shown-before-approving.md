@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Impact shown before approving
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-002-005]
 ---

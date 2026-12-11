@@ -3,7 +3,7 @@ id: ST-002-008
 type: story
 title: Sign in with a known identity
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 governed_by: [FND-002]

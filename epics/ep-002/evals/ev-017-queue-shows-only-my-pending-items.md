@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Queue shows only my pending items
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-001-001, BA-002-001-002]
 ---

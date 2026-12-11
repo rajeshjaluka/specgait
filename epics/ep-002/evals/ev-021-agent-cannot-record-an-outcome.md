@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Agent cannot record an outcome
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-003-005]
 ---

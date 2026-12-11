@@ -3,7 +3,7 @@ id: BA-002-003-007
 type: assertion
 title: Keep the review log append-only
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-003]
 governed_by: [FND-002]

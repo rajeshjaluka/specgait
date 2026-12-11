@@ -3,7 +3,7 @@ id: BA-002-007-002
 type: assertion
 title: Reactivate from the list
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-007]
 governed_by: [FND-002]

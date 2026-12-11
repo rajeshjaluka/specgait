@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Feedback is incorporated and traced
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-005-001, BA-002-005-002, BA-002-005-004]
 ---

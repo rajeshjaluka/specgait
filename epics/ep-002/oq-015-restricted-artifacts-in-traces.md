@@ -3,7 +3,7 @@ id: OQ-015
 type: open-question
 title: Restricted artifacts in traces
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 affects: [BA-002-009-003]

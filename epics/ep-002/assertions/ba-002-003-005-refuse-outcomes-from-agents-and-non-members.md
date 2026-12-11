@@ -3,7 +3,7 @@ id: BA-002-003-005
 type: assertion
 title: Refuse outcomes from agents and non-members
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-003]
 governed_by: [FND-002]

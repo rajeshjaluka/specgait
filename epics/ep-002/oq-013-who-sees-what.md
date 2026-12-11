@@ -3,7 +3,7 @@ id: OQ-013
 type: open-question
 title: Who sees what
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 affects: [BA-002-008-002]

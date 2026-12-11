@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Changes since the baseline
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-002-002]
 ---

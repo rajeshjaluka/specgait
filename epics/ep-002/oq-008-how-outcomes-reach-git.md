@@ -3,7 +3,7 @@ id: OQ-008
 type: open-question
 title: How outcomes reach git
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 affects: [BA-002-003-001, BA-002-003-002, BA-002-003-003]
