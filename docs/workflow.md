@@ -607,6 +607,7 @@ The manual, file-based version of this workflow runs in the `specgait` repositor
 - IDs are zero-padded to three digits. Stories and assertions are numbered within their parent (`EP-001`, `ST-001-001`, `BA-001-001-001`); other types are numbered globally (`ADR-001`, `EV-001`). IDs are never reused.
 - A status changes only in a pull request, and each approval is a file in `approvals/` (APR prefix). Each agent run is a file in `runs/` (RUN prefix). Both follow the formats in `templates/` and are append-only.
 - Merging a pull request is the approver's decision. The Coding Agent opens each pull request with the approval file and the new statuses already in it, so the approver only reviews and clicks merge; the record takes effect only on merge, with the merge time as its timestamp. To return or park instead, the approver comments on the pull request. The Coding Agent handles branches, commits and pull requests, one at a time from the latest `main`. Until the tool exists, approval files are kept in `approvals/`.
+- A branch is deleted as soon as its pull request merges (the repository deletes head branches automatically). Only `main` and branches with open pull requests remain. After a merge, `git fetch --prune` removes the local copies (lesson L-005).
 - The tool itself is built in TypeScript on Node.js LTS, with pnpm and Vitest (FND-001).
 
 ## Open questions and next steps
@@ -647,3 +648,4 @@ One topic is deliberately deferred.
 | Dec 11, 2026 | Merging a pull request is the approval; the Coding Agent prepares approval files and handles all git work (lesson L-001 in `docs/lessons.md`) |
 | Dec 11, 2026 | Step 4.1 names who reads or writes the decided formats, and the owner chooses before ADRs are written (lessons L-002, L-003). Phase 4 adds `schemas/`, `workflow/` and `packages/` (FND-001 version 4) |
 | Dec 11, 2026 | Step 4.5 contracts are written for reviewers to read, one line per field, with machine formats generated (lesson L-004) |
+| Dec 11, 2026 | Branches are deleted when their pull request merges (lesson L-005) |

@@ -17,3 +17,5 @@ governed_by: [FND-001, FND-003]
 **Why.** Review quality drops sharply past about 200 to 400 changed lines per review (SmartBear's study at Cisco), and AI agents produce code faster than people can review it. A gate nobody reads is the failure SpecGait exists to prevent.
 
 **Ideas.** IDEA-006.
+
+**Stories (draft).** ST-003-001 Clean up branches after merge.
