@@ -25,6 +25,8 @@ model HistoryEntry {
   quorum_policy?:  string;
   membership?:     Username[];
   evidence?:       string[];
+  counted?:        boolean;
+  quorum_met?:     boolean;
   parents?:   Sha256[];
   fork?:      Sha256;
   prev:       Sha256 | null;

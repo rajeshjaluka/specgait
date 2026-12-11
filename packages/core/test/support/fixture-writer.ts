@@ -88,6 +88,8 @@ export function approvedEvents(
       actor: approval.actor ?? owner,
       quorum_policy: approval.policy,
       membership: approval.membership,
+      counted: true,
+      quorum_met: true,
     },
   ];
 }

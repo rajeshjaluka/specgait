@@ -2,7 +2,7 @@
 id: DS-005
 type: design
 title: EP-001 schemas and budgets
-version: 2
+version: 3
 status: approved
 owner: rajeshjaluka
 derives_from: [DS-002, ADR-003, ADR-004]
@@ -27,7 +27,7 @@ Rebuild with `tsp compile schemas/src/main.tsp --config schemas/tspconfig.yaml`;
 
 **Rules checked in `packages/core`, not in the schema** (each gets a Phase 5 test):
 
-- Which fields each history action needs: `created` and `saved` need `version` and `hash`; `linked` and `unlinked` need `link` and `target`; `returned` needs `feedback`; `parked` needs `reason`; `marked_stale` needs `cause`; `merged` needs two `parents` and a `fork`.
+- Which fields each history action needs: `created` and `saved` need `version` and `hash`; `linked` and `unlinked` need `link` and `target`; `returned` needs `feedback`; `parked` needs `reason`; `marked_stale` needs `cause`; `merged` needs two `parents` and a `fork`. An `approved`, `returned` or `parked` vote records `counted` (whether it counted towards the quorum) and, on the vote that completed the quorum, `quorum_met: true`. Only a vote with `quorum_met: true` changes the status when history is replayed. An owner parking their own draft records `quorum_met: true` because no group vote is needed. The tally is recomputed only when a new vote is recorded, never on load: it counts each member's latest vote since the version was submitted (a later vote replaces an earlier one), against the group as it is at that moment. Once a version is approved it is the baseline, and a change of mind needs a new version.
 - `approved`, `returned`, `parked` and `confirmed` are never `kind: agent`, and need a `role`. An agent entry needs `agent`.
 - A `--json` result has `result` when `ok` is true and `error` when it is false.
 - Cycles, quorum, allowed link pairs between real artifacts, and the hash chain.
@@ -61,3 +61,4 @@ Phase 6 adds a benchmark to CI that fails if any end-to-end figure passes its bu
 ## Change log
 
 - Version 2 (Phase 5, writing the tests): `ArtifactId` allows numbers longer than three digits (EV-1000 onwards). `HistoryEntry` adds `attachment` (BA-001-004-008), `path` (BA-001-005-002), and `quorum_policy`, `membership` and `evidence` on approvals (BA-001-004-007). The command results add `ShowResult`, `StaleMark`, `TraceStep`, per-assertion `AssertionCoverage`, `ReadinessResult` and `ApprovalRecord`, and `DecideResult` adds `counted` and `short_roles`; the version 1 shapes could not express what BA-001-004-004, BA-001-004-009, BA-001-006-001, BA-001-006-003 and BA-001-006-004 require. The workflow definition gives increments, releases and signals a folder, puts an epic's folder at `epics/ep-NNN`, and lets an ADR derive from an assertion (needed by EV-001). In JSON output fields are snake_case; the TypeScript library uses camelCase.
+- Version 3 (Phase 6, ST-001-003): `HistoryEntry` adds `counted` and `quorum_met` on review votes, so status is a pure replay of history and each decision stays fixed under the group membership in force when it was made (BA-001-004-007). The owner chose this option on 2026-12-11. Recomputing quorum from FND-003 on every load was rejected because a later membership change could flip past approvals. The test fixtures add `counted: true, quorum_met: true` to their approvals; no test was removed or weakened.

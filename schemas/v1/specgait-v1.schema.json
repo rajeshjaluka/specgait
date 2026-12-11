@@ -170,6 +170,12 @@
                         "type": "string"
                     }
                 },
+                "counted": {
+                    "type": "boolean"
+                },
+                "quorum_met": {
+                    "type": "boolean"
+                },
                 "parents": {
                     "type": "array",
                     "items": {

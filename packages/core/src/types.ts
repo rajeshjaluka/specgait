@@ -154,6 +154,10 @@ export interface HistoryEntry {
   quorum_policy?: string;
   membership?: string[];
   evidence?: string[];
+  /** On an approve, return or park vote: whether it counted towards the quorum (DS-005 v3). */
+  counted?: boolean;
+  /** On the vote that completed the quorum, true: only then does the status change (DS-005 v3). */
+  quorum_met?: boolean;
   parents?: string[];
   fork?: string;
   prev: string | null;
