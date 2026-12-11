@@ -1,0 +1,8 @@
+# Builds schemas/v1/*.json from schemas/src/*.tsp (ADR-003). Do not edit the JSON by hand.
+emit:
+  - "@typespec/json-schema"
+options:
+  "@typespec/json-schema":
+    emitter-output-dir: "{project-root}/v1"
+    file-type: json
+    bundleId: "specgait-v1.schema.json"

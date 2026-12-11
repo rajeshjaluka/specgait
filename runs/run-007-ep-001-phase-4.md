@@ -8,11 +8,11 @@ step: "4.1-4.5"
 epic: EP-001
 triggered_by: rajeshjaluka
 started: 2026-12-11T17:38:00Z
-finished: 2026-12-11T18:25:00Z
+finished: 2026-12-11T19:30:00Z
 inputs: [DS-002@2, SPK-001@1, SPR-001@1, NFR-001@1, NFR-002@1, NFR-003@1, NFR-004@1, NFR-005@1, FND-001@3, FND-003@1, FND-004@1]
-outputs: [DS-003@2, ADR-001@1, ADR-002@1, ADR-003@1, ADR-004@1, DS-002@3, DS-004@1, DS-005@1, FND-001@4]
-tokens_in: 90000
-tokens_out: 25000
+outputs: [DS-003@2, ADR-001@1, ADR-002@1, ADR-003@2, ADR-004@1, DS-002@3, DS-004@1, DS-005@1, FND-001@4]
+tokens_in: 130000
+tokens_out: 35000
 cost_usd: null
 measured: false
 ---
@@ -29,9 +29,11 @@ measured: false
 - Added a non-software workflow definition as the response to EP-001 risk R-2, which was due before Phase 4.
 - Set component latency budgets so both end-to-end figures sit under NFR-003 and NFR-004.
 
+- At review the owner found the hand-written JSON Schema too verbose; offered three options, and the owner chose TypeSpec as the source with JSON Schema generated (ADR-003 version 2, lesson L-004).
+
 ## Checks run
 
-- All four schemas compile with ajv (draft 2020-12), both workflow definitions validate, and sample history entries pass or fail as expected (an agent approval is refused).
+- The TypeSpec sources compile with TypeSpec 1.19; the generated JSON Schema loads in ajv; both workflow definitions validate; sample entries pass, and an unknown field and a path-traversal ID are refused.
 
 ## Measurement note
 

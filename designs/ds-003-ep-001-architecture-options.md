@@ -73,7 +73,7 @@ Every PR is a branch. If two open branches both add entries to the same artifact
 
 **Review discussion.** The owner noted that SpecGait is used to build applications in any programming language, so tools in Python, Java or Go must be able to validate SpecGait files against the original schema, not an export that may be weaker. That made the language-neutral schema the better source of truth; TypeScript types are generated from it and CI fails if they drift. Recommendation changed to B.
 
-**Owner's choice: B.**
+**Owner's choice: B.** At the Phase 4 review the owner also asked for schemas reviewers can read, and chose TypeSpec as the written source with JSON Schema generated from it (ADR-003 version 2).
 
 ## Decision 4: Loading the graph for each command
 

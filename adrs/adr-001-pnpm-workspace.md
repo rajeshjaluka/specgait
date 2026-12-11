@@ -35,7 +35,7 @@ flowchart LR
   cli --> core[packages/core<br/>DS-002 library API]
   core --> storage[storage module<br/>only code that touches files]
   storage --> files[(artifact folders<br/>vN.md + history.jsonl)]
-  core --> schemas[(schemas/*.schema.json)]
+  core --> schemas[(schemas/v1 JSON Schema<br/>built from TypeSpec)]
   workflow[(workflow/*.yaml)] --> core
   fnd3[(FND-003 approval groups)] --> core
 ```

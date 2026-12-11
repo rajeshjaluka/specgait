@@ -13,16 +13,24 @@ governed_by: [FND-001, FND-004]
 
 ## Schemas
 
-Machine-readable contracts, JSON Schema draft 2020-12, the source of truth under ADR-003. Every file validates with ajv today.
+Written in TypeSpec under ADR-003 version 2: read the `.tsp` files to review. `schemas/v1/specgait-v1.schema.json` is generated from them (JSON Schema draft 2020-12) for tools in any language, and is never edited by hand.
 
-| File | `$id` | Defines | From |
-| --- | --- | --- | --- |
-| `schemas/v1/version-header.schema.json` | `urn:specgait:schema:v1:version-header` | Header of a `vN.md` version file; the ID pattern (also blocks path traversal, DS-004 T-6) | DS-002 §1 |
-| `schemas/v1/history-entry.schema.json` | `urn:specgait:schema:v1:history-entry` | One `history.jsonl` line, the fields each action needs, the `merged` entry, and the rule that approve, return, park and confirm entries are never `kind: agent` | DS-002 §1, ADR-002 |
-| `schemas/v1/workflow.schema.json` | `urn:specgait:schema:v1:workflow` | A workflow definition: types, ID levels, gates, allowed link pairs, which links spread staleness, root types | DS-002 §2 |
-| `schemas/v1/cli-result.schema.json` | `urn:specgait:schema:v1:cli-result` | The `--json` envelope, error codes and `fields`, and result shapes per command | DS-002 §5 |
+| File to review | Models | From |
+| --- | --- | --- |
+| `schemas/src/common.tsp` | `ArtifactId` (also blocks path traversal, DS-004 T-6), `Username`, `Sha256`, `Name`, `VersionNumber`, statuses, link types | FND-001, DS-002 |
+| `schemas/src/version-header.tsp` | `VersionHeader`: header of a `vN.md` version file | DS-002 §1 |
+| `schemas/src/history-entry.tsp` | `HistoryEntry` and `Action`: one `history.jsonl` line, including `merged` | DS-002 §1, ADR-002 |
+| `schemas/src/workflow.tsp` | `Workflow`, `ArtifactType`, `Gate`, `Links`, `LinkRule`, `AllowedPair` | DS-002 §2 |
+| `schemas/src/cli-result.tsp` | `CliResult`, `CliError`, `ErrorCode`, and the result of each command | DS-002 §5 |
 
-Rules a schema cannot express (cycles, quorum, allowed link pairs between real artifacts, the hash chain) are checked by `packages/core` and covered by the Phase 5 tests.
+Rebuild with `tsp compile schemas/src/main.tsp --config schemas/tspconfig.yaml`; Phase 6 adds this as `pnpm build:schemas` with a CI check that the generated file is current.
+
+**Rules checked in `packages/core`, not in the schema** (each gets a Phase 5 test):
+
+- Which fields each history action needs: `created` and `saved` need `version` and `hash`; `linked` and `unlinked` need `link` and `target`; `returned` needs `feedback`; `parked` needs `reason`; `marked_stale` needs `cause`; `merged` needs two `parents` and a `fork`.
+- `approved`, `returned`, `parked` and `confirmed` are never `kind: agent`, and need a `role`. An agent entry needs `agent`.
+- A `--json` result has `result` when `ok` is true and `error` when it is false.
+- Cycles, quorum, allowed link pairs between real artifacts, and the hash chain.
 
 **Workflow definitions:**
 

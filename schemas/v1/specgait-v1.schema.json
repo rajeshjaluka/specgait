@@ -1,0 +1,733 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "specgait-v1.schema.json",
+    "$defs": {
+        "VersionHeader": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "VersionHeader.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "type": {
+                    "$ref": "Name.json"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "owner": {
+                    "$ref": "Username.json"
+                }
+            },
+            "required": [
+                "id",
+                "type",
+                "title",
+                "version",
+                "owner"
+            ],
+            "description": "Front matter of an immutable version file vN.md. Status and links live in history.jsonl.",
+            "additionalProperties": false
+        },
+        "ArtifactId": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ArtifactId.json",
+            "type": "string",
+            "pattern": "^[A-Z]{2,6}-[0-9]{3}(-[0-9]{3}){0,2}$",
+            "description": "Prefix, then one to three zero-padded numbers: EP-001, ST-001-001, BA-001-001-001"
+        },
+        "Name": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Name.json",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Lowercase name such as \"story\" or \"tech-lead\""
+        },
+        "VersionNumber": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "VersionNumber.json",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+        },
+        "Username": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Username.json",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "A GitHub-style user name"
+        },
+        "HistoryEntry": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "HistoryEntry.json",
+            "type": "object",
+            "properties": {
+                "seq": {
+                    "$ref": "VersionNumber.json"
+                },
+                "at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "actor": {
+                    "$ref": "Username.json"
+                },
+                "kind": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "user"
+                        },
+                        {
+                            "type": "string",
+                            "const": "agent"
+                        }
+                    ]
+                },
+                "agent": {
+                    "type": "string"
+                },
+                "step": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "Name.json"
+                },
+                "action": {
+                    "$ref": "Action.json"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "hash": {
+                    "$ref": "Sha256.json"
+                },
+                "link": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "derives_from"
+                        },
+                        {
+                            "type": "string",
+                            "const": "verifies"
+                        },
+                        {
+                            "type": "string",
+                            "const": "implements"
+                        },
+                        {
+                            "type": "string",
+                            "const": "supersedes"
+                        },
+                        {
+                            "type": "string",
+                            "const": "caused_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "governed_by"
+                        }
+                    ]
+                },
+                "target": {
+                    "$ref": "ArtifactId.json"
+                },
+                "feedback": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "cause": {
+                    "$ref": "ArtifactId.json"
+                },
+                "parents": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Sha256.json"
+                    }
+                },
+                "fork": {
+                    "$ref": "Sha256.json"
+                },
+                "prev": {
+                    "anyOf": [
+                        {
+                            "$ref": "Sha256.json"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "seq",
+                "at",
+                "actor",
+                "kind",
+                "action",
+                "prev"
+            ],
+            "description": "One line of history.jsonl. Which fields each action needs is checked by core (DS-005).",
+            "additionalProperties": false
+        },
+        "Action": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Action.json",
+            "type": "string",
+            "enum": [
+                "created",
+                "saved",
+                "linked",
+                "unlinked",
+                "submitted",
+                "approved",
+                "returned",
+                "parked",
+                "reactivated",
+                "marked_stale",
+                "confirmed",
+                "superseded",
+                "feedback_addressed",
+                "merged"
+            ]
+        },
+        "Sha256": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Sha256.json",
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "\"sha256:\" then 64 lowercase hex characters"
+        },
+        "Workflow": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Workflow.json",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "$ref": "Name.json"
+                },
+                "schema_version": {
+                    "type": "number",
+                    "const": 1
+                },
+                "description": {
+                    "type": "string"
+                },
+                "types": {
+                    "$ref": "#/$defs/RecordArtifactType"
+                },
+                "links": {
+                    "$ref": "Links.json"
+                },
+                "root_types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Name.json"
+                    }
+                }
+            },
+            "required": [
+                "name",
+                "schema_version",
+                "types",
+                "links",
+                "root_types"
+            ],
+            "description": "A workflow definition such as workflow/software-engineering.yaml",
+            "additionalProperties": false,
+            "$defs": {
+                "RecordArtifactType": {
+                    "type": "object",
+                    "properties": {},
+                    "unevaluatedProperties": {
+                        "$ref": "ArtifactType.json"
+                    }
+                }
+            }
+        },
+        "ArtifactType": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ArtifactType.json",
+            "type": "object",
+            "properties": {
+                "prefix": {
+                    "type": "string"
+                },
+                "id_levels": {
+                    "anyOf": [
+                        {
+                            "type": "number",
+                            "const": 1
+                        },
+                        {
+                            "type": "number",
+                            "const": 2
+                        },
+                        {
+                            "type": "number",
+                            "const": 3
+                        }
+                    ]
+                },
+                "numbered_within": {
+                    "$ref": "Name.json"
+                },
+                "gate": {
+                    "$ref": "Gate.json"
+                },
+                "folder": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "prefix",
+                "id_levels",
+                "gate"
+            ],
+            "additionalProperties": false
+        },
+        "Gate": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Gate.json",
+            "type": "object",
+            "properties": {
+                "phase": {
+                    "type": "string"
+                },
+                "group": {
+                    "$ref": "Name.json"
+                }
+            },
+            "required": [
+                "phase",
+                "group"
+            ],
+            "additionalProperties": false
+        },
+        "Links": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Links.json",
+            "type": "object",
+            "properties": {
+                "derives_from": {
+                    "$ref": "LinkRule.json"
+                },
+                "verifies": {
+                    "$ref": "LinkRule.json"
+                },
+                "implements": {
+                    "$ref": "LinkRule.json"
+                },
+                "supersedes": {
+                    "$ref": "LinkRule.json"
+                },
+                "caused_by": {
+                    "$ref": "LinkRule.json"
+                },
+                "governed_by": {
+                    "$ref": "LinkRule.json"
+                }
+            },
+            "required": [
+                "derives_from",
+                "verifies",
+                "implements",
+                "supersedes",
+                "caused_by",
+                "governed_by"
+            ],
+            "additionalProperties": false
+        },
+        "LinkRule": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "LinkRule.json",
+            "type": "object",
+            "properties": {
+                "spreads_staleness": {
+                    "type": "boolean"
+                },
+                "allowed": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "AllowedPair.json"
+                    }
+                }
+            },
+            "required": [
+                "spreads_staleness",
+                "allowed"
+            ],
+            "additionalProperties": false
+        },
+        "AllowedPair": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AllowedPair.json",
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "from",
+                "to"
+            ],
+            "description": "\"same\" means the source's own type; \"*\" means any type",
+            "additionalProperties": false
+        },
+        "CliResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "CliResult.json",
+            "type": "object",
+            "properties": {
+                "ok": {
+                    "type": "boolean"
+                },
+                "result": {
+                    "$ref": "#/$defs/RecordUnknown"
+                },
+                "error": {
+                    "$ref": "CliError.json"
+                }
+            },
+            "required": [
+                "ok"
+            ],
+            "description": "What every command prints with --json",
+            "additionalProperties": false,
+            "$defs": {
+                "RecordUnknown": {
+                    "type": "object",
+                    "properties": {},
+                    "unevaluatedProperties": {}
+                }
+            }
+        },
+        "CliError": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "CliError.json",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "$ref": "ErrorCode.json"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "FieldProblem.json"
+                    }
+                }
+            },
+            "required": [
+                "code",
+                "message",
+                "fields"
+            ],
+            "additionalProperties": false
+        },
+        "ErrorCode": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ErrorCode.json",
+            "type": "string",
+            "enum": [
+                "invalid_field",
+                "unknown_type",
+                "link_not_allowed",
+                "cycle",
+                "no_parent",
+                "transition_not_allowed",
+                "not_a_member",
+                "agent_cannot_decide",
+                "quorum_invalid",
+                "locked_under_review",
+                "hash_mismatch",
+                "history_chain_broken",
+                "merge_conflict",
+                "not_found"
+            ]
+        },
+        "FieldProblem": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "FieldProblem.json",
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string"
+                },
+                "rule": {
+                    "type": "string"
+                },
+                "allowed": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "path",
+                "rule"
+            ],
+            "additionalProperties": false
+        },
+        "ArtifactRef": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ArtifactRef.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "version": {
+                    "$ref": "VersionNumber.json"
+                },
+                "status": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "draft"
+                        },
+                        {
+                            "type": "string",
+                            "const": "proposed"
+                        },
+                        {
+                            "type": "string",
+                            "const": "approved"
+                        },
+                        {
+                            "type": "string",
+                            "const": "stale"
+                        },
+                        {
+                            "type": "string",
+                            "const": "superseded"
+                        },
+                        {
+                            "type": "string",
+                            "const": "parked"
+                        }
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "version",
+                "status"
+            ]
+        },
+        "DecideResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "DecideResult.json",
+            "type": "object",
+            "properties": {
+                "artifact": {
+                    "$ref": "ArtifactRef.json"
+                },
+                "outcome": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "approve"
+                        },
+                        {
+                            "type": "string",
+                            "const": "return"
+                        },
+                        {
+                            "type": "string",
+                            "const": "park"
+                        }
+                    ]
+                },
+                "quorum_met": {
+                    "type": "boolean"
+                },
+                "marked_stale": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactRef.json"
+                    }
+                }
+            },
+            "required": [
+                "artifact",
+                "outcome",
+                "quorum_met"
+            ]
+        },
+        "ImpactResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ImpactResult.json",
+            "type": "object",
+            "properties": {
+                "would_mark_stale": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactRef.json"
+                    }
+                }
+            },
+            "required": [
+                "would_mark_stale"
+            ]
+        },
+        "TraceResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TraceResult.json",
+            "type": "object",
+            "properties": {
+                "direction": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "up"
+                        },
+                        {
+                            "type": "string",
+                            "const": "down"
+                        }
+                    ]
+                },
+                "chains": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "ArtifactRef.json"
+                        }
+                    }
+                }
+            },
+            "required": [
+                "direction",
+                "chains"
+            ]
+        },
+        "CoverageResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "CoverageResult.json",
+            "type": "object",
+            "properties": {
+                "epics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "EpicCoverage.json"
+                    }
+                }
+            },
+            "required": [
+                "epics"
+            ]
+        },
+        "EpicCoverage": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "EpicCoverage.json",
+            "type": "object",
+            "properties": {
+                "epic": {
+                    "$ref": "ArtifactId.json"
+                },
+                "assertions": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "verified": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "gaps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                }
+            },
+            "required": [
+                "epic",
+                "assertions",
+                "verified",
+                "gaps"
+            ]
+        },
+        "HistoryResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "HistoryResult.json",
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "HistoryEntry.json"
+                    }
+                }
+            },
+            "required": [
+                "entries"
+            ]
+        },
+        "CheckResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "CheckResult.json",
+            "type": "object",
+            "properties": {
+                "artifacts_checked": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "CheckProblem.json"
+                    }
+                }
+            },
+            "required": [
+                "artifacts_checked",
+                "problems"
+            ]
+        },
+        "CheckProblem": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "CheckProblem.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "code"
+            ]
+        }
+    }
+}

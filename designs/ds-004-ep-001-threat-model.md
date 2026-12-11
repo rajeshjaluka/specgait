@@ -49,7 +49,7 @@ flowchart LR
 | T-7 | Cloning a hostile repository runs code through the merge driver | Git runs drivers only from local git config, never from `.gitattributes` alone; `specgait init` is an explicit step and prints what it registers | Mitigated |
 | T-8 | Secrets written into an artifact | FND-004 rule for agents; GitHub secret scanning on the repository; `specgait check` warns on common key patterns | Partly mitigated (R-5) |
 | T-9 | Merge driver combines two branches into a state that breaks a rule, such as two approvals of different versions | The driver replays the merged history and refuses with `merge_conflict`, leaving the conflict for a person (ADR-002) | Mitigated |
-| T-10 | A compromised dependency | New dependencies limited to the five approved in ADR-003, beyond the FND-001 toolchain; `pnpm-lock.yaml` committed; install scripts blocked unless listed; Dependabot alerts | Mitigated |
+| T-10 | A compromised dependency | New dependencies limited to the seven approved in ADR-003 (four used at runtime), beyond the FND-001 toolchain; `pnpm-lock.yaml` committed; install scripts blocked unless listed; Dependabot alerts | Mitigated |
 | T-11 | Denial of service through very large repositories | Load budget in DS-005; ADR-004 revisit point at about 100,000 artifacts | Accepted |
 
 ## Updated risk register
