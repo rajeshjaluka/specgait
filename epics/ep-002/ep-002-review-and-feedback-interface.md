@@ -2,7 +2,7 @@
 id: EP-002
 type: epic
 title: Review and feedback interface
-version: 1
+version: 2
 status: approved
 owner: rajeshjaluka
 governed_by: [FND-001, FND-002, FND-003]
@@ -33,7 +33,7 @@ erDiagram
   VERSION ||--o| IMPACT_PREVIEW : "would make stale"
 ```
 
-A review item is a version waiting at a gate for a group member. A review outcome is approve, return with feedback, or park (EP-001 OQ-001). Outcomes and feedback are kept in a review log inside the artifact's own file, so its whole history travels with it (OQ-008). Feedback notes stay open until the owner incorporates them and marks them addressed. Roles decide which artifact types a user can see, create and edit (OQ-013).
+A review item is a version waiting at a gate for a group member. A review outcome is approve, return with feedback, or park (EP-001 OQ-001). Outcomes and feedback are kept in the history file inside the artifact's own folder, next to its versions, so its whole history travels with it (OQ-008, DS-001). Feedback notes stay open until the owner incorporates them and marks them addressed. Roles decide which artifact types a user can see, create and edit (OQ-013).
 
 ## Stories (Step 1.2)
 
