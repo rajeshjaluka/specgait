@@ -20,12 +20,13 @@ import {
   type CreateInput,
   type FieldProblem,
   type HistoryEntry,
+  type LinkType,
   notImplemented,
   type Repo,
   type ShowResult,
   SpecGaitError,
 } from "./types.ts";
-import { Workflow } from "./workflow.ts";
+import { LINK_TYPES, Workflow } from "./workflow.ts";
 
 const ID_PATTERN = /^[A-Z]{2,6}-[0-9]{3,}(-[0-9]{3,}){0,2}$/;
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -104,15 +105,16 @@ export class FileRepo implements Repo {
         { path: "type", rule: "declared in workflow" },
       ]);
     }
-    if (input.parents && input.parents.length > 0) notImplemented("create with parents (ST-001-002)");
-    const id = this.nextId(snap, type.prefix, type.id_levels, type.numbered_within, input.parents ?? []);
-    const folder = this.folderFor(snap, type.folder ?? `${type.name}s`, id);
-    const text = writeVersion(
-      folder,
-      { id, type: type.name, title: input.title, version: 1, owner: input.owner },
-      input.content ?? "",
-    );
+    const parents = input.parents ?? [];
+    for (const parent of parents) this.checkLink(snap, type.name, parent.type, parent.id);
+    const id = this.nextId(snap, type.prefix, type.id_levels, type.numbered_within, parents);
+    const folder = this.folderFor(snap, type.folder ?? `${type.name}s`, id, parents);
+    const header = { id, type: type.name, title: input.title, version: 1, owner: input.owner };
+    const text = writeVersion(folder, header, input.content ?? "");
     appendHistory(folder, { ...actorFields(input.actor), action: "created", version: 1, hash: sha256(text) });
+    for (const parent of parents) {
+      appendHistory(folder, { ...actorFields(input.actor), action: "linked", link: parent.type, target: parent.id });
+    }
     return { id, version: 1, status: "draft", title: input.title };
   }
 
@@ -140,16 +142,111 @@ export class FileRepo implements Repo {
     return `${prefix}-${scope}${pad(max + 1)}`;
   }
 
-  private folderFor(snap: Snapshot, template: string, id: string): string {
+  private folderFor(snap: Snapshot, template: string, id: string, parents: { id: string }[]): string {
     const parts = id.split("-");
-    const epic = parts.length > 2 ? (parts[1] ?? "000") : this.epicOf(snap, id);
+    const epic = parts.length > 2 ? (parts[1] ?? "000") : this.epicOf(snap, id, parents);
     const relativeFolder = template.replaceAll("{epic}", epic).replaceAll("{number}", parts[1] ?? "000");
     return insideRepo(this.path, join(relativeFolder, id.toLowerCase()));
   }
 
-  /** The epic number for a globally numbered artifact; found through its parents from ST-001-002 on. */
-  protected epicOf(_snap: Snapshot, id: string): string {
-    return id.startsWith("EP-") ? (id.split("-")[1] ?? "000") : "000";
+  /** The epic number for a globally numbered artifact: its own, or the first epic found through its parents. */
+  private epicOf(snap: Snapshot, id: string, parents: { id: string }[]): string {
+    if (id.startsWith("EP-")) return id.split("-")[1] ?? "000";
+    const seen = new Set<string>();
+    const queue = parents.map((p) => p.id);
+    while (queue.length > 0) {
+      const next = queue.shift() as string;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      const parts = next.split("-");
+      if (parts[0] === "EP" || parts.length > 2) return parts[1] ?? "000";
+      for (const l of snap.artifacts.get(next)?.links ?? []) queue.push(l.target);
+    }
+    return "000";
+  }
+
+  /** Refuses a link whose target is missing or whose type pair the workflow does not allow (BA-001-002-002). */
+  private checkLink(snap: Snapshot, fromType: string, link: LinkType, to: string): ArtifactState {
+    checkId(to, "target");
+    if (!LINK_TYPES.includes(link)) {
+      throw new SpecGaitError("invalid_field", `${link} is not a link type`, [
+        { path: "link", rule: "link type", allowed: LINK_TYPES },
+      ]);
+    }
+    const target = snap.get(to);
+    if (!snap.workflow.linkAllowed(link, fromType, target.type)) {
+      const allowed = snap.workflow.allowedPairs(link);
+      throw new SpecGaitError(
+        "link_not_allowed",
+        `${link} from ${fromType} to ${target.type} is not allowed. Allowed: ${allowed.join(", ")}`,
+        [{ path: "link", rule: "allowed pairs", allowed }],
+      );
+    }
+    return target;
+  }
+
+  /** A derives_from path from start to goal, if any (for cycle checks, BA-001-002-003). */
+  private derivesPath(snap: Snapshot, start: string, goal: string): string[] | undefined {
+    const previous = new Map<string, string>();
+    const queue = [start];
+    const seen = new Set([start]);
+    while (queue.length > 0) {
+      const current = queue.shift() as string;
+      if (current === goal) {
+        const path = [current];
+        let step = current;
+        while (previous.has(step)) {
+          step = previous.get(step) as string;
+          path.unshift(step);
+        }
+        return path;
+      }
+      for (const l of snap.artifacts.get(current)?.links ?? []) {
+        if (l.type !== "derives_from" || seen.has(l.target)) continue;
+        seen.add(l.target);
+        previous.set(l.target, current);
+        queue.push(l.target);
+      }
+    }
+    return undefined;
+  }
+
+  async link(from: string, type: LinkType, to: string, actor: Actor): Promise<void> {
+    const snap = this.load();
+    const source = snap.get(from);
+    checkId(to, "target");
+    snap.get(to);
+    if (type === "derives_from") {
+      const back = from === to ? [from] : this.derivesPath(snap, to, from);
+      if (back) {
+        const cycle = [from, ...back];
+        throw new SpecGaitError("cycle", `Link would form a cycle: ${cycle.join(" -> ")}`, [
+          { path: "target", rule: "no cycles", allowed: cycle },
+        ]);
+      }
+    }
+    this.checkLink(snap, source.type, type, to);
+    if (source.links.some((l) => l.type === type && l.target === to)) return;
+    appendHistory(source.stored.folder, { ...actorFields(actor), action: "linked", link: type, target: to });
+  }
+
+  async unlink(from: string, type: LinkType, to: string, actor: Actor): Promise<void> {
+    const snap = this.load();
+    checkId(to, "target");
+    const source = snap.get(from);
+    if (!source.links.some((l) => l.type === type && l.target === to)) {
+      throw new SpecGaitError("not_found", `${from} has no ${type} link to ${to}`, [{ path: "link", rule: "exists" }]);
+    }
+    appendHistory(source.stored.folder, { ...actorFields(actor), action: "unlinked", link: type, target: to });
+  }
+
+  /** BA-001-002-005: a non-root artifact needs a derives_from link before it can be approved. */
+  requireParent(snap: Snapshot, state: ArtifactState): void {
+    if (snap.workflow.isRoot(state.type)) return;
+    if (state.links.some((l) => l.type === "derives_from")) return;
+    throw new SpecGaitError("no_parent", `${state.id} cannot be approved: no parent link`, [
+      { path: "derives_from", rule: "required for non-root types" },
+    ]);
   }
 
   async edit(id: string, actor: Actor): Promise<{ draftPath: string }> {
@@ -231,12 +328,6 @@ export class FileRepo implements Repo {
     return this.load().get(id).stored.entries;
   }
 
-  async link(): Promise<void> {
-    notImplemented("link (ST-001-002)");
-  }
-  async unlink(): Promise<void> {
-    notImplemented("unlink (ST-001-002)");
-  }
   async submit(): Promise<ArtifactRef> {
     notImplemented("submit (ST-001-003)");
   }
