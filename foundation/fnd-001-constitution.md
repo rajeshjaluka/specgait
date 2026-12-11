@@ -2,7 +2,7 @@
 id: FND-001
 type: foundation
 title: Project constitution
-version: 2
+version: 3
 status: approved
 owner: rajeshjaluka
 ---
@@ -63,3 +63,8 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 - A Reviewer Agent and a human both review each pull request.
 - A status change happens only in a pull request, and its approval is recorded as a file in `approvals/`.
 - Files in `approvals/` and `runs/` are append-only: never edit or delete an existing one.
+
+## Decision rules
+
+- Agents present options and wait for the owner's choice before making a decision or starting a design. This covers ideas (Step 2.1), down-selection (Step 3.3), architecture options (Step 4.1) and any choice an agent would otherwise make on its own.
+- Options are shared for review first, with a recommendation and its reasons. The design or decision record is written only after the owner has chosen.
