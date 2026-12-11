@@ -1,0 +1,46 @@
+{
+  "node": "v22.23.5",
+  "artifacts": 10000,
+  "links": 50000,
+  "fnd": "FND-00001",
+  "ep": "EP-00001",
+  "inc": "INC-00001",
+  "results": [
+    {
+      "run": 1,
+      "load_ms": 115.83458299999998,
+      "stale_from_foundation_ms": 3.202124999999967,
+      "stale_count_foundation": 3825,
+      "stale_from_epic_ms": 0.2124170000000163,
+      "stale_count_epic": 375,
+      "downstream_trace_ms": 1.6573750000000018,
+      "upstream_trace_ms": 0.1220419999999649,
+      "upstream_chains": 18,
+      "write_stale_status_ms": 0
+    },
+    {
+      "run": 2,
+      "load_ms": 70.98837500000002,
+      "stale_from_foundation_ms": 3.0207909999999742,
+      "stale_count_foundation": 3825,
+      "stale_from_epic_ms": 0.1509590000000003,
+      "stale_count_epic": 375,
+      "downstream_trace_ms": 1.6912499999999682,
+      "upstream_trace_ms": 0.044499999999970896,
+      "upstream_chains": 18,
+      "write_stale_status_ms": 0
+    },
+    {
+      "run": 3,
+      "load_ms": 64.222666,
+      "stale_from_foundation_ms": 1.7232500000000073,
+      "stale_count_foundation": 3825,
+      "stale_from_epic_ms": 0.11445800000001327,
+      "stale_count_epic": 375,
+      "downstream_trace_ms": 0.88412500000004,
+      "upstream_trace_ms": 0.03583400000002257,
+      "upstream_chains": 18,
+      "write_stale_status_ms": 78.77770799999996
+    }
+  ]
+}

@@ -201,7 +201,7 @@ Phase 2 kills unviable paths before any code or UI is designed. **Gate:** Busine
 *Draft step 5.* The Coding Agent evaluates each idea against standard constraints: estimated token and API cost, compute feasibility, structural dependencies and security risks. It also checks data availability and compliance fit.
 
 - **Owner:** Coding Agent; Developer reviews.
-- **Artifact:** Feasibility scorecard per idea, with the evidence behind each score and a confidence level.
+- **Artifact:** Feasibility scorecard per idea, with the evidence behind each score and a confidence level. The scorecard may live in the idea's own file.
 - **Done when:** every idea has a scorecard and any idea that breaks a budget or policy from Phase 0 is flagged.
 
 ### 2.3 Spikes and kill criteria
@@ -641,3 +641,4 @@ One topic is deliberately deferred.
 | Nov 2026 | Gates approved by groups with quorums; Phase 5 at sprint level; Phase 0 may have several owners; regulated domains deferred |
 | Dec 7, 2026 | Moved into the repository as the single workflow description. Added the domain-neutral core, repository conventions, the sixth link type (governed by) and the open questions. Aligned Step 0.3 (autonomy per phase with step overrides) and Step 0.5 (six lane templates) with FND-003 and FND-005. Linked the epic and sprint Definitions of Done. Replaced the overview image with a Mermaid diagram |
 | Dec 7, 2026 | Approval files are added by the approver as the last commit before a squash merge |
+| Dec 7, 2026 | ID prefixes added for ideas (IDEA), spike reports (SPK) and sprint scopes (SPR); spikes keep their code and results in `spikes/` (FND-001 version 2) |
