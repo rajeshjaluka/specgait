@@ -1,0 +1,14 @@
+---
+id: BA-002-002-002
+type: assertion
+title: Show changes since the baseline
+version: 1
+status: proposed
+owner: rajeshjaluka
+derives_from: [ST-002-002]
+governed_by: [FND-002]
+---
+
+# BA-002-002-002 Show changes since the baseline
+
+Given a version of an artifact that has an earlier approved version, when a user opens it, then the differences from that approved version are shown.
