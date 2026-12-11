@@ -29,7 +29,6 @@ jobs:
         run: pnpm fixtures && git diff --exit-code fixtures
       - name: Every assertion, eval, threat and command has a test
         run: pnpm coverage:spec
-      # Phase 5 (DS-006): the suite must run, and fail only because the library is not built yet.
-      # Phase 6 replaces this step with `pnpm test`, which must pass.
-      - name: Test suite runs against the unbuilt library
-        run: pnpm test:baseline
+      # Phase 6 (DS-006): every test must pass, including the DS-005 budgets.
+      - name: Test suite
+        run: pnpm test
