@@ -29,3 +29,9 @@ measured: false
 ## Measurement note
 
 Tokens are an estimate.
+
+## Revision after the owner's review
+
+- The owner chose Option B (artifact as a folder, immutable version files, separate history file) so the history cannot be quietly changed. DS-001 version 2 records the decision; DS-002 version 2 rewrites the storage format and adds `edit` and `diff`.
+- Made the history file hash-chained and moved status and links into it, so a saved version file is never touched again. Noted in DS-001 that tampering becomes detectable, and that preventing it relies on branch protection and CODEOWNERS.
+- Reworded ten EP-002 artifacts and BA-001-001-004 (now version 3) that assumed a single file; APR-010 covers them.

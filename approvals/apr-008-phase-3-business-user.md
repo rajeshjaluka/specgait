@@ -3,8 +3,8 @@ id: APR-008
 type: approval
 gate: phase-3
 approves:
-  - DS-001@1
-  - DS-002@1
+  - DS-001@2
+  - DS-002@2
 group: business-and-developer
 quorum_policy: "1, per_role"
 membership: [rajeshjaluka]
