@@ -4,6 +4,7 @@ import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
 import { requireTransition } from "./lifecycle.ts";
+import * as reports from "./reports.ts";
 import { validate } from "./schema.ts";
 import { staleMarks } from "./staleness.ts";
 import { type ArtifactState, apply, latest, replay } from "./state.ts";
@@ -25,17 +26,19 @@ import {
   type ApprovalRecord,
   type ArtifactRef,
   type CheckResult,
+  type CoverageResult,
   type CreateInput,
   type DecideInput,
   type DecideResult,
   type FieldProblem,
   type HistoryEntry,
   type LinkType,
-  notImplemented,
+  type ReadinessResult,
   type Repo,
   type ShowResult,
   SpecGaitError,
   type StaleMark,
+  type TraceResult,
 } from "./types.ts";
 import { LINK_TYPES, Workflow } from "./workflow.ts";
 
@@ -556,14 +559,14 @@ export class FileRepo implements Repo {
     ]);
   }
 
-  async trace(): Promise<never> {
-    notImplemented("trace (ST-001-006)");
+  async trace(id: string, direction: "up" | "down"): Promise<TraceResult> {
+    return reports.trace(this.load(), id, direction);
   }
-  async coverage(): Promise<never> {
-    notImplemented("coverage (ST-001-006)");
+  async coverage(epicIds: string[]): Promise<CoverageResult> {
+    return reports.coverage(this.load(), epicIds);
   }
-  async readiness(): Promise<never> {
-    notImplemented("readiness (ST-001-006)");
+  async readiness(epicIds: string[]): Promise<ReadinessResult> {
+    return reports.readiness(this.load(), epicIds);
   }
   /** The approval records for one version, as recorded at the time (BA-001-004-007). */
   async approvals(id: string, version: number): Promise<ApprovalRecord[]> {
