@@ -71,7 +71,7 @@ describe("DS-005 budgets", () => {
   it("T-11 NFR-004: load, replay and trace within 1,400 ms (1,700 ms budget less 300 ms start-up)", async () => {
     const ms = await timed(async () => {
       const repo = await openRepo(root);
-      await repo.trace("BA-005-005-050", "up");
+      await repo.trace("BA-005-005-049", "up");
     });
     expect(ms).toBeLessThan(1_400);
   });
