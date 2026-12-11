@@ -1,0 +1,6 @@
+{"seq":1,"at":"2026-12-01T09:26:00Z","actor":"rajeshjaluka","kind":"user","action":"created","version":1,"hash":"sha256:70c315b36ba90955bfede955575c7da4000e92d8c881bdd68fd10af28414fc4b","prev":null}
+{"seq":2,"at":"2026-12-01T09:27:00Z","actor":"rajeshjaluka","kind":"user","action":"linked","link":"derives_from","target":"ST-001-001","prev":"sha256:2c07f0ad13ea9476ad3d9ed480cafabdb0d8a40d6c64934c3f14e0ec51ba8ee1"}
+{"seq":3,"at":"2026-12-01T09:28:00Z","actor":"rajeshjaluka","kind":"user","action":"linked","link":"implements","target":"BA-001-001-001","prev":"sha256:5fd602e7924f4c6aaa30dde0465966ba7b46fdc5273808455c9555ea7c04d232"}
+{"seq":4,"at":"2026-12-01T09:29:00Z","actor":"rajeshjaluka","kind":"user","action":"linked","link":"governed_by","target":"FND-001","prev":"sha256:646870c0415dd8803d82a47ccd3a2dbae075f3b1dbea395ddb0d6ea673ad14bd"}
+{"seq":5,"at":"2026-12-01T09:30:00Z","actor":"rajeshjaluka","kind":"user","action":"submitted","version":1,"prev":"sha256:b5dd1d8f2189ed2b4427d077323671dd834813374d68a3e4eab12f3eb4029951"}
+{"seq":6,"at":"2026-12-01T09:31:00Z","actor":"rajeshjaluka","kind":"user","action":"approved","version":1,"role":"developer","quorum_policy":"1, overall","membership":["rajeshjaluka"],"prev":"sha256:7627b155b59afab3e60ebccdcc6c749826a1468422a08426dcb71487710e4335"}

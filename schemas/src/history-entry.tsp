@@ -17,9 +17,14 @@ model HistoryEntry {
   hash?:      Sha256;
   link?:      LinkType;
   target?:    ArtifactId;
-  feedback?:  string;
-  reason?:    string;
-  cause?:     ArtifactId;
+  feedback?:       string;
+  attachment?:     string;
+  reason?:         string;
+  cause?:          ArtifactId;
+  path?:           ArtifactId[];
+  quorum_policy?:  string;
+  membership?:     Username[];
+  evidence?:       string[];
   parents?:   Sha256[];
   fork?:      Sha256;
   prev:       Sha256 | null;

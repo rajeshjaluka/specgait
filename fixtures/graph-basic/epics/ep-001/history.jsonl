@@ -1,0 +1,3 @@
+{"seq":1,"at":"2026-12-01T09:06:00Z","actor":"rajeshjaluka","kind":"user","action":"created","version":1,"hash":"sha256:f54487d9e3a742ee5e1e186c833d8d9fc15b4652e78ec8d07afd61f3902ce433","prev":null}
+{"seq":2,"at":"2026-12-01T09:07:00Z","actor":"rajeshjaluka","kind":"user","action":"submitted","version":1,"prev":"sha256:86d8da95724381655c7273a3c1b72fffd060ee184ab25aee9c842bfb20de1813"}
+{"seq":3,"at":"2026-12-01T09:08:00Z","actor":"rajeshjaluka","kind":"user","action":"approved","version":1,"role":"business-user","quorum_policy":"1, overall","membership":["rajeshjaluka"],"prev":"sha256:b3b097a3afd0744b75dd2f7cc0c523e73fdcc620a801feff608d44adc99b8705"}
