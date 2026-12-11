@@ -3,7 +3,7 @@ id: BA-002-009-003
 type: assertion
 title: Mark restricted neighbours
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-009]
 governed_by: [FND-002]

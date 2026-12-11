@@ -3,7 +3,7 @@ id: NFR-009
 type: nfr
 title: One store
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 ---

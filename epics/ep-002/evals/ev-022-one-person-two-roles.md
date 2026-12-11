@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: One person, two roles
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-003-006, BA-002-004-001, BA-002-004-002]
 ---

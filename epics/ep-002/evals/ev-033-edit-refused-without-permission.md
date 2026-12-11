@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Edit refused without permission
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-009-004]
 ---

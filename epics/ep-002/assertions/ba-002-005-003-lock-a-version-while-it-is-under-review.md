@@ -3,7 +3,7 @@ id: BA-002-005-003
 type: assertion
 title: Lock a version while it is under review
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-005]
 governed_by: [FND-002]

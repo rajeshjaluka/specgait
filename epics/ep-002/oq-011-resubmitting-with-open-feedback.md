@@ -3,7 +3,7 @@ id: OQ-011
 type: open-question
 title: Resubmitting with open feedback
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 affects: [BA-002-005-003]

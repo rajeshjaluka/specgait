@@ -3,7 +3,7 @@ id: BA-002-006-001
 type: assertion
 title: Preview before revisiting
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-006]
 governed_by: [FND-002]

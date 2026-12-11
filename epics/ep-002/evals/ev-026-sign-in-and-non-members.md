@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Sign-in and non-members
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-008-001, BA-002-008-002]
 ---

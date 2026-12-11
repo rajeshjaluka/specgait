@@ -3,7 +3,7 @@ id: EP-002
 type: epic
 title: Review and feedback interface
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 governed_by: [FND-001, FND-002, FND-003]
 ---

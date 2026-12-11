@@ -3,7 +3,7 @@ id: NFR-012
 type: nfr
 title: Shared server and local mode
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 ---

@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Role sees only permitted types
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-009-002, BA-002-009-003, BA-002-009-006]
 ---

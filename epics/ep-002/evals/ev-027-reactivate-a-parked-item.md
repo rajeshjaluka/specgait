@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Reactivate a parked item
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-007-001, BA-002-007-002]
 ---

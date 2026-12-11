@@ -3,7 +3,7 @@ id: BA-002-008-004
 type: assertion
 title: Add an identity provider
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-008]
 governed_by: [FND-002]

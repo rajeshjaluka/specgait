@@ -3,7 +3,7 @@ id: BA-002-005-001
 type: assertion
 title: Incorporate feedback into the next version
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-005]
 governed_by: [FND-002]

@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Stale confirmation appears in the queue
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-001-003]
 ---

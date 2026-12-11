@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Approval is recorded inside the artifact
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-002-003-001, BA-002-003-007, BA-002-008-003, NFR-009]
 ---

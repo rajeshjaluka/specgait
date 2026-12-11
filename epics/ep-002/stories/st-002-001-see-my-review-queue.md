@@ -3,7 +3,7 @@ id: ST-002-001
 type: story
 title: See my review queue
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 governed_by: [FND-002]

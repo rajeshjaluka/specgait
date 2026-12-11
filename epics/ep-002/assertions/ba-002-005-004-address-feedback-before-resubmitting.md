@@ -3,7 +3,7 @@ id: BA-002-005-004
 type: assertion
 title: Address feedback before resubmitting
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-005]
 governed_by: [FND-002]

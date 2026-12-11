@@ -3,7 +3,7 @@ id: BA-002-003-004
 type: assertion
 title: Attach or quote in feedback
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-002-003]
 governed_by: [FND-002]
