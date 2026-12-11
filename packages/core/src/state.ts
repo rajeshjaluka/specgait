@@ -66,7 +66,7 @@ export function apply(state: ArtifactState, entry: HistoryEntry): void {
       setStatus(state, entry.version, "stale");
       break;
     case "confirmed":
-      setStatus(state, entry.version, "approved");
+      if (entry.quorum_met === true) setStatus(state, entry.version, "approved");
       break;
     case "superseded":
       setStatus(state, entry.version, "superseded");
