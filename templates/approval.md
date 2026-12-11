@@ -10,7 +10,7 @@ membership: [rajeshjaluka]    # group members at the time of approval
 approver: rajeshjaluka
 approver_role: tech-lead
 outcome: approve          # approve | return | park
-timestamp: YYYY-MM-DDTHH:MM:SSZ
+timestamp: merge          # the squash commit's time on main
 evidence:                 # pull request, review reports, test results
   - PR #N
 ---
@@ -27,7 +27,10 @@ Anything the next reader needs, such as a condition attached to the approval.
 
 <!-- Rules:
   - One file per approval, per approver. Never edit or delete an existing approval; record a new one instead.
-  - Add this file after reviewing the pull request, as the last commit on its branch, then squash-merge.
-    The squash puts the changes and the approval in one commit on main.
-  - Fill in every field before committing: timestamp in UTC (ending in Z), and the pull request number as evidence.
+  - Merging the pull request is the approval. Until the tool exists, the Coding Agent prepares this file
+    in the pull request, with the artifacts' new status, before the approver reviews it. It takes effect
+    only if the approver merges; to return or park instead, the approver says so in a PR comment and the
+    agent records that outcome.
+  - timestamp: write "merge" while the pull request is open; it means the time of the squash commit on main.
+  - evidence: the pull request number.
 -->

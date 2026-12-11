@@ -604,7 +604,7 @@ The manual, file-based version of this workflow runs in the `specgait` repositor
 - One Markdown file per artifact, with a front-matter header (`id`, `type`, `title`, `version`, `status`, `owner` and link fields). Folders stay flat; links, not folders, carry relationships. Files are created as work happens, not as placeholders.
 - IDs are zero-padded to three digits. Stories and assertions are numbered within their parent (`EP-001`, `ST-001-001`, `BA-001-001-001`); other types are numbered globally (`ADR-001`, `EV-001`). IDs are never reused.
 - A status changes only in a pull request, and each approval is a file in `approvals/` (APR prefix). Each agent run is a file in `runs/` (RUN prefix). Both follow the formats in `templates/` and are append-only.
-- Each approver reviews the pull request, then adds their approval file as the last commit on its branch. The pull request is squash-merged, so `main` gets one commit with the changes and the approval. Until the tool exists, approval files are written by hand.
+- Merging a pull request is the approver's decision. The Coding Agent opens each pull request with the approval file and the new statuses already in it, so the approver only reviews and clicks merge; the record takes effect only on merge, with the merge time as its timestamp. To return or park instead, the approver comments on the pull request. The Coding Agent handles branches, commits and pull requests, one at a time from the latest `main`. Until the tool exists, approval files are kept in `approvals/`.
 - The tool itself is built in TypeScript on Node.js LTS, with pnpm and Vitest (FND-001).
 
 ## Open questions and next steps
@@ -642,3 +642,4 @@ One topic is deliberately deferred.
 | Dec 7, 2026 | Moved into the repository as the single workflow description. Added the domain-neutral core, repository conventions, the sixth link type (governed by) and the open questions. Aligned Step 0.3 (autonomy per phase with step overrides) and Step 0.5 (six lane templates) with FND-003 and FND-005. Linked the epic and sprint Definitions of Done. Replaced the overview image with a Mermaid diagram |
 | Dec 7, 2026 | Approval files are added by the approver as the last commit before a squash merge |
 | Dec 7, 2026 | ID prefixes added for ideas (IDEA), spike reports (SPK) and sprint scopes (SPR); spikes keep their code and results in `spikes/` (FND-001 version 2) |
+| Dec 11, 2026 | Merging a pull request is the approval; the Coding Agent prepares approval files and handles all git work (lesson L-001 in `docs/lessons.md`) |
