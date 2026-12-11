@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:specgait:schema:v1:cli-result",
+  "title": "Command output with --json",
+  "description": "Envelope for every command (DS-002 section 5). Per-command result shapes are in $defs, keyed by command name.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "fields"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_field",
+                "unknown_type",
+                "link_not_allowed",
+                "cycle",
+                "no_parent",
+                "transition_not_allowed",
+                "not_a_member",
+                "agent_cannot_decide",
+                "quorum_invalid",
+                "locked_under_review",
+                "hash_mismatch",
+                "history_chain_broken",
+                "merge_conflict",
+                "not_found"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "rule"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "rule": {
+                    "type": "string"
+                  },
+                  "allowed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:specgait:schema:v1:version-header#/$defs/artifactId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "proposed",
+            "approved",
+            "stale",
+            "superseded",
+            "parked"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "new": {
+      "$ref": "#/$defs/artifactRef"
+    },
+    "save": {
+      "$ref": "#/$defs/artifactRef"
+    },
+    "submit": {
+      "$ref": "#/$defs/artifactRef"
+    },
+    "decide": {
+      "type": "object",
+      "required": [
+        "artifact",
+        "outcome",
+        "quorum_met"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "outcome": {
+          "enum": [
+            "approve",
+            "return",
+            "park"
+          ]
+        },
+        "quorum_met": {
+          "type": "boolean"
+        },
+        "marked_stale": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "required": [
+        "would_mark_stale"
+      ],
+      "properties": {
+        "would_mark_stale": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "required": [
+        "direction",
+        "chains"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "chains": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/artifactRef"
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "epics"
+      ],
+      "properties": {
+        "epics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "epic",
+              "assertions",
+              "verified",
+              "gaps"
+            ],
+            "properties": {
+              "epic": {
+                "type": "string"
+              },
+              "assertions": {
+                "type": "integer"
+              },
+              "verified": {
+                "type": "integer"
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:specgait:schema:v1:history-entry"
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "artifacts_checked",
+        "problems"
+      ],
+      "properties": {
+        "artifacts_checked": {
+          "type": "integer"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

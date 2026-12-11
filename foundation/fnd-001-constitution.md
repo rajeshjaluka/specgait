@@ -2,7 +2,7 @@
 id: FND-001
 type: foundation
 title: Project constitution
-version: 3
+version: 4
 status: approved
 owner: rajeshjaluka
 ---
@@ -28,7 +28,8 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 | Language and runtime | TypeScript (strict mode) on Node.js 26 LTS |
 | Storage format | Markdown files with a YAML front-matter header, in git |
 | Test framework | Vitest |
-| Package manager | pnpm |
+| Package manager | pnpm, as a workspace (ADR-001) |
+| Validation | JSON Schema first, checked with ajv (ADR-003) |
 
 ## Repository conventions
 
@@ -40,7 +41,7 @@ Agents load this file at the start of every run. Keep it under two pages, and re
   - All other types are numbered globally: `FND-001`, `DS-001`, `ADR-001`, `EV-001`.
 - **File names:** the lowercase ID, then a short slug, for example `st-001-001-create-artifacts.md`.
 - **Templates:** `templates/` holds the formats for approval and run records.
-- **Folders:** `docs/` (the workflow description), `templates/`, `foundation/`, `epics/ep-NNN/` (with `stories/`, `assertions/`, `evals/`), `designs/`, `adrs/`, `sprints/sprint-NNN/`, `spikes/spk-NNN/` (spike report, code and results), `approvals/`, `runs/`. Links, not folders, carry relationships.
+- **Folders:** `docs/` (the workflow description), `templates/`, `foundation/`, `epics/ep-NNN/` (with `stories/`, `assertions/`, `evals/`), `designs/`, `adrs/`, `sprints/sprint-NNN/`, `spikes/spk-NNN/` (spike report, code and results), `approvals/`, `runs/`, `schemas/v1/` (JSON Schemas, the language-neutral format contract, ADR-003), `workflow/` (workflow definitions), `packages/` (`core`, `cli`, later `server`, ADR-001). Links, not folders, carry relationships.
 - **Header:** every artifact starts with front matter containing `id`, `type`, `title`, `version`, `status`, `owner` and its link fields (`derives_from`, `verifies`, `implements`, `supersedes`, `caused_by`, `governed_by`).
 - **Create files as work happens.** Do not commit empty placeholder files.
 

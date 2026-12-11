@@ -2,7 +2,7 @@
 id: DS-002
 type: design
 title: EP-001 interface contract
-version: 2
+version: 3
 status: approved
 owner: rajeshjaluka
 derives_from: [DS-001]
@@ -37,8 +37,9 @@ epics/ep-001/assertions/ba-001-001-001/
 {"seq":5,"at":"2026-12-12T10:00:00Z","actor":"rajeshjaluka","kind":"user","role":"business-user","action":"returned","version":2,"feedback":"The then clause should name the owner field.","prev":"sha256:c3f9…"}
 ```
 
-- **Actions:** `created`, `saved`, `linked`, `unlinked`, `submitted`, `approved`, `returned`, `parked`, `reactivated`, `marked_stale`, `confirmed`, `superseded`, `feedback_addressed`.
+- **Actions:** `created`, `saved`, `linked`, `unlinked`, `submitted`, `approved`, `returned`, `parked`, `reactivated`, `marked_stale`, `confirmed`, `superseded`, `feedback_addressed`, `merged`.
 - **Hash chain:** `prev` is the SHA-256 of the previous line. Editing or deleting a line breaks the chain; `specgait check` reports it (BA-001-007-002, BA-002-003-007).
+- **Parallel branches (version 3, ADR-002):** when two branches append to the same history, the `specgait merge-history` git merge driver keeps both sides' entries unchanged, ours first, then theirs, and closes them with a `merged` entry: `{"action":"merged","parents":["sha256:…","sha256:…"],"fork":"sha256:…","prev":"sha256:…"}`. The first of their entries keeps its `prev` pointing at the fork; `check` accepts that only inside a segment closed by a `merged` entry. `seq` is the line number after the merge. If replaying the merged history breaks a rule, the driver refuses and leaves the conflict.
 - **Current state** (status, links, open feedback) is computed by replaying the history. Links are stored on the dependent artifact's history.
 - **Readable without the tool** (NFR-001): version files are Markdown and the history is plain JSON lines.
 
@@ -77,13 +78,15 @@ Every command accepts `--json` for structured output (NFR-005) and `--repo <path
 | `specgait readiness <EP-ID>...` | Readiness report | BA-001-006-004 |
 | `specgait history <ID>` | History entries in time order | BA-001-007-003 |
 | `specgait check` | Validate every folder: version hashes, the history chain, links and headers | BA-001-001-004, BA-001-007-002 |
+| `specgait init` | Register the history merge driver in the local git config (version 3) | BA-001-007-001 |
+| `specgait merge-history <base> <ours> <theirs>` | Git merge driver for `history.jsonl`; not run by hand (version 3) | BA-001-007-001, BA-001-007-002 |
 
 Staleness is applied by `approve` and `confirm`, never by `save` on a draft (BA-001-005-001 to BA-001-005-003, BA-001-005-007).
 
 ## 5. Output and errors
 
-- **Success, `--json`:** `{ "ok": true, "result": { ... } }`. Each command's `result` has a JSON Schema in `schemas/` (written in Phase 4).
-- **Refusal:** `{ "ok": false, "error": { "code": "...", "message": "...", "fields": [...] } }`. Codes include `invalid_field`, `unknown_type`, `link_not_allowed`, `cycle`, `no_parent`, `transition_not_allowed`, `not_a_member`, `agent_cannot_decide`, `quorum_invalid`, `locked_under_review`, `hash_mismatch`, `history_chain_broken`, `not_found`.
+- **Success, `--json`:** `{ "ok": true, "result": { ... } }`. Each command's `result` has a JSON Schema in `schemas/` (DS-005, ADR-003).
+- **Refusal:** `{ "ok": false, "error": { "code": "...", "message": "...", "fields": [...] } }`. Codes include `merge_conflict`, `invalid_field`, `unknown_type`, `link_not_allowed`, `cycle`, `no_parent`, `transition_not_allowed`, `not_a_member`, `agent_cannot_decide`, `quorum_invalid`, `locked_under_review`, `hash_mismatch`, `history_chain_broken`, `not_found`.
 - **Exit codes:** 0 success, 1 refused by a rule, 2 usage error, 3 not found, 4 integrity failure.
 - Messages name each invalid field (BA-001-001-003) and show the allowed pairs or the cycle where relevant (BA-001-002-002, BA-001-002-003).
 
@@ -109,4 +112,8 @@ Every operation returns a typed result or throws a `SpecGaitError` with the same
 
 ## 7. Out of this contract
 
-How files are parsed, cached and written, and the JSON Schemas themselves, are Phase 4 decisions (ADRs and Step 4.5).
+How files are parsed, cached and written is decided in ADR-001 to ADR-004; the JSON Schemas are in DS-005.
+
+## Change log
+
+- Version 3 (Phase 4): `merged` history action, `init` and `merge-history` commands, and the `merge_conflict` error code, from ADR-002.

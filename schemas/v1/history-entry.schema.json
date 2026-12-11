@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:specgait:schema:v1:history-entry",
+  "title": "History entry",
+  "description": "One line of history.jsonl (DS-002 version 3). prev is the SHA-256 of the previous line, null only on the first line.",
+  "type": "object",
+  "required": ["seq", "at", "actor", "kind", "action", "prev"],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "format": "date-time" },
+    "actor": { "$ref": "urn:specgait:schema:v1:version-header#/$defs/username" },
+    "kind": { "enum": ["user", "agent"] },
+    "agent": { "type": "string", "description": "Agent name when kind is agent" },
+    "step": { "type": "string", "pattern": "^[0-8](\\.[0-9]{1,2})?$" },
+    "role": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+    "action": {
+      "enum": ["created", "saved", "linked", "unlinked", "submitted", "approved", "returned", "parked", "reactivated", "marked_stale", "confirmed", "superseded", "feedback_addressed", "merged"]
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "hash": { "$ref": "#/$defs/sha256" },
+    "link": { "enum": ["derives_from", "verifies", "implements", "supersedes", "caused_by", "governed_by"] },
+    "target": { "$ref": "urn:specgait:schema:v1:version-header#/$defs/artifactId" },
+    "feedback": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "cause": { "$ref": "urn:specgait:schema:v1:version-header#/$defs/artifactId", "description": "For marked_stale: the artifact whose approval caused it" },
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/sha256" }, "minItems": 2, "maxItems": 2 },
+    "fork": { "$ref": "#/$defs/sha256" },
+    "prev": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "agent" } } }, "then": { "required": ["agent"] } },
+    { "if": { "properties": { "action": { "enum": ["created", "saved"] } } }, "then": { "required": ["version", "hash"] } },
+    { "if": { "properties": { "action": { "enum": ["linked", "unlinked"] } } }, "then": { "required": ["link", "target"] } },
+    { "if": { "properties": { "action": { "enum": ["submitted", "approved", "confirmed"] } } }, "then": { "required": ["version"] } },
+    { "if": { "properties": { "action": { "enum": ["approved", "returned", "parked", "confirmed"] } } }, "then": { "required": ["role"], "properties": { "kind": { "const": "user" } } } },
+    { "if": { "properties": { "action": { "const": "returned" } } }, "then": { "required": ["feedback", "version"] } },
+    { "if": { "properties": { "action": { "const": "parked" } } }, "then": { "required": ["reason"] } },
+    { "if": { "properties": { "action": { "const": "marked_stale" } } }, "then": { "required": ["version", "cause"] } },
+    { "if": { "properties": { "action": { "const": "merged" } } }, "then": { "required": ["parents", "fork"] } }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

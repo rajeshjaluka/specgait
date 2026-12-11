@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:specgait:schema:v1:version-header",
+  "title": "Version file header",
+  "description": "YAML front matter of an immutable version file vN.md (DS-002 section 1). Status and links are not here; they live in history.jsonl.",
+  "type": "object",
+  "required": ["id", "type", "title", "version", "owner"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "#/$defs/artifactId" },
+    "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "An artifact type declared in the workflow definition" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "version": { "type": "integer", "minimum": 1 },
+    "owner": { "$ref": "#/$defs/username" }
+  },
+  "$defs": {
+    "artifactId": {
+      "type": "string",
+      "description": "Prefix from the workflow definition, then one to three zero-padded three-digit numbers (FND-001)",
+      "pattern": "^[A-Z]{2,6}-[0-9]{3}(-[0-9]{3}){0,2}$"
+    },
+    "username": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$" }
+  }
+}

@@ -2,8 +2,8 @@
 id: DS-003
 type: design
 title: EP-001 architecture options
-version: 1
-status: proposed
+version: 2
+status: approved
 owner: rajeshjaluka
 derives_from: [DS-002, SPR-001]
 governed_by: [FND-001, FND-004]
@@ -11,9 +11,16 @@ governed_by: [FND-001, FND-004]
 
 # DS-003 EP-001 architecture options (Step 4.1)
 
-This is the options analysis for Phase 4. Under the FND-001 decision rules, **nothing here is decided yet**. Each section gives the options, how they compare against the requirements and the SPK-001 results, and a recommendation. Once you choose, the choices become ADR-001 to ADR-004 (Step 4.4), and the threat model (4.2) and budgets (4.5) follow.
+This is the options analysis for Phase 4. Each section gives the options, how they compare against the requirements and the SPK-001 results, and a recommendation. Version 1 was shared for review before anything was decided (FND-001 decision rules). This is version 2: the owner chose **1B, 2A, 3B and 4A** on Dec 11, 2026, recorded in ADR-001 to ADR-004.
 
-**How to choose.** Fill in the "Your choice" line in each section, or reply in the PR or the thread, for example "all recommended" or "1 B, rest recommended".
+**Owner's choices:**
+
+| Decision | Choice | Record |
+| --- | --- | --- |
+| 1. Code layout | B. pnpm workspace | ADR-001 |
+| 2. Parallel history appends | A. One `history.jsonl` per artifact, merged by a git merge driver | ADR-002 |
+| 3. Validation | B. JSON Schema first, with ajv | ADR-003 |
+| 4. Loading | A. Read every artifact on each command | ADR-004 |
 
 **Already decided, not reopened here:** TypeScript strict on Node.js 26 LTS, pnpm, Vitest and Biome (FND-001); the library plus command-line tool shape (IDEA-001); the folder, version file and history format (DS-001 Option B, DS-002).
 
@@ -31,7 +38,7 @@ This is the options analysis for Phase 4. Under the FND-001 decision rules, **no
 
 **Recommendation: B.** The DS-002 library API is the contract agents and the future server rely on (NFR-005). A package boundary makes the build prove that the CLI uses only that API, and EP-002 is already next in line.
 
-**Your choice:**
+**Owner's choice: B.**
 
 ## Decision 2: Two branches appending to the same history
 
@@ -46,9 +53,11 @@ Every PR is a branch. If two open branches both add entries to the same artifact
 | Changes approved DS-002 | Adds a `reconcile` command | Changes the history format: needs DS-002 version 3 | Adds a lock rule; needs to know about other branches, which works poorly offline |
 | Reversible | Easy | Medium: a format change after data exists needs a migration | Easy |
 
-**Recommendation: B.** Parallel PRs touching the same artifacts are normal in this workflow (stale marks alone can touch thousands of artifacts, per SPK-001), and B is the only option where git never stops you with a conflict. The cost is a small DS-002 version 3 before the build starts, which is the cheapest time to change a format. If you would rather not reopen DS-002, A is the fallback.
+**First recommendation: B.** Parallel PRs touching the same artifacts are normal in this workflow, and B is the only option where git never reports a conflict.
 
-**Your choice:**
+**Review discussion.** The owner pointed out that B means one file per history entry, which at 10,000 artifacts is 50,000 to 200,000 small files, and preferred one history file per artifact. Option A was refined: a `.gitattributes` entry hands conflicts in `history.jsonl` to a SpecGait merge driver, which keeps both sides' entries and adds a `merged` entry that joins the chain. GitHub's merge button does not run custom drivers, so when GitHub reports a conflict the Coding Agent resolves it on the branch.
+
+**Owner's choice: A, with the merge driver.**
 
 ## Decision 3: Validating files and parsing commands
 
@@ -60,9 +69,11 @@ Every PR is a branch. If two open branches both add entries to the same artifact
 | Fit | One place to change a rule, checked by the TypeScript compiler | Language-neutral schemas are the original, which helps if a non-TypeScript tool ever writes artifacts |
 | Reversible | Medium | Medium |
 
-**Recommendation: A.** The rules (types, fields, allowed links and transitions) change often in early epics, and keeping them in TypeScript means the compiler catches every place a change breaks. Agents still get published JSON Schema files, so NFR-005 is met either way.
+**First recommendation: A.** The rules change often in early epics, and keeping them in TypeScript means the compiler catches every place a change breaks.
 
-**Your choice:**
+**Review discussion.** The owner noted that SpecGait is used to build applications in any programming language, so tools in Python, Java or Go must be able to validate SpecGait files against the original schema, not an export that may be weaker. That made the language-neutral schema the better source of truth; TypeScript types are generated from it and CI fails if they drift. Recommendation changed to B.
+
+**Owner's choice: B.**
 
 ## Decision 4: Loading the graph for each command
 
@@ -76,10 +87,12 @@ Every PR is a branch. If two open branches both add entries to the same artifact
 
 **Recommendation: A.** The spike shows the simple way is 20 to 40 times inside the limits. A cache can come later if real repositories grow past that, with no change to the contract. This is also the IDEA-003 (SQLite index) idea, which stays parked rather than rejected.
 
-**Your choice:**
+**Review discussion.** The owner asked whether a cache could be added later. Yes: all reads go through `openRepo`, so a cache changes only the storage module. ADR-004 adds the rule that keeps this true.
 
-## What happens after you choose
+**Owner's choice: A.**
 
-1. ADR-001 to ADR-004 record each choice with context, alternatives and consequences, linked to the requirements that drove it (Step 4.4), with a Mermaid diagram of the package and data layout.
-2. If you pick 2B, DS-002 version 3 changes the history format.
-3. The threat model (4.2), schemas and budgets (4.5), and the gate PR (4.6) follow, and the Phase 4 gate is your merge.
+## What followed
+
+1. ADR-001 to ADR-004 record each choice (Step 4.4), with a Mermaid diagram of the package and data layout in ADR-001.
+2. DS-002 version 3 adds the `merged` history action and the merge driver command (ADR-002).
+3. DS-004 is the threat model (Step 4.2) and DS-005 the schemas and budgets (Step 4.5).
