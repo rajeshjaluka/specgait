@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { type Group, loadGroups } from "./groups.ts";
 import { sha256 } from "./hash.ts";
+import { brokenLine } from "./history.ts";
+import { validate } from "./schema.ts";
 import { type ArtifactState, latest, replay } from "./state.ts";
 import {
   appendHistory,
@@ -9,6 +11,7 @@ import {
   loadArtifacts,
   readDraft,
   removeDraft,
+  type StoredArtifact,
   splitFrontMatter,
   versionText,
   writeDraftIfMissing,
@@ -17,6 +20,7 @@ import {
 import {
   type Actor,
   type ArtifactRef,
+  type CheckResult,
   type CreateInput,
   type FieldProblem,
   type HistoryEntry,
@@ -358,8 +362,12 @@ export class FileRepo implements Repo {
   async parked(): Promise<never> {
     notImplemented("parked (ST-001-004)");
   }
-  async check(): Promise<never> {
-    notImplemented("check (ST-001-007)");
+  /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
+  async check(): Promise<CheckResult> {
+    const problems: CheckResult["problems"] = [];
+    const stored = loadArtifacts(this.path);
+    for (const artifact of stored) problems.push(...checkArtifact(artifact));
+    return { artifactsChecked: stored.length, problems };
   }
 }
 
@@ -391,3 +399,59 @@ export function lineDiff(a: string[], b: string[]): string {
 }
 
 export { draftPath, versionText };
+
+// Common credential shapes (DS-004 T-8). A match is a warning for a person to look at, not proof of a leak.
+const SECRET_PATTERNS: [string, RegExp][] = [
+  ["GitHub token", /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b/],
+  ["GitHub fine-grained token", /\bgithub_pat_[A-Za-z0-9_]{60,}\b/],
+  ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
+  ["Anthropic or OpenAI key", /\bsk-(ant-)?[A-Za-z0-9_-]{32,}\b/],
+  ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
+  ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+];
+
+/** The checks for one artifact folder, as read from disk (ST-001-007, DS-004 T-1, T-3, T-8). */
+export function checkArtifact(artifact: StoredArtifact): CheckResult["problems"] {
+  const id = artifact.id;
+  const problems: CheckResult["problems"] = [];
+  const broken = brokenLine(`${artifact.lines.join("\n")}\n`);
+  if (broken !== undefined) {
+    problems.push({
+      id,
+      code: "history_chain_broken",
+      message: `history.jsonl line ${broken} does not chain to the line before it`,
+    });
+  }
+  artifact.entries.forEach((entry, index) => {
+    try {
+      validate("HistoryEntry", entry, `${id} history line ${index + 1}`);
+    } catch (error) {
+      problems.push({ id, code: "invalid_field", message: (error as Error).message });
+    }
+  });
+  for (const version of artifact.versions) {
+    try {
+      validate("VersionHeader", version.header, `${id} v${version.number}`);
+    } catch (error) {
+      problems.push({ id, code: "invalid_field", message: (error as Error).message });
+    }
+    const recorded = artifact.entries.find(
+      (e) => (e.action === "created" || e.action === "saved") && e.version === version.number,
+    )?.hash;
+    if (recorded === undefined) {
+      problems.push({ id, code: "hash_mismatch", message: `v${version.number} has no created or saved entry` });
+    } else if (recorded !== sha256(version.text)) {
+      problems.push({ id, code: "hash_mismatch", message: `v${version.number} changed after it was saved` });
+    }
+    for (const [name, pattern] of SECRET_PATTERNS) {
+      if (pattern.test(version.text)) {
+        problems.push({
+          id,
+          code: "invalid_field",
+          message: `v${version.number} looks like it contains a secret (${name}); remove it and rotate the credential`,
+        });
+      }
+    }
+  }
+  return problems;
+}
