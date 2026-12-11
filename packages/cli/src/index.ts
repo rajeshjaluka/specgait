@@ -1,15 +1,227 @@
-// The specgait command (DS-002 section 4). Phase 5 stub: run() reports not_implemented.
+// The specgait command (DS-002 sections 4 and 5). Runs in-process so tests and the bin share one path.
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { type Actor, type LinkType, mergeHistory, openRepo, type Repo, SpecGaitError } from "@specgait/core";
+import { Command, CommanderError } from "commander";
+
 export interface RunResult {
   stdout: string;
   exitCode: number;
 }
 
+type Env = Record<string, string | undefined>;
+
+/** Exit codes (DS-002 section 5): 0 success, 1 refused by a rule, 2 usage error, 3 not found, 4 integrity failure. */
+function exitCodeFor(code: string): number {
+  if (code === "not_found") return 3;
+  if (code === "hash_mismatch" || code === "history_chain_broken") return 4;
+  return 1;
+}
+
+class UsageError extends Error {}
+
+/** JSON output uses snake_case keys (DS-005); the library uses camelCase. */
+function snake(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(snake);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([k, v]) => [
+      k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+      snake(v),
+    ]),
+  );
+}
+
+/** Who is acting: SPECGAIT_ACTOR, or SPECGAIT_AGENT for an agent (recorded as kind agent, BA-001-007-004). */
+function actorFrom(env: Env): Actor {
+  const agent = env.SPECGAIT_AGENT?.trim();
+  const step = env.SPECGAIT_STEP?.trim();
+  if (agent) return { name: agent, kind: "agent", agent, ...(step ? { step } : {}) };
+  const name = env.SPECGAIT_ACTOR?.trim();
+  if (!name) throw new UsageError("Set SPECGAIT_ACTOR to your user name (or SPECGAIT_AGENT for an agent)");
+  return { name, kind: "user" };
+}
+
+/** "ID@3" -> { id, version }. */
+function idAt(text: string): { id: string; version?: number } {
+  const [id, version] = text.split("@");
+  if (version !== undefined && !/^[1-9][0-9]*$/.test(version)) throw new UsageError(`Bad version in ${text}`);
+  return { id: id ?? "", ...(version ? { version: Number(version) } : {}) };
+}
+
 /** Runs one command in-process. argv excludes "node" and the script name. */
-export async function run(argv: string[], options: { cwd: string; env?: Record<string, string> }): Promise<RunResult> {
-  const result = {
-    ok: false,
-    error: { code: "not_implemented", message: `specgait ${argv[0] ?? ""} is not built yet (Phase 6)`, fields: [] },
+export async function run(argv: string[], options: { cwd: string; env?: Env }): Promise<RunResult> {
+  const env: Env = options.env ?? process.env;
+  const json = argv.includes("--json");
+  let output: unknown;
+  let exitCode = 0;
+  let usage = "";
+
+  const program = new Command("specgait")
+    .exitOverride()
+    .configureOutput({ writeOut: (s) => (usage += s), writeErr: (s) => (usage += s) })
+    .option("--json", "print a JSON envelope")
+    .option("--repo <path>", "repository folder", ".");
+  const repo = async (): Promise<Repo> => openRepo(resolve(options.cwd, program.opts().repo as string));
+  const role = (o: { role?: string }) => {
+    if (!o.role) throw new UsageError("--role is required");
+    return o.role;
   };
-  void options;
-  return { stdout: JSON.stringify(result), exitCode: 1 };
+  const collect = (value: string, previous: string[]) => [...previous, value];
+
+  program
+    .command("new <type> <title>")
+    .option("--parent <id>", "derives_from parent (repeatable)", collect, [])
+    .option("--owner <user>")
+    .action(async (type: string, title: string, o: { parent: string[]; owner?: string }) => {
+      const actor = actorFrom(env);
+      output = await (await repo()).create({
+        type,
+        title,
+        owner: o.owner ?? actor.name,
+        parents: o.parent.map((id) => ({ type: "derives_from" as const, id })),
+        actor,
+      });
+    });
+  program.command("edit <id>").action(async (id: string) => {
+    output = await (await repo()).edit(id, actorFrom(env));
+  });
+  program.command("save <id>").action(async (id: string) => {
+    output = await (await repo()).save(id, actorFrom(env));
+  });
+  program.command("diff <a> <b>").action(async (a: string, b: string) => {
+    const from = idAt(a);
+    const to = idAt(b);
+    if (from.id !== to.id || from.version === undefined || to.version === undefined) {
+      throw new UsageError("diff needs two versions of one artifact, such as EP-001@1 EP-001@2");
+    }
+    output = { diff: await (await repo()).diff(from.id, from.version, to.version) };
+  });
+  program.command("show <id>").action(async (text: string) => {
+    const { id, version } = idAt(text);
+    output = await (await repo()).show(id, version);
+  });
+  for (const name of ["link", "unlink"] as const) {
+    program.command(`${name} <from> <type> <to>`).action(async (from: string, type: string, to: string) => {
+      await (await repo())[name](from, type as LinkType, to, actorFrom(env));
+      output = { from, link: type, to };
+    });
+  }
+  program.command("submit <id>").action(async (id: string) => {
+    output = await (await repo()).submit(id, actorFrom(env));
+  });
+  program
+    .command("approve <id>")
+    .option("--role <role>")
+    .option("--evidence <ref>", "evidence (repeatable)", collect, [])
+    .action(async (id: string, o: { role?: string; evidence: string[] }) => {
+      output = await (await repo()).decide(id, {
+        outcome: "approve",
+        role: role(o),
+        ...(o.evidence.length ? { evidence: o.evidence } : {}),
+        actor: actorFrom(env),
+      });
+    });
+  program
+    .command("return <id>")
+    .option("--role <role>")
+    .option("--feedback <text>")
+    .option("--attachment <path>")
+    .action(async (id: string, o: { role?: string; feedback?: string; attachment?: string }) => {
+      output = await (await repo()).decide(id, {
+        outcome: "return",
+        role: role(o),
+        ...(o.feedback ? { feedback: o.feedback } : {}),
+        ...(o.attachment ? { attachment: o.attachment } : {}),
+        actor: actorFrom(env),
+      });
+    });
+  program
+    .command("park <id>")
+    .option("--role <role>")
+    .option("--reason <text>")
+    .action(async (id: string, o: { role?: string; reason?: string }) => {
+      output = await (await repo()).decide(id, {
+        outcome: "park",
+        role: role(o),
+        ...(o.reason ? { reason: o.reason } : {}),
+        actor: actorFrom(env),
+      });
+    });
+  program.command("reactivate <id>").action(async (id: string) => {
+    output = await (await repo()).reactivate(id, actorFrom(env));
+  });
+  program
+    .command("confirm <id>")
+    .option("--role <role>")
+    .action(async (id: string, o: { role?: string }) => {
+      output = await (await repo()).confirm(id, role(o), actorFrom(env));
+    });
+  program.command("impact <id>").action(async (id: string) => {
+    output = { wouldMarkStale: await (await repo()).impact(id) };
+  });
+  program
+    .command("trace <id>")
+    .option("--up")
+    .option("--down")
+    .action(async (id: string, o: { up?: boolean; down?: boolean }) => {
+      if (Boolean(o.up) === Boolean(o.down)) throw new UsageError("trace needs exactly one of --up or --down");
+      output = await (await repo()).trace(id, o.up ? "up" : "down");
+    });
+  program.command("coverage <epics...>").action(async (epics: string[]) => {
+    output = await (await repo()).coverage(epics);
+  });
+  program.command("readiness <epics...>").action(async (epics: string[]) => {
+    output = await (await repo()).readiness(epics);
+  });
+  program.command("history <id>").action(async (id: string) => {
+    output = { entries: await (await repo()).history(id) };
+  });
+  program.command("check").action(async () => {
+    const result = await (await repo()).check();
+    output = result;
+    if (result.problems.length > 0) exitCode = 4;
+  });
+  program.command("init").action(async () => {
+    const cwd = resolve(options.cwd, program.opts().repo as string);
+    const driver = "specgait merge-history %O %A %B";
+    execFileSync("git", ["config", "--local", "merge.specgait-history.name", "SpecGait history merge"], { cwd });
+    execFileSync("git", ["config", "--local", "merge.specgait-history.driver", driver], { cwd });
+    output = { merge_driver: driver };
+  });
+  program.command("merge-history <base> <ours> <theirs>").action(async (base: string, ours: string, theirs: string) => {
+    const at = (p: string) => resolve(options.cwd, p);
+    const merged = mergeHistory(
+      readFileSync(at(base), "utf8"),
+      readFileSync(at(ours), "utf8"),
+      readFileSync(at(theirs), "utf8"),
+    );
+    writeFileSync(at(ours), merged);
+    output = { merged: true };
+  });
+
+  let error: { code: string; message: string; fields: unknown[] } | undefined;
+  try {
+    await program.parseAsync(argv, { from: "user" });
+  } catch (e) {
+    if (e instanceof CommanderError) {
+      if (e.exitCode === 0) return { stdout: usage.trimEnd(), exitCode: 0 };
+      error = { code: "invalid_field", message: e.message, fields: [] };
+      exitCode = 2;
+    } else if (e instanceof UsageError) {
+      error = { code: "invalid_field", message: e.message, fields: [] };
+      exitCode = 2;
+    } else if (e instanceof SpecGaitError) {
+      error = { code: e.code, message: e.message, fields: e.fields };
+      exitCode = exitCodeFor(e.code);
+    } else {
+      error = { code: "invalid_field", message: (e as Error).message ?? String(e), fields: [] };
+      exitCode = 1;
+    }
+  }
+  const envelope = error ? { ok: false, error } : { ok: true, result: snake(output) };
+  if (json) return { stdout: JSON.stringify(envelope), exitCode };
+  if (error) return { stdout: `${usage}error ${error.code}: ${error.message}`.trimEnd(), exitCode };
+  return { stdout: JSON.stringify(envelope.result ?? {}, null, 2), exitCode };
 }
