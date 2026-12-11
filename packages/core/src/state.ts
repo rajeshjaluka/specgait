@@ -46,9 +46,44 @@ export function apply(state: ArtifactState, entry: HistoryEntry): void {
     case "unlinked":
       state.links = state.links.filter((l) => !(l.type === entry.link && l.target === entry.target));
       break;
-    default:
-      setStatus(state, entry.version, latest(state).status);
+    case "submitted":
+      setStatus(state, entry.version, "proposed");
+      break;
+    case "reactivated":
+      setStatus(state, entry.version, "draft");
+      break;
+    // A review vote changes the status only when it completed the quorum (DS-005 v3, ST-001-004).
+    case "approved":
+      if (entry.quorum_met === true && entry.version !== undefined) becomeBaseline(state, entry.version);
+      break;
+    case "returned":
+      if (entry.quorum_met === true) setStatus(state, entry.version, "draft");
+      break;
+    case "parked":
+      if (entry.quorum_met === true) setStatus(state, entry.version, "parked");
+      break;
+    case "marked_stale":
+      setStatus(state, entry.version, "stale");
+      break;
+    case "confirmed":
+      setStatus(state, entry.version, "approved");
+      break;
+    case "superseded":
+      setStatus(state, entry.version, "superseded");
+      break;
+    // merged and feedback_addressed change no status.
   }
+}
+
+/**
+ * A version becomes the approved baseline: the previous approved or stale version of the same artifact
+ * becomes superseded (BA-001-003-004).
+ */
+export function becomeBaseline(state: ArtifactState, version: number): void {
+  for (const v of state.versions) {
+    if (v.number !== version && (v.status === "approved" || v.status === "stale")) v.status = "superseded";
+  }
+  setStatus(state, version, "approved");
 }
 
 export function replay(stored: StoredArtifact): ArtifactState {

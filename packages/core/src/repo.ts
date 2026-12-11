@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { type Group, loadGroups } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
+import { requireTransition } from "./lifecycle.ts";
 import { validate } from "./schema.ts";
 import { type ArtifactState, latest, replay } from "./state.ts";
 import {
@@ -332,14 +333,42 @@ export class FileRepo implements Repo {
     return this.load().get(id).stored.entries;
   }
 
-  async submit(): Promise<ArtifactRef> {
-    notImplemented("submit (ST-001-003)");
+  /** Draft to proposed (BA-001-003-001). The owner or an agent may submit, as docs/workflow.md allows for drafts. */
+  async submit(id: string, actor: Actor): Promise<ArtifactRef> {
+    const snap = this.load();
+    const state = snap.get(id);
+    const current = latest(state);
+    requireTransition(id, current.number, current.status, "proposed");
+    if (actor.kind === "user" && actor.name !== state.owner) {
+      throw new SpecGaitError("not_a_member", `Only the owner ${state.owner} or an agent can submit ${id}`, [
+        { path: "actor", rule: "owner" },
+      ]);
+    }
+    appendHistory(state.stored.folder, { ...actorFields(actor), action: "submitted", version: current.number });
+    return ref(this.load().get(id));
   }
   async decide(): Promise<never> {
     notImplemented("decide (ST-001-004)");
   }
-  async reactivate(): Promise<ArtifactRef> {
-    notImplemented("reactivate (ST-001-003)");
+  /**
+   * Parked to draft, by the owner only (BA-001-003-005). Earlier outcomes and feedback stay in history;
+   * the version keeps its number so the review record stays attached to it.
+   */
+  async reactivate(id: string, actor: Actor): Promise<ArtifactRef> {
+    const snap = this.load();
+    const state = snap.get(id);
+    const current = latest(state);
+    requireTransition(id, current.number, current.status, "draft");
+    if (current.status !== "parked") {
+      throw new SpecGaitError("transition_not_allowed", `${id}@${current.number} is not parked`);
+    }
+    if (actor.name !== state.owner) {
+      throw new SpecGaitError("not_a_member", `Only the owner ${state.owner} can reactivate ${id}`, [
+        { path: "actor", rule: "owner" },
+      ]);
+    }
+    appendHistory(state.stored.folder, { ...actorFields(actor), action: "reactivated", version: current.number });
+    return ref(this.load().get(id));
   }
   async confirm(): Promise<never> {
     notImplemented("confirm (ST-001-005)");
