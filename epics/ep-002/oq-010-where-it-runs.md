@@ -15,4 +15,6 @@ affects: [NFR-008, BA-002-008-001]
 
 **Proposed answer.** One shared server the team runs against a clone of the repository, so business users need no git tools. The same server can run locally for a team of one.
 
-**Decision.** Pending.
+**Decision.** One shared server with shared git repository with option for power users like developers to run it locally. Business users shouldn't have to know git or use it. 
+
+**Effect on the spec (added by the Coding Agent).** Added NFR-012 (shared server against a shared repository, with a local mode).

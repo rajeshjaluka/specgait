@@ -15,4 +15,6 @@ affects: [BA-002-005-003]
 
 **Proposed answer.** Yes. Reviewers see the open items marked as unaddressed and can return the version again.
 
-**Decision.** Pending.
+**Decision.** An owner should not be allowed to modify or resubmit an artifact until it is approved or returned with feedback.
+
+**Effect on the spec (added by the Coding Agent).** BA-002-005-003 now locks a proposed version until it is approved or returned. Whether all feedback must be addressed before resubmitting is OQ-014.

@@ -15,4 +15,6 @@ affects: [BA-002-003-001, BA-002-003-002, BA-002-003-003]
 
 **Proposed answer.** The server writes the approval or feedback file, and any status change, as a commit on the branch under review, so the outcome lands in the same pull request. Merging stays in GitHub.
 
-**Decision.** Pending.
+**Decision.** The feedback must be an integral part of the original artifact on which the feedback is being provided. For example, the feedback on use case must be part of the use case itself. Further, the feedback should be incorporated into the artifact. The feedback should also be recorded as note for traceability. Similarly, the approval must be recorded in the artifact rather than as a separate file. This way, all the history of actions are visible in the artifact itself.
+
+**Effect on the spec (added by the Coding Agent).** Approvals, returns and parks are appended to a review log at the end of the artifact's own file (BA-002-003-001 to BA-002-003-003). The log is append-only and outside the content hash (BA-002-003-007), which needs EP-001's BA-001-001-004 to say so (version 2). Feedback is incorporated into the next version and the note stays in the log (BA-002-005-001). Whether SpecGait's own repository switches from `approvals/` files now is a separate decision.

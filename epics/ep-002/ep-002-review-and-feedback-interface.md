@@ -33,7 +33,7 @@ erDiagram
   VERSION ||--o| IMPACT_PREVIEW : "would make stale"
 ```
 
-A review item is a version waiting at a gate for a group member. A review outcome is approve, return with feedback, or park (EP-001 OQ-001). Feedback items stay open across versions until the owner addresses them.
+A review item is a version waiting at a gate for a group member. A review outcome is approve, return with feedback, or park (EP-001 OQ-001). Outcomes and feedback are kept in a review log inside the artifact's own file, so its whole history travels with it (OQ-008). Feedback notes stay open until the owner incorporates them and marks them addressed. Roles decide which artifact types a user can see, create and edit (OQ-013).
 
 ## Stories (Step 1.2)
 
@@ -47,10 +47,11 @@ A review item is a version waiting at a gate for a group member. A review outcom
 | ST-002-006 | Revisit an earlier gate | Iteration is safe and its impact visible |
 | ST-002-007 | Browse and reactivate parked items | No idea is lost |
 | ST-002-008 | Sign in with a known identity | Only members decide, and every decision is attributed |
+| ST-002-009 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
 
 ## Scope boundaries (Step 1.5)
 
-Non-functional requirements are NFR-007 to NFR-011 in this folder.
+Non-functional requirements are NFR-007 to NFR-012 in this folder.
 
 Out of scope:
 
@@ -58,14 +59,14 @@ Out of scope:
 - Notifications by email, Slack or other channels (a later epic)
 - Real-time collaborative editing
 - Phone-sized layouts
-- Several organizations, and permissions beyond group membership
+- Several organizations
 - Creating new epics or stories from the interface
 
 ## Initial risk register (Step 1.5)
 
 | ID | Risk | Mitigation |
 | --- | --- | --- |
-| R-4 | Business users may not have GitHub accounts | OQ-009 decides sign-in; keep identity behind one adapter |
+| R-4 | Role-based visibility hides context a reviewer needs | Restricted neighbours still show ID and type (BA-002-009-003); gates are checked to stay reviewable (BA-002-009-005) |
 | R-5 | Outcomes written by the server collide with pull requests in flight | OQ-008 decides how outcomes reach git; test with two reviewers at once |
 | R-6 | The interface grows into a general ticket tool | Keep to the gate review flow; new capabilities need a new epic |
 
@@ -74,7 +75,7 @@ Out of scope:
 Instantiated from the Feature template in FND-005.
 
 - [ ] Every assertion in this epic is approved (Step 1.6)
-- [ ] OQ-008 to OQ-013 are answered
+- [ ] OQ-008 to OQ-015 are answered
 - [ ] Low-fidelity and high-fidelity designs are approved (Steps 3.1 to 3.5)
 - [ ] The seed evals are expanded into the sprint's locked suite (Step 5.3)
 - [ ] Every assertion has a passing test or eval at its threshold, including an accessibility check (NFR-007)

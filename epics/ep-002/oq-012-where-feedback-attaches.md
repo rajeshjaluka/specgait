@@ -15,4 +15,6 @@ affects: [BA-002-003-004]
 
 **Proposed answer.** Feedback belongs to the whole version and may quote a passage. Line-level comments come later if needed.
 
-**Decision.** Pending.
+**Decision.** Agreed.
+
+**Effect on the spec (added by the Coding Agent).** No change: BA-002-003-004 already matches the proposed answer.

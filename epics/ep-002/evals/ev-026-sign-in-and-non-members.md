@@ -11,8 +11,8 @@ verifies: [BA-002-008-001, BA-002-008-002]
 
 # EV-026 Sign-in and non-members
 
-**Action.** An unauthenticated request asks for a queue; then a signed-in user in no group opens an artifact and tries to approve it.
+**Action.** An unauthenticated request asks for a queue; then a signed-in user with no role opens an artifact.
 
-**Expected result.** The first request is refused; the user can view the artifact but the approval is refused.
+**Expected result.** Both are refused: the first needs sign-in, the second has no permission to see the artifact.
 
 **Threshold.** Pass only if every expected result holds.

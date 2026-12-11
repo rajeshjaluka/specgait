@@ -11,4 +11,4 @@ governed_by: [FND-002]
 
 # BA-002-008-002 Map identity to memberships
 
-Given a signed-in user, when they use the interface, then their group memberships and roles come from the approval groups in FND-003. A user who belongs to no group can view artifacts but cannot record outcomes (OQ-013).
+Given a signed-in user, when they use the interface, then their group memberships and roles come from the approval groups in FND-003, matched by the username of their account. What they can see, create and edit comes from their roles (ST-002-009). A user with no role sees nothing.
