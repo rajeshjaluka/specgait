@@ -3,7 +3,7 @@ id: SPK-001
 type: spike
 title: File-based graph performance
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [IDEA-001]
 verifies: [NFR-003, NFR-004]

@@ -3,7 +3,7 @@ id: IDEA-002
 type: idea
 title: Files plus a local graph server
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-001]
 addresses: [ST-001-001, ST-001-002, ST-001-003, ST-001-004, ST-001-005, ST-001-006, ST-001-007]
