@@ -2,7 +2,7 @@
 id: DS-006
 type: design
 title: Sprint 001 test and eval baseline
-version: 1
+version: 2
 status: approved
 owner: rajeshjaluka
 derives_from: [SPR-001, DS-002, DS-004, DS-005]
@@ -29,7 +29,7 @@ The locked definition of "done" for Sprint 001 (all of EP-001). Phase 6 builds u
 | Merge driver (ADR-002) | 2 behaviours | 2 | `history.test.ts` |
 | Seed evals EV-001 to EV-016 | 16 | 16 | `evals.test.ts`, on the 10 fixtures in `fixtures/` |
 | Threats T-1 to T-11 (DS-004) | 11 | 10, plus T-7 by review | `threats.test.ts`, `performance.test.ts` |
-| Budgets (DS-005, NFR-003, NFR-004) | 2 end-to-end | 2 | `performance.test.ts`, 9,910 artifacts and about 53,000 links |
+| Budgets (DS-005, NFR-003, NFR-004) | 2 end-to-end | 2 | `performance.test.ts`, 9,910 artifacts and 51,900 links |
 | Schemas (DS-005) | 4 | 4 | `schemas.test.ts`: every fixture file matches the generated JSON Schema |
 | Commands (DS-002) | 19 | 14 tests naming all 19 | `packages/cli/test/cli.test.ts` |
 | **Total** | | **87** | |
@@ -52,8 +52,12 @@ EP-001 makes no model calls, so Step 5.2 has no model graders or hallucination c
 
 ## State at this baseline
 
-`pnpm test:baseline`, run on Dec 11, 2026: **87 tests: 80 waiting for the build, 5 passing, 0 failing for another reason.** The 5 that pass need no library (4 schema tests and the dependency check). Every other test fails with "not built yet", as Phase 5 requires.
+`pnpm test:baseline`, run on Dec 11, 2026: **87 tests: 80 waiting for the build, 5 passing, 0 failing for another reason.** The 5 that pass need no library (4 schema tests and the dependency check). Every other test fails with "not built yet", as Phase 5 requires. (Correction in version 2: the 2 budget tests did not run at this baseline, so the true count was 78 waiting, 5 passing and 2 not run.)
 
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request: lint and format (Biome), type check, the generated JSON Schema matches the TypeSpec, the committed fixtures match the fixture writer, `pnpm coverage:spec`, and `pnpm test:baseline`. Phase 6 replaces the last step with `pnpm test`, which must pass.
+
+## Change log
+
+- Version 2 (Phase 6, ST-001-005): The budget tests' setup built only 47,600 links, below the 50,000 its own check requires, so the setup failed and vitest skipped both budget tests from Phase 5 onwards. `pnpm test:baseline` counted only failed tests as unexpected, so the skip went unnoticed. The setup now links each eval to up to 6 earlier assertions (51,900 links), and `pnpm test:baseline` counts any test that did not run as unexpected. Both changes make the suite stricter; no test or threshold was removed or weakened.

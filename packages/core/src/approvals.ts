@@ -21,15 +21,20 @@ export function counts(group: Group, owner: string, voter: string): boolean {
   return voter !== owner || people(group).length <= 1;
 }
 
-/** Votes on this version since it was last submitted: each member's latest vote replaces an earlier one. */
+const VOTES = new Set(["approved", "returned", "parked", "confirmed"]);
+
+/**
+ * Votes on this version since the current review round opened (it was submitted, or marked stale for a
+ * confirmation): each member's latest vote replaces an earlier one.
+ */
 export function currentVotes(entries: HistoryEntry[], version: number, next: Vote): Vote[] {
   let start = 0;
   entries.forEach((e, i) => {
-    if (e.action === "submitted" && e.version === version) start = i + 1;
+    if ((e.action === "submitted" || e.action === "marked_stale") && e.version === version) start = i + 1;
   });
   const latest = new Map<string, Vote>();
   for (const e of entries.slice(start)) {
-    if (e.version !== version || !Object.values(VOTE_ACTION).includes(e.action as Vote["action"] as never)) continue;
+    if (e.version !== version || !VOTES.has(e.action)) continue;
     latest.set(e.actor, { actor: e.actor, role: e.role ?? "", action: e.action, counted: e.counted !== false });
   }
   latest.set(next.actor, next);

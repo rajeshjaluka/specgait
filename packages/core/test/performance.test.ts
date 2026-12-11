@@ -14,7 +14,7 @@ beforeAll(() => {
   const developer = { ...policy, role: "developer" };
   // 10 epics x 10 stories x 49 assertions, each with one eval: 9,910 artifacts.
   // Each assertion: derives_from story, governed_by FND-003. Each eval: derives_from, governed_by, and verifies
-  // its own assertion and up to 5 earlier ones in the story. About 53,000 links.
+  // its own assertion and up to 6 earlier ones in the story. 51,900 links.
   let links = 0;
   const write = (id: string, type: string, folder: string, l: { link: string; target: string }[], role = policy) => {
     links += l.length;
@@ -45,7 +45,7 @@ beforeAll(() => {
         ]);
         evalNumber++;
         const evalId = `EV-${String(evalNumber).padStart(3, "0")}`;
-        const verified = [0, 1, 2, 3, 4, 5]
+        const verified = [0, 1, 2, 3, 4, 5, 6]
           .filter((k) => a - k >= 1)
           .map((k) => ({ link: "verifies", target: `BA-${pad(e)}-${pad(s)}-${pad(a - k)}` }));
         write(

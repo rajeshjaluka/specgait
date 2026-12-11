@@ -46,11 +46,31 @@ export function versionText(header: VersionHeader, content: string): string {
   return `---\nid: ${header.id}\ntype: ${header.type}\ntitle: ${header.title}\nversion: ${header.version}\nowner: ${header.owner}\n---\n\n${content}\n`;
 }
 
+/**
+ * The headers SpecGait writes are plain "key: value" lines. Reading those directly is about 50 times faster than
+ * the YAML parser (DS-005 load budget). Anything else, such as quotes, lists, anchors, tags or a colon in a
+ * value, returns undefined and goes to the safe YAML parser, so T-5's protections still apply.
+ */
+function plainHeader(text: string): Record<string, unknown> | undefined {
+  const header: Record<string, unknown> = {};
+  for (const line of text.split("\n")) {
+    const match = /^([a-z_]+): ([A-Za-z0-9][A-Za-z0-9 _.,()/@+-]*)$/.exec(line);
+    if (!match) return undefined;
+    const [, key, value] = match as unknown as [string, string, string];
+    if (key in header || value.endsWith(" ")) return undefined;
+    // Leave anything YAML might read as other than a string or a plain integer (1.5, 0x1F, true, null) to YAML.
+    if (/^[0-9]/.test(value) && !/^(0|[1-9][0-9]{0,8})$/.test(value)) return undefined;
+    if (/^(true|false|null|yes|no|on|off|y|n)$/i.test(value)) return undefined;
+    header[key] = /^(0|[1-9][0-9]{0,8})$/.test(value) ? Number(value) : value;
+  }
+  return header;
+}
+
 /** Splits a Markdown file into its YAML header and its body. */
 export function splitFrontMatter(text: string, where: string): { header: Record<string, unknown>; body: string } {
   const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
   if (!match) return { header: {}, body: text };
-  const header = parseYaml(match[1] ?? "", where);
+  const header = plainHeader(match[1] ?? "") ?? parseYaml(match[1] ?? "", where);
   return {
     header: (header ?? {}) as Record<string, unknown>,
     body: (match[2] ?? "").replace(/^\n/, "").replace(/\n$/, ""),

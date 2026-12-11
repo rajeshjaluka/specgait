@@ -26,7 +26,8 @@ const tests = report.testResults.flatMap((f) => f.assertionResults);
 const waiting = (message: string) => message.includes("not built yet") || message.includes("not_implemented");
 const notBuilt = tests.filter((t) => t.status === "failed" && t.failureMessages.some(waiting));
 const passed = tests.filter((t) => t.status === "passed");
-const otherFailures = tests.filter((t) => t.status === "failed" && !notBuilt.includes(t));
+// A test that did not run (skipped, or its setup failed) is not a pass and is not waiting: it is unexpected.
+const otherFailures = tests.filter((t) => t.status !== "passed" && !notBuilt.includes(t));
 
 console.log(
   `\n${tests.length} tests: ${notBuilt.length} waiting for the build, ${passed.length} passing, ${otherFailures.length} failing for another reason.`,

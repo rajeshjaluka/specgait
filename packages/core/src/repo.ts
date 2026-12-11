@@ -5,7 +5,8 @@ import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
 import { requireTransition } from "./lifecycle.ts";
 import { validate } from "./schema.ts";
-import { type ArtifactState, latest, replay } from "./state.ts";
+import { staleMarks } from "./staleness.ts";
+import { type ArtifactState, apply, latest, replay } from "./state.ts";
 import {
   appendHistory,
   draftPath,
@@ -34,6 +35,7 @@ import {
   type Repo,
   type ShowResult,
   SpecGaitError,
+  type StaleMark,
 } from "./types.ts";
 import { LINK_TYPES, Workflow } from "./workflow.ts";
 
@@ -85,6 +87,16 @@ export function ref(state: ArtifactState, version = latest(state).number): Artif
   if (!v)
     throw new SpecGaitError("not_found", `${state.id}@${version} not found`, [{ path: "version", rule: "exists" }]);
   return { id: state.id, version: v.number, status: v.status, title: state.title };
+}
+
+/**
+ * Applies an entry this operation just wrote to the snapshot it loaded, so one operation reads the disk once
+ * (ADR-004 still holds: every operation starts from disk). The same apply() is used by replay.
+ */
+function record(state: ArtifactState, entry: HistoryEntry): void {
+  state.stored.entries.push(entry);
+  state.stored.lines.push(JSON.stringify(entry));
+  apply(state, entry);
 }
 
 export class FileRepo implements Repo {
@@ -408,19 +420,8 @@ export class FileRepo implements Repo {
         markedStale: [],
       };
     }
-    const groupName = snap.workflow.type(state.type)?.gate?.group;
-    const group = groupName ? snap.groups.get(groupName) : undefined;
-    if (!group) {
-      throw new SpecGaitError(
-        "not_a_member",
-        `No approval group ${groupName ?? "(none)"} for ${state.type} in FND-003`,
-      );
-    }
-    if (!group.members.some((m) => m.name === actor.name && m.role === input.role)) {
-      throw new SpecGaitError("not_a_member", `${actor.name} is not a ${input.role} in group ${group.name}`, [
-        { path: "actor", rule: `member of ${group.name}`, allowed: group.members.map((m) => `${m.name} (${m.role})`) },
-      ]);
-    }
+    const group = this.gateGroup(snap, state.type);
+    this.requireMember(group, actor, input.role);
     if (outcome === "approve") this.requireParent(snap, state);
     const counted = counts(group, state.owner, actor.name);
     const votes = currentVotes(state.stored.entries, current.number, {
@@ -430,19 +431,41 @@ export class FileRepo implements Repo {
       counted,
     });
     const { met, shortRoles } = tally(group, votes, action);
-    if (met && outcome === "approve" && state.versions.some((v) => v.status === "approved" || v.status === "stale")) {
-      // A new baseline replaces an old one, which marks dependents stale (ST-001-005). Nothing is written until then.
-      notImplemented("re-approving with staleness (ST-001-005)");
-    }
-    appendHistory(state.stored.folder, {
-      ...details,
-      quorum_policy: policy(group),
-      membership: people(group),
-      counted,
-      quorum_met: met,
-    });
-    return { artifact: ref(this.load().get(id)), outcome, counted, quorumMet: met, shortRoles, markedStale: [] };
+    // Staleness spreads only when a new baseline replaces an earlier one (ST-001-005).
+    const replacesBaseline = state.versions.some((v) => v.status === "approved" || v.status === "stale");
+    record(
+      state,
+      appendHistory(state.stored.folder, {
+        ...details,
+        quorum_policy: policy(group),
+        membership: people(group),
+        counted,
+        quorum_met: met,
+      }),
+    );
+    const markedStale = met && outcome === "approve" && replacesBaseline ? this.markStale(snap, id, actor) : [];
+    return { artifact: ref(state), outcome, counted, quorumMet: met, shortRoles, markedStale };
   }
+
+  /** Records a marked_stale entry on each dependent of id's new baseline (BA-001-005-001, BA-001-005-002). */
+  private markStale(snap: Snapshot, id: string, actor: Actor): ArtifactRef[] {
+    const marks = staleMarks(snap, id);
+    for (const mark of marks) {
+      const dependent = snap.get(mark.id);
+      record(
+        dependent,
+        appendHistory(dependent.stored.folder, {
+          ...actorFields(actor),
+          action: "marked_stale",
+          version: mark.version,
+          cause: mark.cause,
+          path: mark.path,
+        }),
+      );
+    }
+    return marks.map((m) => ref(snap.get(m.id), m.version));
+  }
+
   /**
    * Parked to draft, by the owner only (BA-001-003-005). Earlier outcomes and feedback stay in history;
    * the version keeps its number so the review record stays attached to it.
@@ -463,12 +486,76 @@ export class FileRepo implements Repo {
     appendHistory(state.stored.folder, { ...actorFields(actor), action: "reactivated", version: current.number });
     return ref(this.load().get(id));
   }
-  async confirm(): Promise<never> {
-    notImplemented("confirm (ST-001-005)");
+  /**
+   * A stale version is unaffected: when the gate's group meets quorum on confirmations, it returns to approved
+   * with no new content (BA-001-005-004). Confirming spreads no staleness, because nothing changed.
+   */
+  async confirm(id: string, role: string, actor: Actor): Promise<DecideResult> {
+    const snap = this.load();
+    const state = snap.get(id);
+    const current = latest(state);
+    if (actor.kind === "agent") {
+      throw new SpecGaitError("agent_cannot_decide", `An agent cannot confirm ${id}; a group member must`, [
+        { path: "actor", rule: "user" },
+      ]);
+    }
+    requireTransition(id, current.number, current.status, "approved");
+    if (current.status !== "stale") {
+      throw new SpecGaitError("transition_not_allowed", `${id}@${current.number} is ${current.status}, not stale`);
+    }
+    const group = this.gateGroup(snap, state.type);
+    this.requireMember(group, actor, role);
+    const counted = counts(group, state.owner, actor.name);
+    const votes = currentVotes(state.stored.entries, current.number, {
+      actor: actor.name,
+      role,
+      action: "confirmed",
+      counted,
+    });
+    const { met, shortRoles } = tally(group, votes, "confirmed");
+    appendHistory(state.stored.folder, {
+      ...actorFields(actor),
+      role,
+      action: "confirmed",
+      version: current.number,
+      quorum_policy: policy(group),
+      membership: people(group),
+      counted,
+      quorum_met: met,
+    });
+    return {
+      artifact: ref(this.load().get(id)),
+      outcome: "approve",
+      counted,
+      quorumMet: met,
+      shortRoles,
+      markedStale: [],
+    };
   }
-  async impact(): Promise<never> {
-    notImplemented("impact (ST-001-005)");
+
+  /** What approving a new version of id would mark stale. Writes nothing (BA-001-005-006). */
+  async impact(id: string): Promise<StaleMark[]> {
+    const snap = this.load();
+    snap.get(id);
+    return staleMarks(snap, id);
   }
+
+  private gateGroup(snap: Snapshot, type: string): Group {
+    const groupName = snap.workflow.type(type)?.gate?.group;
+    const group = groupName ? snap.groups.get(groupName) : undefined;
+    if (!group) {
+      throw new SpecGaitError("not_a_member", `No approval group ${groupName ?? "(none)"} for ${type} in FND-003`);
+    }
+    return group;
+  }
+
+  private requireMember(group: Group, actor: Actor, role: string): void {
+    if (group.members.some((m) => m.name === actor.name && m.role === role)) return;
+    throw new SpecGaitError("not_a_member", `${actor.name} is not a ${role} in group ${group.name}`, [
+      { path: "actor", rule: `member of ${group.name}`, allowed: group.members.map((m) => `${m.name} (${m.role})`) },
+    ]);
+  }
+
   async trace(): Promise<never> {
     notImplemented("trace (ST-001-006)");
   }
