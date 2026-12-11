@@ -5,3 +5,4 @@ Each lesson is applied to a foundation artifact or the workflow, or dropped with
 | ID | Date | Lesson | Applied to |
 | --- | --- | --- | --- |
 | L-001 | Dec 11, 2026 | Running gates by hand in git (branches, approval commits, timestamps, conflicts) left the owner following steps without knowing why. A gate should be one decision: review and approve. Branches stacked on unmerged work caused the conflicts. | `docs/workflow.md` and `templates/approval.md`: merging is the approval and the Coding Agent does all git work, one pull request at a time from the latest `main`. Product: EP-002 must hide git entirely (NFR-012). |
+| L-002 | Dec 11, 2026 | In Phase 3 the Coding Agent compared two storage options, picked one and wrote the full contract before the owner had seen the options; the owner then chose the other one and the work was redone. | FND-001 version 3, Decision rules: agents present options and wait for the owner's choice before deciding or designing. |
