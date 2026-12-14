@@ -20,3 +20,5 @@ affects: [BA-003-001-003]
 3. **Any member of any approval group.** Fastest cleanup, widest permission.
 
 **Decision.** The branch's author or a developer-group member.
+
+**Effect on the spec (added by the Coding Agent).** BA-003-001-003 and EV-034 name who may confirm a deletion.

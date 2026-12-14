@@ -11,4 +11,4 @@ governed_by: [FND-002]
 
 # BA-003-006-003 Name the review-size result
 
-Given an increment, when the description is generated, then it states the changed-line count and the budget, and any approved reason for exceeding it.
+Given an increment, when the description is generated, then it states the changed-line count and the budget, and any recorded reason for exceeding it.

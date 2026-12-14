@@ -20,3 +20,5 @@ affects: [BA-003-005-002, BA-003-005-004]
 3. **Team chooses.** A setting picks warn or block per team. Most flexible, one more setting to explain.
 
 **Decision.** Warn only.
+
+**Effect on the spec (added by the Coding Agent).** BA-003-005-002 warns and never blocks. BA-003-005-004 shows a recorded reason instead of needing an approved one, and BA-003-006-003 names it.

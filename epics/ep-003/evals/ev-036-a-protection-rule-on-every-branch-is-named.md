@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: A protection rule on every branch is named
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 verifies: [BA-003-001-002]
 ---
@@ -16,3 +16,5 @@ verifies: [BA-003-001-002]
 **Expected result.** A warning names the rule and says automatic deletion will fail.
 
 **Threshold.** Pass only if every expected result holds.
+
+**Parked.** Verifies BA-003-001-002, parked with it (OQ-018).

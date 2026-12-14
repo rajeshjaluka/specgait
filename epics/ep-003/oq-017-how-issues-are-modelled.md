@@ -20,3 +20,5 @@ affects: [BA-003-003-001]
 3. **Both.** Existing types by default, with an optional defect type a team can turn on.
 
 **Decision.** Add an artifact of type "issue" for traceability of changes to requirements, test cases, and specifications. The gates would be same as any other change. 
+
+**Effect on the spec (added by the Coding Agent).** New story ST-003-007 with BA-003-007-001 to BA-003-007-004 and EV-046. An issue is an artifact type of its own; it links to the artifact it concerns with `affects` and goes through that artifact's lifecycle and gate group. Adding the type to the workflow definition is part of the build.

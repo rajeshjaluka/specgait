@@ -20,3 +20,5 @@ affects: [BA-003-002-003, BA-003-005-001]
 3. **Lock files, generated, fixtures and snapshots.** Broadest default, risks hiding test data a reviewer should read.
 
 **Decision.** Lock files and generated folders. 
+
+**Effect on the spec (added by the Coding Agent).** BA-003-005-001 and EV-042 use this default; teams can change it in their settings (BA-003-002-003).
