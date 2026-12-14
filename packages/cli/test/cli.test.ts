@@ -8,7 +8,7 @@ import { run as runCli } from "../src/index.ts";
 /** Runs the command; a stub answer ("not_implemented") fails the test with that reason, until Phase 6. */
 async function run(argv: string[], options: { cwd: string; env?: Record<string, string> }) {
   const result = await runCli(argv, options);
-  if (result.stdout.includes('"not_implemented"')) throw new Error(`not_implemented: ${result.stdout}`);
+  if (result.stdout.includes('"code":"not_implemented"')) throw new Error(`not_implemented: ${result.stdout}`);
   return result;
 }
 

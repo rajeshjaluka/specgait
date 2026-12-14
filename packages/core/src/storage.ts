@@ -1,11 +1,14 @@
 // The only module that reads or writes artifact folders (ADR-004 boundary rule).
 import {
   appendFileSync,
+  closeSync,
+  type Dirent,
   existsSync,
+  fstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
-  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -77,38 +80,45 @@ export function splitFrontMatter(text: string, where: string): { header: Record<
   };
 }
 
-function findFolders(dir: string, found: string[]): void {
-  let names: string[];
+/** Artifact folders (those holding history.jsonl) with their file names, found in one pass. */
+function findFolders(dir: string, found: { folder: string; files: string[] }[]): void {
+  let entries: Dirent[];
   try {
-    names = readdirSync(dir);
+    entries = readdirSync(dir, { withFileTypes: true });
   } catch {
     return;
   }
-  if (names.includes("history.jsonl")) found.push(dir);
-  for (const name of names) {
-    if (name.startsWith(".") || SKIP.has(name)) continue;
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) findFolders(path, found);
+  const files = entries.filter((e) => e.isFile()).map((e) => e.name);
+  if (files.includes("history.jsonl")) found.push({ folder: dir, files });
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith(".") || SKIP.has(entry.name)) continue;
+    findFolders(join(dir, entry.name), found);
   }
 }
 
 function readLimited(path: string, limit: number): string {
-  const size = statSync(path).size;
-  if (size > limit)
-    throw new SpecGaitError("invalid_field", `${path} is larger than ${limit} bytes`, [{ path, rule: "size" }]);
-  return readFileSync(path, "utf8");
+  // One open, then the size of the open file, so an oversized file is refused before it is read (T-5).
+  const fd = openSync(path, "r");
+  try {
+    if (fstatSync(fd).size > limit) {
+      throw new SpecGaitError("invalid_field", `${path} is larger than ${limit} bytes`, [{ path, rule: "size" }]);
+    }
+    return readFileSync(fd, "utf8");
+  } finally {
+    closeSync(fd);
+  }
 }
 
 export function loadArtifacts(root: string): StoredArtifact[] {
-  const folders: string[] = [];
+  const folders: { folder: string; files: string[] }[] = [];
   findFolders(root, folders);
-  return folders.map((folder) => loadFolder(root, folder));
+  return folders.map(({ folder, files }) => loadFolder(root, folder, files));
 }
 
-function loadFolder(root: string, folder: string): StoredArtifact {
+function loadFolder(root: string, folder: string, files: string[]): StoredArtifact {
   const where = relative(root, folder);
   const versions: StoredVersion[] = [];
-  for (const name of readdirSync(folder)) {
+  for (const name of files) {
     const match = /^v(\d+)\.md$/.exec(name);
     if (!match) continue;
     const text = readLimited(join(folder, name), MAX_VERSION_BYTES);
@@ -126,7 +136,7 @@ function loadFolder(root: string, folder: string): StoredArtifact {
     }
   });
   const id = versions[0]?.header.id ?? where;
-  return { id, folder, versions, lines, entries, hasDraft: existsSync(join(folder, "draft.md")) };
+  return { id, folder, versions, lines, entries, hasDraft: files.includes("draft.md") };
 }
 
 /** Resolves a folder inside the repository and refuses anything outside it (DS-004 T-6). */
