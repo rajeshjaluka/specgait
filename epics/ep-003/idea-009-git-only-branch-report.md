@@ -3,7 +3,7 @@ id: IDEA-009
 type: idea
 title: Branch report from git, aware of squash merges
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-001]

@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Unmerged work is never offered for deletion
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-001-003, BA-003-001-004]
 ---

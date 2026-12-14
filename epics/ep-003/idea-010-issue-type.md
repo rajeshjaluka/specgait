@@ -3,7 +3,7 @@ id: IDEA-010
 type: idea
 title: Issue as a workflow type that takes the gate of what it affects
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-007]

@@ -3,7 +3,7 @@ id: SPR-002
 type: sprint-scope
 title: Sprint 002 scope
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 ---
