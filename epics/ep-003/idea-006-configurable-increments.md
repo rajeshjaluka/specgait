@@ -3,7 +3,7 @@ id: IDEA-006
 type: idea
 title: Increments as SpecGait artifacts, with stacks and a size check
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-002, ST-003-003, ST-003-004, ST-003-005, ST-003-006]

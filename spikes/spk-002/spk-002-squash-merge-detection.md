@@ -3,7 +3,7 @@ id: SPK-002
 type: spike
 title: Finding merged branches with git alone
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [IDEA-009]
 verifies: [BA-003-001-003, BA-003-001-004, NFR-015]

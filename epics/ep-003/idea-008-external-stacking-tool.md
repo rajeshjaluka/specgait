@@ -3,7 +3,7 @@ id: IDEA-008
 type: idea
 title: Delegate stacks to an existing stacking tool
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-004]

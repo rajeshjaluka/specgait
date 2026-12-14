@@ -3,7 +3,7 @@ id: IDEA-007
 type: idea
 title: Increments from commit trailers
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-003, ST-003-006]
