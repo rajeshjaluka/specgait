@@ -19,4 +19,4 @@ affects: [BA-003-001-003]
 2. **Only the branch's author.** Safest for in-progress work, but leaves branches behind when authors leave.
 3. **Any member of any approval group.** Fastest cleanup, widest permission.
 
-**Decision.** Waiting for the owner.
+**Decision.** The branch's author or a developer-group member.

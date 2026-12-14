@@ -19,4 +19,4 @@ affects: [BA-003-003-004, BA-003-004-001]
 2. **Refuse.** Each item in at most one open increment. Simplest to trace, but a big story must first be split into smaller stories.
 3. **Allow only for assertions.** A story may span increments only by giving each increment different assertions.
 
-**Decision.** Waiting for the owner.
+**Decision.** New option (d), stacked increments. A story can span several increments that form an ordered stack: part 1 of 3, 2 of 3, and so on. Each PR in the stack is size-checked on its own. A part may prove some assertions, or none if it's groundwork, and the story counts as delivered only when the last part merges. On GitHub, the stack can map onto its built-in stacked PRs. Unlike the split, it needs no spec change midway.

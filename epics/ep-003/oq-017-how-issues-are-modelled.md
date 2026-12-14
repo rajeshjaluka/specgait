@@ -19,4 +19,4 @@ affects: [BA-003-003-001]
 2. **Add a defect type.** A new DEF type with its own gate. Clearer for teams used to bug trackers, but one more type and gate.
 3. **Both.** Existing types by default, with an optional defect type a team can turn on.
 
-**Decision.** Waiting for the owner.
+**Decision.** Add an artifact of type "issue" for traceability of changes to requirements, test cases, and specifications. The gates would be same as any other change. 

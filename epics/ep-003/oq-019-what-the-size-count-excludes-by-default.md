@@ -19,4 +19,4 @@ affects: [BA-003-002-003, BA-003-005-001]
 2. **Nothing.** Every line counts until the team lists exclusions. Simplest, but noisy for teams with generated code.
 3. **Lock files, generated, fixtures and snapshots.** Broadest default, risks hiding test data a reviewer should read.
 
-**Decision.** Waiting for the owner.
+**Decision.** Lock files and generated folders. 

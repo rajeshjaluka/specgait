@@ -19,4 +19,4 @@ affects: [BA-003-005-002, BA-003-005-004]
 2. **Block unless a reason is approved.** CI fails over budget until the increment's gate group approves a recorded reason. Strongest, but adds a step for large but readable changes.
 3. **Team chooses.** A setting picks warn or block per team. Most flexible, one more setting to explain.
 
-**Decision.** Waiting for the owner.
+**Decision.** Warn only.

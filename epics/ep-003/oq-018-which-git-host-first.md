@@ -19,4 +19,4 @@ affects: [BA-003-001-001, BA-003-001-002, BA-003-001-003]
 2. **GitHub and GitLab.** Wider reach from the start, about twice the host work and tests.
 3. **Plain git only.** No host API at all; branch cleanup works from git alone, but no settings check and no pull request links.
 
-**Decision.** Waiting for the owner.
+**Decision.** Customers using SpecGait product can use any provider for their code repository. First MVP should assume Git and later add support for other providers.
