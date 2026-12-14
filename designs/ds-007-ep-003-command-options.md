@@ -2,7 +2,7 @@
 id: DS-007
 type: design
 title: EP-003 command options
-version: 1
+version: 2
 status: proposed
 owner: rajeshjaluka
 derives_from: [EP-003, IDEA-006, IDEA-009, IDEA-010]
@@ -20,7 +20,7 @@ Most of the shape is already fixed by the approved spec and ideas:
 - Git only (OQ-018). No host token (NFR-013).
 - Every new command keeps the Sprint 001 conventions: `--json` envelope, snake_case keys, exit codes 0 to 4.
 
-Three choices remain. Each one changes what users type, so they are yours to pick. A recommendation is given for each; nothing is designed past this sketch until you choose.
+Three choices remained. Each one changes what users type, so they were the owner's to pick. This is version 2: the owner reviewed version 1 and chose 1A, 2A and 3A (see the down-selection below).
 
 ## Choice 1: how the new commands are named
 
@@ -104,6 +104,12 @@ specgait branches --delete
 - Hard to delete by mistake.
 - Needs a terminal, so it cannot run from scripts, CI or another interface; an agent with a terminal could still answer it.
 
-## After you choose
+## Down-selection (Step 3.3)
 
-The chosen options go into DS-007 version 2 as the down-selection record, and the full contract (every option, `--json` result shape and refusal code) becomes DS-002 version 4. Both are reviewed at the Phase 3 gate by the business-and-developer group.
+**Selected: 1A, 2A and 3A**, by the owner on Dec 14, 2026, after comparing them with GitHub Spec Kit:
+
+- **1A** matches Spec Kit's terminal tool, which groups commands by noun (`specify extension add`, `specify preset search`).
+- **2A** matches Spec Kit's loop of writing `plan.md` and `tasks.md` for a person to review and edit before the next step, with a read-only consistency check (`/speckit-analyze`) like `--check`. The plan file stays YAML.
+- **3A** has no counterpart in Spec Kit, which does not clean up branches.
+
+Options 1B, 2B and 3B are kept here with their reasons, not rejected. The full contract is DS-008.
