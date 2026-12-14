@@ -1,0 +1,22 @@
+---
+id: OQ-017
+type: open-question
+title: How issues are modelled
+version: 1
+status: proposed
+owner: rajeshjaluka
+derives_from: [EP-003]
+affects: [BA-003-003-001]
+---
+
+# OQ-017 How issues are modelled
+
+**Question.** How is an "issue" (a bug report or small fix) represented so an increment can implement it?
+
+**Options.**
+
+1. **Use existing types (proposed).** An open question, a production signal (SIG) or an assertion covers it. No new type; a bug becomes a new or changed assertion.
+2. **Add a defect type.** A new DEF type with its own gate. Clearer for teams used to bug trackers, but one more type and gate.
+3. **Both.** Existing types by default, with an optional defect type a team can turn on.
+
+**Decision.** Waiting for the owner.

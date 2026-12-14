@@ -1,0 +1,14 @@
+---
+id: BA-003-001-002
+type: assertion
+title: Warn about protection rules that block deletion
+version: 1
+status: proposed
+owner: rajeshjaluka
+derives_from: [ST-003-001]
+governed_by: [FND-002]
+---
+
+# BA-003-001-002 Warn about protection rules that block deletion
+
+Given a branch protection rule or ruleset that covers every branch rather than only the default branch, when `specgait init` or the branch report runs, then it warns that automatic deletion will silently fail and names the rule.
