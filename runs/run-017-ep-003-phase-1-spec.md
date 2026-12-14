@@ -33,7 +33,7 @@ Proceed with Phase 1 for EP-003, from the owner's requests on Dec 11, 2026: bran
 ## Owner's answers applied (Dec 14, 2026)
 
 - OQ-016 warn only; OQ-019 lock files and generated paths; OQ-021 author or developer-group member.
-- OQ-017 a new issue type: added ST-003-007. The agent read "the gates would be same as any other change" as: an issue goes through the lifecycle and gate group of the artifact it affects.
+- OQ-017 a new issue type: added ST-003-007. The agent read "the gates would be same as any other change" as: an issue goes through the lifecycle and gate group of the artifact it affects. The owner confirmed this reading on Dec 14, 2026.
 - OQ-018 git only for the MVP: host-only checks BA-003-001-001, BA-003-001-002 and EV-036 are parked, not removed.
 - OQ-020 stacked increments: added BA-003-004-005, BA-003-004-006, BA-003-005-005 and EV-045.
 
