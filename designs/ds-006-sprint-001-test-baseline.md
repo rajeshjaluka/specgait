@@ -2,7 +2,7 @@
 id: DS-006
 type: design
 title: Sprint 001 test and eval baseline
-version: 2
+version: 3
 status: approved
 owner: rajeshjaluka
 derives_from: [SPR-001, DS-002, DS-004, DS-005]
@@ -61,3 +61,4 @@ EP-001 makes no model calls, so Step 5.2 has no model graders or hallucination c
 ## Change log
 
 - Version 2 (Phase 6, ST-001-005): The budget tests' setup built only 47,600 links, below the 50,000 its own check requires, so the setup failed and vitest skipped both budget tests from Phase 5 onwards. `pnpm test:baseline` counted only failed tests as unexpected, so the skip went unnoticed. The setup now links each eval to up to 6 earlier assertions (51,900 links), and `pnpm test:baseline` counts any test that did not run as unexpected. Both changes make the suite stricter; no test or threshold was removed or weakened.
+- Version 3 (Phase 6, CLI): `pnpm test` runs the two budget tests on their own, after the rest of the suite (`pnpm test:budgets`). Run alongside 11 other test files on a shared CI runner, the trace budget test measured 1,873 ms on main on Dec 11 and about 1,040 ms on the next run, so it was measuring CPU contention, not SpecGait. Alone it takes about 650 to 700 ms against its 1,400 ms threshold. The thresholds are unchanged.

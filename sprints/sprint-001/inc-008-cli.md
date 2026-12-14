@@ -20,7 +20,7 @@ governed_by: [FND-001, DS-002, DS-005, DS-006]
 - Who acts: `SPECGAIT_ACTOR`, or `SPECGAIT_AGENT` (and optionally `SPECGAIT_STEP`) for an agent, which is recorded as kind agent and can never decide.
 - `init` registers the history merge driver in the local git config only. The driver runs `specgait merge-history`, so `specgait` must be on the PATH where git runs.
 - Faster load: one directory pass finds artifact folders and their files, and each file is opened once. Loading 9,910 artifacts dropped from about 450 ms to about 340 ms in this container.
-- CI now runs `pnpm test`, which must pass (DS-006). `pnpm test:baseline` stays for reference.
+- CI now runs `pnpm test`, which must pass (DS-006). It runs the two budget tests on their own after the rest of the suite (`pnpm test:budgets`, DS-006 version 3), so they measure SpecGait rather than other tests competing for the CPU. `pnpm test:baseline` stays for reference.
 
 ## Test change
 

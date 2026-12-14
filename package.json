@@ -10,7 +10,8 @@
     "build:schemas": "tsp compile schemas/src/main.tsp --config schemas/tspconfig.yaml",
     "fixtures": "node scripts/build-fixtures.ts",
     "coverage:spec": "node scripts/spec-coverage.ts",
-    "test": "vitest run",
+    "test": "vitest run --exclude packages/core/test/performance.test.ts && pnpm test:budgets",
+    "test:budgets": "vitest run packages/core/test/performance.test.ts",
     "test:baseline": "node scripts/test-baseline.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check ."
