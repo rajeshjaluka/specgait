@@ -1,0 +1,14 @@
+---
+id: BA-003-004-003
+type: assertion
+title: Let a person adjust the plan before it is saved
+version: 1
+status: proposed
+owner: rajeshjaluka
+derives_from: [ST-003-004]
+governed_by: [FND-002]
+---
+
+# BA-003-004-003 Let a person adjust the plan before it is saved
+
+Given a proposed plan, when a person merges, splits or reorders increments, then the plan is checked again (every item once, buildable order) before it is saved as increment drafts.
