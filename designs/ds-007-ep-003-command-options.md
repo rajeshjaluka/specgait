@@ -3,7 +3,7 @@ id: DS-007
 type: design
 title: EP-003 command options
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003, IDEA-006, IDEA-009, IDEA-010]
 governed_by: [FND-001, FND-002]
