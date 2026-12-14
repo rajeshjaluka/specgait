@@ -3,7 +3,7 @@ id: BA-003-007-003
 type: assertion
 title: Implement an approved issue
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-007]
 governed_by: [FND-002]

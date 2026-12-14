@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: An agent cannot delete a branch
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-001-003]
 ---

@@ -3,7 +3,7 @@ id: OQ-019
 type: open-question
 title: What the size count excludes by default
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-002-003, BA-003-005-001]

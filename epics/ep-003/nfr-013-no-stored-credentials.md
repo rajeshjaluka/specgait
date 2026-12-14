@@ -3,7 +3,7 @@ id: NFR-013
 type: nfr
 title: No stored credentials
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 ---

@@ -3,7 +3,7 @@ id: ST-003-003
 type: story
 title: Group chosen items into one increment
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]

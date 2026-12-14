@@ -3,7 +3,7 @@ id: BA-003-001-003
 type: assertion
 title: List merged branches for a person to delete
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-001]
 governed_by: [FND-002]

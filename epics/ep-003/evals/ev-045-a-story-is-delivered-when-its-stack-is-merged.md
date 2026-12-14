@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: A story is delivered when its stack is merged
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-004-005, BA-003-004-006, BA-003-005-005]
 ---

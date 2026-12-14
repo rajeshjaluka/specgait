@@ -3,7 +3,7 @@ id: OQ-021
 type: open-question
 title: Who may delete a branch
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-001-003]

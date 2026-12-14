@@ -3,7 +3,7 @@ id: ST-003-006
 type: story
 title: Describe a pull request from its increment
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]

@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Dependent work comes second
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-004-002]
 ---

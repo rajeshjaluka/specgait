@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Description lists items and tests
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-006-001, BA-003-006-002, BA-003-006-003]
 ---

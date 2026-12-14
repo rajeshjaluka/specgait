@@ -3,7 +3,7 @@ id: BA-003-002-004
 type: assertion
 title: Record who changed the settings
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-002]
 governed_by: [FND-002]

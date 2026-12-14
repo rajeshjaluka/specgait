@@ -3,7 +3,7 @@ id: ST-003-005
 type: story
 title: Keep each pull request within its review-size budget
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]

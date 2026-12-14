@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Story is the default grouping
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-002-001, BA-003-004-001]
 ---

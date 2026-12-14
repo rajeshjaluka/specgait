@@ -3,7 +3,7 @@ id: BA-003-004-002
 type: assertion
 title: Order increments so each builds
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-004]
 governed_by: [FND-002]

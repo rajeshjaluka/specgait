@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: An issue follows the gate of what it affects
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-007-001, BA-003-007-002, BA-003-007-004]
 ---

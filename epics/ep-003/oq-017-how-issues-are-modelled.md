@@ -3,7 +3,7 @@ id: OQ-017
 type: open-question
 title: How issues are modelled
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-003-001]

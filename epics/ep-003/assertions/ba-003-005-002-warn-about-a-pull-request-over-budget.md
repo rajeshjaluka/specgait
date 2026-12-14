@@ -3,7 +3,7 @@ id: BA-003-005-002
 type: assertion
 title: Warn about a pull request over budget
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-005]
 governed_by: [FND-002]

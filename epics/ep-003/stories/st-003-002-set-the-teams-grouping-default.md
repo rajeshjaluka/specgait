@@ -3,7 +3,7 @@ id: ST-003-002
 type: story
 title: Set the team's grouping default
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]
