@@ -3,7 +3,7 @@ id: ST-003-004
 type: story
 title: Plan a sprint's increments
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]

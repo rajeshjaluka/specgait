@@ -3,7 +3,7 @@ id: OQ-018
 type: open-question
 title: Which git host first
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-001-001, BA-003-001-002, BA-003-001-003]

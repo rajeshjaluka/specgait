@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: A bad grouping value is refused
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-002-002]
 ---

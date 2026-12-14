@@ -3,7 +3,7 @@ id: OQ-016
 type: open-question
 title: Does the size budget warn or block
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-005-002, BA-003-005-004]

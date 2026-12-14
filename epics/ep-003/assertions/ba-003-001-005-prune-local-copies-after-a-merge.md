@@ -3,7 +3,7 @@ id: BA-003-001-005
 type: assertion
 title: Prune local copies after a merge
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-001]
 governed_by: [FND-002]

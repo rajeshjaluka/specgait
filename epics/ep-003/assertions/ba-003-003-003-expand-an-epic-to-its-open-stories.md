@@ -3,7 +3,7 @@ id: BA-003-003-003
 type: assertion
 title: Expand an epic to its open stories
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-003]
 governed_by: [FND-002]

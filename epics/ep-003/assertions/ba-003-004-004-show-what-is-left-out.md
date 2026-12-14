@@ -3,7 +3,7 @@ id: BA-003-004-004
 type: assertion
 title: Show what is left out
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-004]
 governed_by: [FND-002]

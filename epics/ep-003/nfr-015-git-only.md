@@ -3,7 +3,7 @@ id: NFR-015
 type: nfr
 title: Git only
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 ---

@@ -3,7 +3,7 @@ id: BA-003-004-005
 type: assertion
 title: Turn an increment into a stack
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-004]
 governed_by: [FND-002]

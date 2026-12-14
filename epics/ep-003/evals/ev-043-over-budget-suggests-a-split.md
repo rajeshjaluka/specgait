@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Over budget suggests a split
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-005-002, BA-003-005-003]
 ---

@@ -3,7 +3,7 @@ id: BA-003-005-001
 type: assertion
 title: Count the lines a reviewer reads
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-005]
 governed_by: [FND-002]

@@ -3,7 +3,7 @@ id: OQ-020
 type: open-question
 title: Can one item be in two open increments
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 affects: [BA-003-003-004, BA-003-004-001]

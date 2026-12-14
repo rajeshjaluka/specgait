@@ -3,7 +3,7 @@ id: BA-003-001-004
 type: assertion
 title: Never offer a branch with unmerged work
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-001]
 governed_by: [FND-002]

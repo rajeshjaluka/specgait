@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: Excluded paths do not count
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-003-005-001]
 ---

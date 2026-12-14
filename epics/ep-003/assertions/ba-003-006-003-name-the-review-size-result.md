@@ -3,7 +3,7 @@ id: BA-003-006-003
 type: assertion
 title: Name the review-size result
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-006]
 governed_by: [FND-002]

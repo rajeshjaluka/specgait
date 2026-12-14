@@ -3,7 +3,7 @@ id: EP-003
 type: epic
 title: Increment planning and pull request grouping
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 governed_by: [FND-001, FND-002, FND-003, FND-004]
 ---

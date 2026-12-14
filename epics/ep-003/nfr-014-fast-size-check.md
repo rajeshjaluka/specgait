@@ -3,7 +3,7 @@ id: NFR-014
 type: nfr
 title: Fast size check
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 ---

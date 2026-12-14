@@ -3,7 +3,7 @@ id: BA-003-005-005
 type: assertion
 title: Check each part's size on its own
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-005]
 governed_by: [FND-002]

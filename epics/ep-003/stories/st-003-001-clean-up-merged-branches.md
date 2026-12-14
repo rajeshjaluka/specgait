@@ -3,7 +3,7 @@ id: ST-003-001
 type: story
 title: Clean up branches after merge
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]

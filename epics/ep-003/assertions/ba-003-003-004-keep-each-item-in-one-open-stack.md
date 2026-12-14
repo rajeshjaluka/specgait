@@ -3,7 +3,7 @@ id: BA-003-003-004
 type: assertion
 title: Keep each item in one open stack
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-003]
 governed_by: [FND-002]

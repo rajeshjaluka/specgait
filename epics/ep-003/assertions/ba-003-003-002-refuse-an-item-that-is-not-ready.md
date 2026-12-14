@@ -3,7 +3,7 @@ id: BA-003-003-002
 type: assertion
 title: Refuse an item that is not ready
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-003]
 governed_by: [FND-002]

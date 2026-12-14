@@ -3,7 +3,7 @@ id: BA-003-007-002
 type: assertion
 title: Review an issue at the affected artifact's gate
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [ST-003-007]
 governed_by: [FND-002]

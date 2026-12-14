@@ -3,7 +3,7 @@ id: ST-003-007
 type: story
 title: Record an issue against an artifact
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003]
 governed_by: [FND-002]
