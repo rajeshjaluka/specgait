@@ -3,7 +3,7 @@ id: OQ-023
 type: open-question
 title: How SpecGait talks to git
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003, DS-008, SPK-002, NFR-012]
 affects: [BA-003-001-003, BA-003-001-004, BA-003-001-005, BA-003-005-001]
@@ -28,4 +28,4 @@ affects: [BA-003-001-003, BA-003-001-004, BA-003-001-005, BA-003-005-001]
 
 **Decision.** Option 1 and 6 together.
 
-**Effect on the spec (added by the Coding Agent).**
+**Effect on the spec (added by the Coding Agent).** An ADR records the decision: the library calls a small internal git reader (list branches, find merged branches, count changed lines), implemented by running the `git` command with machine-readable output, `LC_ALL=C`, names after `--` and no shell strings. A minimum git version is set in that ADR. A host adapter (OQ-018) can be added beside the git reader later. EP-002's Phase 4 must cover the shared server running git for many users: one clone per team and one write at a time. No new dependency.

@@ -3,7 +3,7 @@ id: OQ-025
 type: open-question
 title: Issues that affect artifacts with different gates
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003, IDEA-010, OQ-017]
 affects: [BA-003-007-001, BA-003-007-002]
@@ -56,4 +56,4 @@ affects: [BA-003-007-001, BA-003-007-002]
 
 **Decision (part 2).** Option D: fixed now, built so it can become a setting later.
 
-**Effect on the spec (added by the Coding Agent).**
+**Effect on the spec (added by the Coding Agent).** When the affected artifacts have different gates, `specgait new issue` creates one issue per gate with the same description, each linked to the others by a new non-spreading link type (named in DS-005 version 4). Each issue takes the gate of the artifacts it affects, as OQ-017 decided. BA-003-007-001 needs version 2 to say this. The rule lives in one place in the code (an issue approval policy), so a team setting can be added later without a redesign; the "strictest gate decides" option is never offered.

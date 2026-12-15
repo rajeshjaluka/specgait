@@ -2,7 +2,7 @@
 id: FND-001
 type: foundation
 title: Project constitution
-version: 4
+version: 5
 status: approved
 owner: rajeshjaluka
 ---
@@ -33,7 +33,7 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 
 ## Repository conventions
 
-- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, APR approval, RUN agent run. An ID is never reused.
+- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, ISS issue, APR approval, RUN agent run. An ID is never reused.
 - **ID format:** numbers are zero-padded to three digits so files sort correctly. Stories and assertions are numbered within their parent:
   - Epic: `EP-001`
   - Story: `ST-001-001` (epic 001, story 001)

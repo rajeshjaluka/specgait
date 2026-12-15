@@ -3,7 +3,7 @@ id: OQ-024
 type: open-question
 title: How a stack of increments is stored
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-003, IDEA-006, DS-008]
 affects: [BA-003-003-004, BA-003-004-005, BA-003-004-006, BA-003-005-005]
@@ -32,4 +32,4 @@ affects: [BA-003-003-004, BA-003-004-005, BA-003-004-006, BA-003-005-005]
 
 **Decision.** Option 3.
 
-**Effect on the spec (added by the Coding Agent).**
+**Effect on the spec (added by the Coding Agent).** A new link type `follows`, from an increment to the increment it builds on; it does not spread staleness, and each increment may have at most one increment following it, so a stack is one straight line. "Part n of m" is worked out by SpecGait and shown by `show`, reports, `increment size` and `increment describe`. IDEA-006 needs version 2 (a `follows` link instead of `part` and `stack` fields), and DS-008 version 2 updates its stack rules. BA-003-003-004, BA-003-004-005, BA-003-004-006 and BA-003-005-005 hold as written.
