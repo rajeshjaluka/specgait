@@ -69,3 +69,4 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 
 - Agents present options and wait for the owner's choice before making a decision or starting a design. This covers ideas (Step 2.1), down-selection (Step 3.3), architecture options (Step 4.1) and any choice an agent would otherwise make on its own.
 - Options are shared for review first, with a recommendation and its reasons. The design or decision record is written only after the owner has chosen.
+- Every option comes with its pros and cons, including the recommended one, wherever options are presented: in open questions, design and architecture options, decision cards and messages (owner's instruction, Dec 15, 2026).

@@ -18,6 +18,6 @@ affects: [BA-003-002-002, BA-003-002-003, BA-003-002-004]
 1. **A versioned SpecGait artifact (recommended).** The workflow definition becomes an artifact folder like every other: immutable `v1.yaml`, `v2.yaml`, and a hash-chained `history.jsonl`. A settings change is `edit`, `save`, `submit`, approved at the FND-003 gate. Meets the assertion literally; `check` detects edits made outside the tool. Costs a one-time move of the file and a loader change.
 2. **Keep the single file; git history is its history.** No move. The gate is the pull request approval. Simpler, but a direct edit is not detected by `check`, and the assertion would need a version 2 ("recorded in git history").
 
-**Decision.**
+**Decision.** Option 1.
 
 **Effect on the spec (added by the Coding Agent).**
