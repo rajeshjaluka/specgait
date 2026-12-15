@@ -67,14 +67,24 @@ async function timed<T>(work: () => Promise<T>): Promise<number> {
   return performance.now() - start;
 }
 
+// One warm-up run, then the median of 5 timed runs (DS-006 version 4): a single sample on a shared CI runner
+// measured runner noise, not SpecGait.
+async function medianOf5<T>(work: () => Promise<T>): Promise<number> {
+  await work();
+  const runs: number[] = [];
+  for (let i = 0; i < 5; i++) runs.push(await timed(work));
+  runs.sort((a, b) => a - b);
+  return runs[2] ?? Number.POSITIVE_INFINITY;
+}
+
 describe("DS-005 budgets", () => {
   it("T-11 NFR-004: load, replay and trace within 1,400 ms (1,700 ms budget less 300 ms start-up)", async () => {
-    const ms = await timed(async () => {
+    const ms = await medianOf5(async () => {
       const repo = await openRepo(root);
       await repo.trace("BA-005-005-049", "up");
     });
     expect(ms).toBeLessThan(1_400);
-  });
+  }, 30_000);
 
   it("T-11 NFR-003: approve with stale propagation within 2,700 ms (3,000 ms budget less 300 ms start-up)", async () => {
     const repo = await openRepo(root);
