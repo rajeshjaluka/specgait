@@ -20,4 +20,4 @@ evidence:
 
 ## Notes
 
-Takes effect when the pull request is merged. The owner's choice of idea is recorded here before merge: pending.
+Takes effect when the pull request is merged. The owner chose IDEA-012 on Dec 16, 2026: under the owner's review cycle, no version reaches the default branch until every role has approved it, which IDEA-011 cannot do. IDEA-011, IDEA-013 and IDEA-014 are parked at this gate. When the pull request for a reviewed artifact is opened: pending.
