@@ -32,3 +32,7 @@ jobs:
       # Phase 6 (DS-006): every test must pass, including the DS-005 budgets.
       - name: Test suite
         run: pnpm test
+      # Sprint 002 (DS-010): tests written before their code stay pending; list them by story, and refuse a pending
+      # test outside an EP-003 story.
+      - name: Pending tests by story
+        run: pnpm test:pending
