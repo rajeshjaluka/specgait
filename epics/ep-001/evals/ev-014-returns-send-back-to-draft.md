@@ -4,7 +4,7 @@ type: eval
 kind: test
 title: A review round closes when every role reaches its quorum
 version: 2
-status: proposed
+status: approved
 owner: rajeshjaluka
 verifies: [BA-001-004-008, BA-001-003-002]
 ---

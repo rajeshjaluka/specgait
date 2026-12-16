@@ -3,7 +3,7 @@ id: IDEA-013
 type: idea
 title: Use the git host's pull request reviews as the interface
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 derives_from: [EP-002]
 addresses: [ST-002-001, ST-002-002, ST-002-003, ST-002-004, ST-002-005]

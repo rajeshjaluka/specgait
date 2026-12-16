@@ -3,7 +3,7 @@ id: IDEA-011
 type: idea
 title: Shared server that records outcomes on the default branch
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 derives_from: [EP-002]
 addresses: [ST-002-001, ST-002-002, ST-002-003, ST-002-004, ST-002-005, ST-002-006, ST-002-007, ST-002-008, ST-002-009]
@@ -46,4 +46,4 @@ A web server (IDEA-002, built on the Sprint 001 library) keeps one clone of the 
 
 **Cons.** Main holds unapproved versions, so builds and agents must read status, not presence. Needs a foundation change and a strong server credential. Code review of a new version (the content pull request) and the gate decision become two separate steps. More open pull requests need the driver to merge.
 
-**Verdict.** Viable. Second choice.
+**Verdict.** Viable, but parked (Dec 16, 2026): under the owner's review cycle no version may reach the default branch until every role has approved it. Reconsider for teams that review on the default branch.

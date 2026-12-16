@@ -3,7 +3,7 @@ id: SPK-003
 type: spike
 title: One shared server clone recording outcomes for many reviewers
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [IDEA-011, IDEA-012]
 verifies: [NFR-008, NFR-009, NFR-012, BA-002-003-001, BA-002-003-007]
