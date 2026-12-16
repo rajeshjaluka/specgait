@@ -11,6 +11,20 @@ model Workflow {
   types:           Record<ArtifactType>;
   links:           Links;
   root_types:      Name[];
+  settings?:       Settings;
+}
+
+/** Team settings (DS-008 §1, ADR-005) */
+@extension("additionalProperties", false)
+model Settings {
+  increments?:  IncrementSettings;
+}
+
+@extension("additionalProperties", false)
+model IncrementSettings {
+  default?:            "story" | "epic" | "assertion" | "custom";
+  @minValue(1) max_changed_lines?:  int32;
+  exclude?:            string[];
 }
 
 @extension("additionalProperties", false)
@@ -18,7 +32,7 @@ model ArtifactType {
   prefix:            string;
   id_levels:         1 | 2 | 3;
   numbered_within?:  Name;
-  gate:              Gate;
+  gate:              Gate | GateFromLink;
   folder?:           string;
 }
 
@@ -26,6 +40,13 @@ model ArtifactType {
 model Gate {
   phase:  string;
   group:  Name;
+}
+
+/** The gate of the artifacts this one links to, such as an issue's affects targets (ADR-007) */
+@extension("additionalProperties", false)
+model GateFromLink {
+  phase:  string;
+  from:   "affects";
 }
 
 @extension("additionalProperties", false)
@@ -36,6 +57,9 @@ model Links {
   supersedes:    LinkRule;
   caused_by:     LinkRule;
   governed_by:   LinkRule;
+  follows?:       LinkRule;
+  affects?:       LinkRule;
+  shares_cause?:  LinkRule;
 }
 
 @extension("additionalProperties", false)

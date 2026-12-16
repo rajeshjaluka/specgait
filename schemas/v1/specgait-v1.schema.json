@@ -131,6 +131,18 @@
                         {
                             "type": "string",
                             "const": "governed_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "follows"
+                        },
+                        {
+                            "type": "string",
+                            "const": "affects"
+                        },
+                        {
+                            "type": "string",
+                            "const": "shares_cause"
                         }
                     ]
                 },
@@ -261,6 +273,9 @@
                     "items": {
                         "$ref": "Name.json"
                     }
+                },
+                "settings": {
+                    "$ref": "Settings.json"
                 }
             },
             "required": [
@@ -310,7 +325,14 @@
                     "$ref": "Name.json"
                 },
                 "gate": {
-                    "$ref": "Gate.json"
+                    "anyOf": [
+                        {
+                            "$ref": "Gate.json"
+                        },
+                        {
+                            "$ref": "GateFromLink.json"
+                        }
+                    ]
                 },
                 "folder": {
                     "type": "string"
@@ -341,6 +363,26 @@
             ],
             "additionalProperties": false
         },
+        "GateFromLink": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "GateFromLink.json",
+            "type": "object",
+            "properties": {
+                "phase": {
+                    "type": "string"
+                },
+                "from": {
+                    "type": "string",
+                    "const": "affects"
+                }
+            },
+            "required": [
+                "phase",
+                "from"
+            ],
+            "description": "The gate of the artifacts this one links to, such as an issue's affects targets (ADR-007)",
+            "additionalProperties": false
+        },
         "Links": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "Links.json",
@@ -362,6 +404,15 @@
                     "$ref": "LinkRule.json"
                 },
                 "governed_by": {
+                    "$ref": "LinkRule.json"
+                },
+                "follows": {
+                    "$ref": "LinkRule.json"
+                },
+                "affects": {
+                    "$ref": "LinkRule.json"
+                },
+                "shares_cause": {
                     "$ref": "LinkRule.json"
                 }
             },
@@ -416,6 +467,57 @@
                 "to"
             ],
             "description": "\"same\" means the source's own type; \"*\" means any type",
+            "additionalProperties": false
+        },
+        "Settings": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Settings.json",
+            "type": "object",
+            "properties": {
+                "increments": {
+                    "$ref": "IncrementSettings.json"
+                }
+            },
+            "description": "Team settings (DS-008 §1, ADR-005)",
+            "additionalProperties": false
+        },
+        "IncrementSettings": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "IncrementSettings.json",
+            "type": "object",
+            "properties": {
+                "default": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "story"
+                        },
+                        {
+                            "type": "string",
+                            "const": "epic"
+                        },
+                        {
+                            "type": "string",
+                            "const": "assertion"
+                        },
+                        {
+                            "type": "string",
+                            "const": "custom"
+                        }
+                    ]
+                },
+                "max_changed_lines": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                },
+                "exclude": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
             "additionalProperties": false
         },
         "CliResult": {
@@ -489,7 +591,16 @@
                 "hash_mismatch",
                 "history_chain_broken",
                 "merge_conflict",
-                "not_found"
+                "not_found",
+                "invalid_setting",
+                "item_not_ready",
+                "plan_invalid",
+                "agent_cannot_delete",
+                "not_allowed_to_delete",
+                "branch_not_offered",
+                "not_a_git_repository",
+                "git_too_old",
+                "issue_gates_differ"
             ]
         },
         "FieldProblem": {
@@ -774,6 +885,18 @@
                         {
                             "type": "string",
                             "const": "governed_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "follows"
+                        },
+                        {
+                            "type": "string",
+                            "const": "affects"
+                        },
+                        {
+                            "type": "string",
+                            "const": "shares_cause"
                         }
                     ]
                 },
@@ -851,6 +974,18 @@
                         {
                             "type": "string",
                             "const": "governed_by"
+                        },
+                        {
+                            "type": "string",
+                            "const": "follows"
+                        },
+                        {
+                            "type": "string",
+                            "const": "affects"
+                        },
+                        {
+                            "type": "string",
+                            "const": "shares_cause"
                         },
                         {
                             "type": "null"
@@ -1080,6 +1215,496 @@
             "required": [
                 "id",
                 "code"
+            ]
+        },
+        "SettingsResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "SettingsResult.json",
+            "type": "object",
+            "properties": {
+                "workflow": {
+                    "$ref": "ArtifactRef.json"
+                },
+                "default": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "story"
+                        },
+                        {
+                            "type": "string",
+                            "const": "epic"
+                        },
+                        {
+                            "type": "string",
+                            "const": "assertion"
+                        },
+                        {
+                            "type": "string",
+                            "const": "custom"
+                        }
+                    ]
+                },
+                "max_changed_lines": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "exclude": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "workflow",
+                "default",
+                "max_changed_lines",
+                "exclude"
+            ]
+        },
+        "IncrementResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "IncrementResult.json",
+            "type": "object",
+            "properties": {
+                "increment": {
+                    "$ref": "ArtifactRef.json"
+                },
+                "implements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "branch": {
+                    "type": "string"
+                },
+                "follows": {
+                    "$ref": "ArtifactId.json"
+                },
+                "part": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "of": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "increment",
+                "implements",
+                "branch",
+                "part",
+                "of"
+            ]
+        },
+        "PlanResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "PlanResult.json",
+            "type": "object",
+            "properties": {
+                "file": {
+                    "type": "string"
+                },
+                "saved": {
+                    "type": "boolean"
+                },
+                "increments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "PlanEntry.json"
+                    }
+                },
+                "left_out": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "LeftOut.json"
+                    }
+                },
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "PlanProblem.json"
+                    }
+                }
+            },
+            "required": [
+                "file",
+                "saved",
+                "increments",
+                "left_out",
+                "problems"
+            ]
+        },
+        "PlanEntry": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "PlanEntry.json",
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "split": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "created": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                }
+            },
+            "required": [
+                "items"
+            ]
+        },
+        "LeftOut": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "LeftOut.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "status": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "draft"
+                        },
+                        {
+                            "type": "string",
+                            "const": "proposed"
+                        },
+                        {
+                            "type": "string",
+                            "const": "approved"
+                        },
+                        {
+                            "type": "string",
+                            "const": "stale"
+                        },
+                        {
+                            "type": "string",
+                            "const": "superseded"
+                        },
+                        {
+                            "type": "string",
+                            "const": "parked"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "status"
+            ]
+        },
+        "PlanProblem": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "PlanProblem.json",
+            "type": "object",
+            "properties": {
+                "rule": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "item_missing"
+                        },
+                        {
+                            "type": "string",
+                            "const": "item_twice"
+                        },
+                        {
+                            "type": "string",
+                            "const": "order"
+                        },
+                        {
+                            "type": "string",
+                            "const": "cycle"
+                        }
+                    ]
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                }
+            },
+            "required": [
+                "rule",
+                "items"
+            ]
+        },
+        "SizeResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "SizeResult.json",
+            "type": "object",
+            "properties": {
+                "increment": {
+                    "$ref": "ArtifactId.json"
+                },
+                "part": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "of": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "changed_lines": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "budget": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "over": {
+                    "type": "boolean"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "excluded": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "FileLines.json"
+                    }
+                },
+                "largest": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "FileLines.json"
+                    }
+                },
+                "suggested_split": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "SplitSuggestion.json"
+                    }
+                }
+            },
+            "required": [
+                "part",
+                "of",
+                "changed_lines",
+                "budget",
+                "over",
+                "excluded",
+                "largest",
+                "suggested_split"
+            ]
+        },
+        "FileLines": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "FileLines.json",
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string"
+                },
+                "added": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "removed": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "path",
+                "added",
+                "removed"
+            ]
+        },
+        "SplitSuggestion": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "SplitSuggestion.json",
+            "type": "object",
+            "properties": {
+                "stories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactId.json"
+                    }
+                },
+                "estimated_lines": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "stories",
+                "estimated_lines"
+            ]
+        },
+        "DescribeResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "DescribeResult.json",
+            "type": "object",
+            "properties": {
+                "increment": {
+                    "$ref": "ArtifactId.json"
+                },
+                "markdown": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "increment",
+                "markdown"
+            ]
+        },
+        "BranchesResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "BranchesResult.json",
+            "type": "object",
+            "properties": {
+                "default_branch": {
+                    "type": "string"
+                },
+                "offered": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "OfferedBranch.json"
+                    }
+                },
+                "kept": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "KeptBranch.json"
+                    }
+                },
+                "deleted": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "default_branch",
+                "offered",
+                "kept",
+                "deleted"
+            ]
+        },
+        "OfferedBranch": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "OfferedBranch.json",
+            "type": "object",
+            "properties": {
+                "branch": {
+                    "type": "string"
+                },
+                "how": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "merged"
+                        },
+                        {
+                            "type": "string",
+                            "const": "squashed"
+                        },
+                        {
+                            "type": "string",
+                            "const": "rebased"
+                        }
+                    ]
+                },
+                "commit": {
+                    "type": "string"
+                },
+                "authors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "branch",
+                "how",
+                "commit",
+                "authors"
+            ]
+        },
+        "KeptBranch": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "KeptBranch.json",
+            "type": "object",
+            "properties": {
+                "branch": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "branch",
+                "reason"
+            ]
+        },
+        "SyncResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "SyncResult.json",
+            "type": "object",
+            "properties": {
+                "branch": {
+                    "type": "string"
+                },
+                "pulled": {
+                    "type": "boolean"
+                },
+                "pruned": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "branch",
+                "pulled",
+                "pruned"
+            ]
+        },
+        "NewIssueResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "NewIssueResult.json",
+            "type": "object",
+            "properties": {
+                "issues": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "ArtifactRef.json"
+                    }
+                }
+            },
+            "required": [
+                "issues"
             ]
         }
     }

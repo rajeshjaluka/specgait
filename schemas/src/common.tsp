@@ -29,4 +29,4 @@ scalar VersionNumber extends int32;
 
 alias Status = "draft" | "proposed" | "approved" | "stale" | "superseded" | "parked";
 
-alias LinkType = "derives_from" | "verifies" | "implements" | "supersedes" | "caused_by" | "governed_by";
+alias LinkType = "derives_from" | "verifies" | "implements" | "supersedes" | "caused_by" | "governed_by" | "follows" | "affects" | "shares_cause";
