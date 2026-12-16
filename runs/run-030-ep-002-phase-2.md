@@ -43,3 +43,4 @@ Tokens are an estimate. The spike's results are measured.
 ## Owner's decisions during the run
 
 - Dec 16, 2026: every role in the gate's group reviews the same version, and the owner reworks once with all the feedback. A review round closes when each role reaches its own quorum of responses; quorum is per role. Applied as BA-001-004-008, EV-014, BA-002-004-001 and BA-002-005-003 at version 2. The existing tests still pass; EV-014's new cases 2 and 3 are built in EP-002's build increments.
+- Dec 16, 2026: the owner chose IDEA-012, and that the pull request is opened only after every role's quorum has approved. IDEA-012 was rewritten to match before merge.
