@@ -13,6 +13,7 @@
     "test": "vitest run --exclude packages/core/test/performance.test.ts && pnpm test:budgets",
     "test:budgets": "vitest run packages/core/test/performance.test.ts",
     "test:baseline": "node scripts/test-baseline.ts",
+    "test:pending": "node scripts/pending-report.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check ."
   },

@@ -1,7 +1,16 @@
 // Public types of the DS-002 section 6 library API. The tests in packages/core/test are written against these.
 
 export type ArtifactStatus = "draft" | "proposed" | "approved" | "stale" | "superseded" | "parked";
-export type LinkType = "derives_from" | "verifies" | "implements" | "supersedes" | "caused_by" | "governed_by";
+export type LinkType =
+  | "derives_from"
+  | "verifies"
+  | "implements"
+  | "supersedes"
+  | "caused_by"
+  | "governed_by"
+  | "follows"
+  | "affects"
+  | "shares_cause";
 export type Outcome = "approve" | "return" | "park";
 
 export type ErrorCode =
@@ -19,7 +28,16 @@ export type ErrorCode =
   | "history_chain_broken"
   | "merge_conflict"
   | "not_found"
-  | "not_implemented";
+  | "not_implemented"
+  | "invalid_setting"
+  | "item_not_ready"
+  | "plan_invalid"
+  | "agent_cannot_delete"
+  | "not_allowed_to_delete"
+  | "branch_not_offered"
+  | "not_a_git_repository"
+  | "git_too_old"
+  | "issue_gates_differ";
 
 export interface FieldProblem {
   path: string;
@@ -179,7 +197,7 @@ export interface CheckResult {
   problems: { id: string; code: ErrorCode; message?: string }[];
 }
 
-export interface Repo {
+export interface Repo extends Increments {
   readonly path: string;
   create(input: CreateInput): Promise<ArtifactRef>;
   /** Copies the latest version to draft.md and returns its path. */
@@ -203,6 +221,95 @@ export interface Repo {
   parked(): Promise<ArtifactRef[]>;
   diff(id: string, versionA: number, versionB: number): Promise<string>;
   check(): Promise<CheckResult>;
+}
+
+// EP-003 (DS-008 version 2, DS-005 version 4). Results use camelCase; JSON output uses snake_case.
+
+export type Grouping = "story" | "epic" | "assertion" | "custom";
+
+export interface SettingsResult {
+  workflow: ArtifactRef;
+  default: Grouping;
+  maxChangedLines: number;
+  exclude: string[];
+}
+
+export interface IncrementResult {
+  increment: ArtifactRef;
+  implements: string[];
+  branch: string;
+  follows?: string;
+  part: number;
+  of: number;
+}
+
+export interface PlanEntry {
+  items: string[];
+  split?: number;
+  created?: string[];
+}
+
+export interface PlanResult {
+  file: string;
+  saved: boolean;
+  increments: PlanEntry[];
+  leftOut: { id: string; status: ArtifactStatus }[];
+  problems: { rule: "item_missing" | "item_twice" | "order" | "cycle"; items: string[] }[];
+}
+
+export interface FileLines {
+  path: string;
+  added: number;
+  removed: number;
+}
+
+export interface SizeResult {
+  increment?: string;
+  part: number;
+  of: number;
+  changedLines: number;
+  budget: number;
+  over: boolean;
+  reason?: string;
+  excluded: FileLines[];
+  largest: FileLines[];
+  suggestedSplit: { stories: string[]; estimatedLines: number }[];
+}
+
+export interface BranchesResult {
+  defaultBranch: string;
+  offered: { branch: string; how: "merged" | "squashed" | "rebased"; commit: string; authors: string[] }[];
+  kept: { branch: string; reason: string }[];
+  deleted: string[];
+}
+
+export interface SyncResult {
+  branch: string;
+  pulled: boolean;
+  pruned: string[];
+}
+
+export interface NewIssueInput {
+  title: string;
+  description: string;
+  affects: string[];
+  owner: string;
+  actor: Actor;
+}
+
+/** EP-003 operations on a repository that is also a git clone (ADR-006). */
+export interface Increments {
+  settings(): Promise<SettingsResult>;
+  createIncrement(input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult>;
+  planIncrements(sprintId: string, mode: "propose" | "check" | "save", actor: Actor): Promise<PlanResult>;
+  splitIncrement(id: string, actor: Actor): Promise<IncrementResult>;
+  setIncrementReason(id: string, reason: string, actor: Actor): Promise<void>;
+  incrementSize(id?: string, base?: string): Promise<SizeResult>;
+  describeIncrement(id?: string): Promise<{ increment: string; markdown: string }>;
+  branches(): Promise<BranchesResult>;
+  deleteBranches(names: string[], actor: Actor): Promise<BranchesResult>;
+  sync(): Promise<SyncResult>;
+  newIssue(input: NewIssueInput): Promise<ArtifactRef[]>;
 }
 
 export function notImplemented(operation: string): never {

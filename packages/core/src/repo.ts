@@ -25,6 +25,7 @@ import {
   type Actor,
   type ApprovalRecord,
   type ArtifactRef,
+  type BranchesResult,
   type CheckResult,
   type CoverageResult,
   type CreateInput,
@@ -32,12 +33,19 @@ import {
   type DecideResult,
   type FieldProblem,
   type HistoryEntry,
+  type IncrementResult,
   type LinkType,
+  type NewIssueInput,
+  notImplemented,
+  type PlanResult,
   type ReadinessResult,
   type Repo,
+  type SettingsResult,
   type ShowResult,
+  type SizeResult,
   SpecGaitError,
   type StaleMark,
+  type SyncResult,
   type TraceResult,
 } from "./types.ts";
 import { LINK_TYPES, Workflow } from "./workflow.ts";
@@ -590,6 +598,41 @@ export class FileRepo implements Repo {
     return [...this.load().artifacts.values()].filter((a) => latest(a).status === "parked").map((a) => ref(a));
   }
   /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
+  // EP-003 (DS-008 version 2): built story by story in Sprint 002; their tests are pending until then.
+  async settings(): Promise<SettingsResult> {
+    notImplemented("settings");
+  }
+  async createIncrement(_input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
+    notImplemented("increment new");
+  }
+  async planIncrements(_sprintId: string, _mode: "propose" | "check" | "save", _actor: Actor): Promise<PlanResult> {
+    notImplemented("increment plan");
+  }
+  async splitIncrement(_id: string, _actor: Actor): Promise<IncrementResult> {
+    notImplemented("increment split");
+  }
+  async setIncrementReason(_id: string, _reason: string, _actor: Actor): Promise<void> {
+    notImplemented("increment reason");
+  }
+  async incrementSize(_id?: string, _base?: string): Promise<SizeResult> {
+    notImplemented("increment size");
+  }
+  async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
+    notImplemented("increment describe");
+  }
+  async branches(): Promise<BranchesResult> {
+    notImplemented("branches");
+  }
+  async deleteBranches(_names: string[], _actor: Actor): Promise<BranchesResult> {
+    notImplemented("branches --delete");
+  }
+  async sync(): Promise<SyncResult> {
+    notImplemented("sync");
+  }
+  async newIssue(_input: NewIssueInput): Promise<ArtifactRef[]> {
+    notImplemented("new issue");
+  }
+
   async check(): Promise<CheckResult> {
     const problems: CheckResult["problems"] = [];
     const stored = loadArtifacts(this.path);
