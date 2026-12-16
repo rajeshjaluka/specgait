@@ -1,0 +1,145 @@
+{
+  "note": "Three runs of the final spike.mjs; run 3 also checks S4 integrity (found, brokenChains). The first, unbatched implementation gave S1 p95 84,983 ms (one git process per file).",
+  "runs": [
+    {
+      "git": "git version 2.43.0",
+      "node": "v22.23.5",
+      "artifacts": 10000,
+      "setupSeconds": 4.2,
+      "S1": {
+        "outcomes": 200,
+        "reviewers": 10,
+        "windowSeconds": 30,
+        "wallSeconds": 30.7,
+        "devPushes": 8,
+        "serverRetries": 7,
+        "commits": 118,
+        "lost": 0,
+        "duplicated": 0,
+        "brokenChains": 0,
+        "historyFilesChecked": 10000,
+        "latencyMs": {
+          "p50": 339,
+          "p95": 509,
+          "max": 733
+        }
+      },
+      "S2": {
+        "openPullRequests": 20,
+        "refusedByMergeButton": 2,
+        "conflictsWithSpecgaitDriver": 0
+      },
+      "S3": {
+        "reviewBranches": 50,
+        "itemsWaiting": 123,
+        "fetchMs": 910,
+        "buildQueueMs": 647,
+        "coldTotalMs": 1557,
+        "refreshOneBranchMs": 79
+      },
+      "S4": {
+        "outcomes": 122,
+        "onBranches": 50,
+        "latencyMs": {
+          "p50": 361,
+          "p95": 511,
+          "max": 683
+        }
+      }
+    },
+    {
+      "git": "git version 2.43.0",
+      "node": "v22.23.5",
+      "artifacts": 10000,
+      "setupSeconds": 4.1,
+      "S1": {
+        "outcomes": 200,
+        "reviewers": 10,
+        "windowSeconds": 30,
+        "wallSeconds": 31.3,
+        "devPushes": 8,
+        "serverRetries": 7,
+        "commits": 119,
+        "lost": 0,
+        "duplicated": 0,
+        "brokenChains": 0,
+        "historyFilesChecked": 10000,
+        "latencyMs": {
+          "p50": 359,
+          "p95": 515,
+          "max": 721
+        }
+      },
+      "S2": {
+        "openPullRequests": 20,
+        "refusedByMergeButton": 4,
+        "conflictsWithSpecgaitDriver": 0
+      },
+      "S3": {
+        "reviewBranches": 50,
+        "itemsWaiting": 154,
+        "fetchMs": 1030,
+        "buildQueueMs": 664,
+        "coldTotalMs": 1695,
+        "refreshOneBranchMs": 58
+      },
+      "S4": {
+        "outcomes": 152,
+        "onBranches": 50,
+        "latencyMs": {
+          "p50": 367,
+          "p95": 566,
+          "max": 649
+        }
+      }
+    },
+    {
+      "git": "git version 2.43.0",
+      "node": "v22.23.5",
+      "artifacts": 10000,
+      "setupSeconds": 4.3,
+      "S1": {
+        "outcomes": 200,
+        "reviewers": 10,
+        "windowSeconds": 30,
+        "wallSeconds": 30.4,
+        "devPushes": 9,
+        "serverRetries": 8,
+        "commits": 114,
+        "lost": 0,
+        "duplicated": 0,
+        "brokenChains": 0,
+        "historyFilesChecked": 10000,
+        "latencyMs": {
+          "p50": 380,
+          "p95": 823,
+          "max": 1007
+        }
+      },
+      "S2": {
+        "openPullRequests": 20,
+        "refusedByMergeButton": 4,
+        "conflictsWithSpecgaitDriver": 0
+      },
+      "S3": {
+        "reviewBranches": 50,
+        "itemsWaiting": 154,
+        "fetchMs": 982,
+        "buildQueueMs": 714,
+        "coldTotalMs": 1696,
+        "refreshOneBranchMs": 68
+      },
+      "S4": {
+        "outcomes": 150,
+        "onBranches": 50,
+        "found": 150,
+        "brokenChains": 0,
+        "latencyMs": {
+          "p50": 360,
+          "p95": 537,
+          "max": 602
+        }
+      }
+    }
+  ]
+}
