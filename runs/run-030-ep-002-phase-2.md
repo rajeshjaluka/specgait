@@ -10,7 +10,7 @@ triggered_by: rajeshjaluka
 started: 2026-12-16T16:53:00Z
 finished: 2026-12-16T17:40:00Z
 inputs: [EP-002@2, OQ-008 to OQ-015, NFR-007@1 to NFR-012@1, IDEA-002@1, ADR-002@1, ADR-004@1, ADR-006@1, DS-009@1, SPR-002@2, FND-001@5, FND-004@1]
-outputs: [IDEA-011@1, IDEA-012@1, IDEA-013@1, IDEA-014@1, SPK-003@1]
+outputs: [IDEA-011@1, IDEA-012@1, IDEA-013@1, IDEA-014@1, SPK-003@1, BA-001-004-008@2, EV-014@2, BA-002-004-001@2, BA-002-005-003@2]
 tokens_in: 120000
 tokens_out: 25000
 cost_usd: null
@@ -39,3 +39,7 @@ Run EP-002 Phase 2 (feasibility) alongside EP-003's builds, with ideas, scorecar
 ## Measurement note
 
 Tokens are an estimate. The spike's results are measured.
+
+## Owner's decisions during the run
+
+- Dec 16, 2026: every role in the gate's group reviews the same version, and the owner reworks once with all the feedback. A review round closes when each role reaches its own quorum of responses; quorum is per role. Applied as BA-001-004-008, EV-014, BA-002-004-001 and BA-002-005-003 at version 2. The existing tests still pass; EV-014's new cases 2 and 3 are built in EP-002's build increments.
