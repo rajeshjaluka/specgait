@@ -2,7 +2,7 @@
 id: FND-001
 type: foundation
 title: Project constitution
-version: 4
+version: 5
 status: approved
 owner: rajeshjaluka
 ---
@@ -33,7 +33,7 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 
 ## Repository conventions
 
-- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, APR approval, RUN agent run. An ID is never reused.
+- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, ISS issue, APR approval, RUN agent run. An ID is never reused.
 - **ID format:** numbers are zero-padded to three digits so files sort correctly. Stories and assertions are numbered within their parent:
   - Epic: `EP-001`
   - Story: `ST-001-001` (epic 001, story 001)
@@ -69,3 +69,4 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 
 - Agents present options and wait for the owner's choice before making a decision or starting a design. This covers ideas (Step 2.1), down-selection (Step 3.3), architecture options (Step 4.1) and any choice an agent would otherwise make on its own.
 - Options are shared for review first, with a recommendation and its reasons. The design or decision record is written only after the owner has chosen.
+- Every option comes with its pros and cons, including the recommended one, wherever options are presented: in open questions, design and architecture options, decision cards and messages (owner's instruction, Dec 15, 2026).
