@@ -1,15 +1,15 @@
 ---
 id: DS-005
 type: design
-title: EP-001 schemas and budgets
-version: 3
-status: approved
+title: SpecGait schemas and budgets
+version: 4
+status: proposed
 owner: rajeshjaluka
-derives_from: [DS-002, ADR-003, ADR-004]
+derives_from: [DS-002, ADR-003, ADR-004, DS-008, ADR-005, ADR-006, ADR-007]
 governed_by: [FND-001, FND-004]
 ---
 
-# DS-005 EP-001 schemas and budgets (Step 4.5)
+# DS-005 SpecGait schemas and budgets (Step 4.5)
 
 ## Schemas
 
@@ -31,6 +31,7 @@ Rebuild with `tsp compile schemas/src/main.tsp --config schemas/tspconfig.yaml`;
 - `approved`, `returned`, `parked` and `confirmed` are never `kind: agent`, and need a `role`. An agent entry needs `agent`.
 - A `--json` result has `result` when `ok` is true and `error` when it is false.
 - Cycles, quorum, allowed link pairs between real artifacts, and the hash chain.
+- EP-003 (version 4): at most one increment `follows` any increment, and each follows at most one; all of one issue's `affects` targets share a gate; an issue's gate is resolved from its `affects` targets when a vote is recorded; settings values (DS-008 §1); and ref names checked by `git check-ref-format` before any git call (ADR-006).
 
 **Workflow definitions:**
 
@@ -38,6 +39,8 @@ Rebuild with `tsp compile schemas/src/main.tsp --config schemas/tspconfig.yaml`;
 - `workflow/examples/policy-documents.yaml`: a non-software workflow (authoring company policies). It validates against the same schema with no software terms in the core, which is the response to EP-001 risk R-2. Phase 5 runs the core against it as a test.
 
 **Versioning.** A breaking change to a format creates `schemas/v2/`. The tool reads every version it knows, and writes the newest.
+
+**EP-003 additions (version 4):** `common.tsp` adds the link types `follows`, `affects` and `shares_cause`; `workflow.tsp` adds `Settings` and `IncrementSettings`, optional `follows`, `affects` and `shares_cause` link rules, and `GateFromLink` (`{ phase, from: "affects" }`); `cli-result.tsp` adds the EP-003 error codes and the results `SettingsResult`, `IncrementResult`, `PlanResult`, `SizeResult`, `DescribeResult`, `BranchesResult`, `SyncResult` and `NewIssueResult`. All additions are optional or new, so every version 1 file stays valid and the format stays `v1`. The repository's workflow file gains the `issue` type and the new links in the increments for ST-003-002 and ST-003-007, with the core support they need.
 
 ## Budgets
 
@@ -56,9 +59,18 @@ Latency budgets, for 10,000 artifacts and 50,000 links on a developer laptop, wi
 | **Approve with stale propagation, end to end** | **3,000 ms** | | Fits NFR-003, under 5 s |
 | **Trace, end to end** (start-up, load, replay, query) | **1,700 ms** | | Fits NFR-004, under 2 s |
 
+EP-003 budgets (version 4), for a repository the size of SpecGait's own (about 50 branches, a 5,000-line change in 500 files):
+
+| Component | Budget | Measured | Notes |
+| --- | --- | --- | --- |
+| `increment size`, end to end | 5,000 ms | `git diff --numstat` well under 1 s (IDEA-006 estimate) | NFR-014; Phase 5 measures it |
+| `branches` report, 50 branches | 3,000 ms | 44 branches in 0.7 s (SPK-002) | |
+| `increment plan` for one sprint | 2,000 ms | not measured | Load plus a topological sort of at most a sprint's items |
+
 Phase 6 adds a benchmark to CI that fails if any end-to-end figure passes its budget. ADR-004 is revisited if load time passes 700 ms.
 
 ## Change log
 
 - Version 2 (Phase 5, writing the tests): `ArtifactId` allows numbers longer than three digits (EV-1000 onwards). `HistoryEntry` adds `attachment` (BA-001-004-008), `path` (BA-001-005-002), and `quorum_policy`, `membership` and `evidence` on approvals (BA-001-004-007). The command results add `ShowResult`, `StaleMark`, `TraceStep`, per-assertion `AssertionCoverage`, `ReadinessResult` and `ApprovalRecord`, and `DecideResult` adds `counted` and `short_roles`; the version 1 shapes could not express what BA-001-004-004, BA-001-004-009, BA-001-006-001, BA-001-006-003 and BA-001-006-004 require. The workflow definition gives increments, releases and signals a folder, puts an epic's folder at `epics/ep-NNN`, and lets an ADR derive from an assertion (needed by EV-001). In JSON output fields are snake_case; the TypeScript library uses camelCase.
 - Version 3 (Phase 6, ST-001-003): `HistoryEntry` adds `counted` and `quorum_met` on review votes, so status is a pure replay of history and each decision stays fixed under the group membership in force when it was made (BA-001-004-007). The owner chose this option on 2026-12-11. Recomputing quorum from FND-003 on every load was rejected because a later membership change could flip past approvals. The test fixtures add `counted: true, quorum_met: true` to their approvals; no test was removed or weakened.
+- Version 4 (Phase 4, EP-003): the schema additions and rules above for team settings, stacks (`follows`), issues (`affects`, `shares_cause`, a gate taken from what an issue affects) and the EP-003 command results; EP-003 budgets. From OQ-022 to OQ-025 and ADR-005 to ADR-007.

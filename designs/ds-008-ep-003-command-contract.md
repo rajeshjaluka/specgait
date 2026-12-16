@@ -2,8 +2,8 @@
 id: DS-008
 type: design
 title: EP-003 command contract
-version: 1
-status: approved
+version: 2
+status: proposed
 owner: rajeshjaluka
 derives_from: [DS-007, DS-002]
 governed_by: [FND-001, FND-002, FND-003]
@@ -26,7 +26,7 @@ settings:
 ```
 
 - With no `settings` block, the default is `story` (BA-003-002-001), the budget is 400 lines and only lock files and `linguist-generated` paths are excluded.
-- A change is a change to the workflow definition, approved at the FND-003 gate and recorded in its history. How that history is stored for the workflow definition is settled in Phase 4 (DS-005 version 4).
+- The workflow definition is a versioned artifact, WF-001 (ADR-005). A change is a new version, approved at the FND-003 gate and recorded in its history; only the latest approved version is in force.
 - `specgait settings` shows the settings in effect. `specgait check` refuses a bad value with `invalid_setting`, naming the allowed values.
 
 ## 2. Commands
@@ -38,27 +38,31 @@ settings:
 | `specgait increment plan <SPR-ID>` | Write `sprints/sprint-NNN/plan.yaml`: one entry per grouping unit in build order, plus a `left_out` list; saves nothing else | BA-003-004-001, BA-003-004-002, BA-003-004-004 |
 | `specgait increment plan <SPR-ID> --check` | Re-check an edited `plan.yaml`: every item once, buildable order, no cycle; changes nothing | BA-003-004-003 |
 | `specgait increment plan <SPR-ID> --save` | Check, then create one INC draft per entry (and stacks where marked) | BA-003-004-003, BA-003-004-005 |
-| `specgait increment split <INC-ID>` | Make the INC part 1 of a stack and create part 2 for the rest | BA-003-004-005 |
+| `specgait increment split <INC-ID>` | Create a new increment for the rest that `follows` this one, making a stack | BA-003-004-005 |
 | `specgait increment reason <INC-ID> "<text>"` | Record why the increment may exceed the review-size budget | BA-003-005-004 |
 | `specgait increment size [INC-ID] [--base REF]` | Count added plus removed lines from the merge base, less excluded paths; warn over budget; always exits 0 unless git fails | BA-003-005-001 to BA-003-005-005 |
 | `specgait increment describe [INC-ID]` | Print the pull request description | BA-003-006-001 to BA-003-006-003 |
 | `specgait branches` | Report remote branches: offered (merged, squashed or rebased, with the default-branch commit) or kept (with the reason); changes nothing | BA-003-001-003, BA-003-001-004 |
 | `specgait branches --delete <branch>...` | Delete the named branches, only if every one is offered | BA-003-001-003 |
 | `specgait sync` | Switch to the default branch, pull, and prune deleted remote branches | BA-003-001-005 |
-| `specgait new issue "<title>" --affects <ID>` | Create an ISS draft with an `affects` link; reviewed at the affected type's gate | BA-003-007-001, BA-003-007-002 |
+| `specgait new issue "<title>" --affects <ID>...` | Create an ISS draft with `affects` links; one issue per gate when the targets' gates differ, joined by `shares_cause` (ADR-007) | BA-003-007-001, BA-003-007-002 |
 
 Without an INC-ID, `size` and `describe` use the INC recorded for the current branch. `trace` shows issues through their `affects` links (BA-003-007-004).
 
 ## 3. Rules
 
 - **Increment items** must be approved; anything else is refused with `item_not_ready`, naming each item and its status (BA-003-003-002). An epic expands to its stories not yet implemented by a merged increment (BA-003-003-003).
-- **Stacks:** an item already in an open increment makes the new increment the next part of that stack (BA-003-003-004). Each part has `part` and `stack`; a story counts as implemented only when the last part merges (BA-003-004-006).
+- **Stacks:** an item already in an open increment makes the new increment the next part of that stack (BA-003-003-004). Each part `follows` the one before it, at most one increment follows any increment, and "part n of m" is worked out, not stored (ADR-007); a story counts as implemented only when the last part merges (BA-003-004-006).
 - **Plan file:** `plan.yaml` lists entries in build order, each with its items and an optional `split` count. A person may move items, reorder entries or mark a split; `--check` and `--save` refuse with `plan_invalid` and list each problem (`item_missing`, `item_twice`, `order`, `cycle`).
 - **Size report:** the count, the budget, the excluded paths and the largest files; for an over-budget INC with more than one story, a suggested split by story with an estimate each; for a stack part, "part n of m".
 - **Branch deletion:** refused with `agent_cannot_delete` when `SPECGAIT_AGENT` is set; with `not_allowed_to_delete` unless the actor is the author of the branch's commits or a developer-group member (OQ-021); with `branch_not_offered` if any named branch is not offered. Nothing is deleted when any branch is refused.
 
 ## 4. New refusal codes
 
-`invalid_setting`, `item_not_ready`, `plan_invalid`, `agent_cannot_delete`, `not_allowed_to_delete`, `branch_not_offered`, `not_a_git_repository`.
+`invalid_setting`, `item_not_ready`, `plan_invalid`, `agent_cannot_delete`, `not_allowed_to_delete`, `branch_not_offered`, `not_a_git_repository`, `git_too_old` (git older than 2.34, ADR-006), `issue_gates_differ` (reserved for a later team setting that refuses instead of splitting).
 
 Sprint 002 tests will name these commands; the Sprint 001 coverage check reads DS-002 only, so it is unchanged.
+
+## Change log
+
+- Version 2 (Phase 4): stacks use a `follows` link (OQ-024, ADR-007); settings live in the versioned workflow definition WF-001 (OQ-022, ADR-005); `new issue` splits by gate (OQ-025); new codes `git_too_old` and `issue_gates_differ`.

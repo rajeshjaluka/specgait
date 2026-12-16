@@ -2,8 +2,8 @@
 id: IDEA-006
 type: idea
 title: Increments as SpecGait artifacts, with stacks and a size check
-version: 2
-status: approved
+version: 3
+status: proposed
 owner: rajeshjaluka
 derives_from: [EP-003]
 addresses: [ST-003-002, ST-003-003, ST-003-004, ST-003-005, ST-003-006]
@@ -17,7 +17,7 @@ An increment (INC) is already an artifact type in EP-001 and links to what it de
 
 - **Team settings** in the workflow definition: `increments.default` (story, epic, assertion or custom), `increments.max_changed_lines` and `increments.exclude` (OQ-019 default: lock files and paths marked `linguist-generated` in `.gitattributes`).
 - **`specgait increment new --implements ...`** creates an INC from chosen items; **`increment plan <SPR-ID>`** proposes one INC per grouping unit, ordered by a topological sort of the links between their items; **`increment split <INC-ID>`** turns an INC into a stack (OQ-020).
-- **Stacks:** each part is its own INC with `part: n` and a `stack` reference to part 1; coverage counts a story as implemented once the last part is merged.
+- **Stacks:** each part is its own INC that `follows` the part before it; "part n of m" is worked out by SpecGait and never stored (OQ-024, version 3). Coverage counts a story as implemented once the last part is merged.
 - **Size check:** `specgait increment size` runs `git diff --numstat` from the merge base, drops excluded paths (`git check-attr`), and warns over budget (OQ-016). CI runs it on every push.
 - **Description:** `specgait increment describe` prints the PR body from the INC, the repository's template headings, the verifying tests and their results, and the size result.
 
@@ -34,7 +34,7 @@ An increment (INC) is already an artifact type in EP-001 and links to what it de
 | NFR-013 no stored credentials | Meets | No host access |
 | NFR-014 size check under 5 s | Meets (estimate) | `git diff --numstat` on 5,000 lines in 500 files is well under a second; to be measured in Phase 5 |
 | NFR-015 git only | Meets | No host API |
-| Schema changes | Medium | Team settings, INC `part` and `stack` fields (DS-005 version 4, Phase 4) |
+| Schema changes | Medium | Team settings and a `follows` link between increments (DS-005 version 4, ADR-007) |
 | Effort | Medium | About 5 stories of library and command-line work |
 | Confidence | High | Builds on the tested Sprint 001 core |
 
