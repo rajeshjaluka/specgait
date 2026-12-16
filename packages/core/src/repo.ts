@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
+import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
@@ -620,14 +621,47 @@ export class FileRepo implements Repo {
   async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
     notImplemented("increment describe");
   }
+  /** Remote branches whose work is on the default branch, and those kept with the reason (BA-003-001-003/004). */
   async branches(): Promise<BranchesResult> {
-    notImplemented("branches");
+    return branchReport(await GitCli.open(this.path));
   }
-  async deleteBranches(_names: string[], _actor: Actor): Promise<BranchesResult> {
-    notImplemented("branches --delete");
+  /**
+   * Deletes the named remote branches (BA-003-001-003). Refuses an agent (EV-035) and anyone who is neither a
+   * branch's author nor a developer-group member (OQ-021); deletes nothing unless every name is offered (T-13).
+   */
+  async deleteBranches(names: string[], actor: Actor): Promise<BranchesResult> {
+    if (actor.kind === "agent")
+      throw new SpecGaitError("agent_cannot_delete", "An agent cannot delete branches; a person confirms deletion", [
+        { path: "actor", rule: "person" },
+      ]);
+    const git = await GitCli.open(this.path);
+    const report = await branchReport(git);
+    const offered = new Map(report.offered.map((b) => [b.branch, b]));
+    const missing = names.filter((n) => !offered.has(n));
+    if (missing.length > 0 || names.length === 0)
+      throw new SpecGaitError(
+        "branch_not_offered",
+        `Not offered for deletion: ${missing.join(", ") || "no branch named"}`,
+        [{ path: "branches", rule: "offered" }],
+      );
+    const group = this.load().groups.get(DEVELOPER_GROUP);
+    const developers = new Set((group ? people(group) : []).map((p) => p.toLowerCase()));
+    const me = actor.name.toLowerCase();
+    const refused = names.filter(
+      (n) => !developers.has(me) && !(offered.get(n)?.authors ?? []).some((a) => a.toLowerCase() === me),
+    );
+    if (refused.length > 0)
+      throw new SpecGaitError(
+        "not_allowed_to_delete",
+        `${actor.name} is neither the author of ${refused.join(", ")} nor in the ${DEVELOPER_GROUP} group`,
+        [{ path: "actor", rule: "author or developer" }],
+      );
+    for (const name of names) await git.deleteRemoteBranch(name);
+    return { ...report, offered: report.offered.filter((b) => !names.includes(b.branch)), deleted: [...names] };
   }
+  /** Switches to the default branch, pulls and prunes deleted remote branches (BA-003-001-005). */
   async sync(): Promise<SyncResult> {
-    notImplemented("sync");
+    return (await GitCli.open(this.path)).syncDefault();
   }
   async newIssue(_input: NewIssueInput): Promise<ArtifactRef[]> {
     notImplemented("new issue");
@@ -724,4 +758,20 @@ export function checkArtifact(artifact: StoredArtifact): CheckResult["problems"]
     }
   }
   return problems;
+}
+
+const DEVELOPER_GROUP = "developer";
+
+async function branchReport(git: GitReader): Promise<BranchesResult> {
+  const defaultBranch = await git.defaultBranch();
+  const report: BranchesResult = { defaultBranch, offered: [], kept: [], deleted: [] };
+  for (const branch of await git.remoteBranches()) {
+    const check = await git.mergedInto(branch, defaultBranch);
+    if (check.merged) report.offered.push({ branch, how: check.how, commit: check.commit, authors: check.authors });
+    else {
+      const n = check.unmatched;
+      report.kept.push({ branch, reason: `${n} commit${n === 1 ? "" : "s"} not found on ${defaultBranch}` });
+    }
+  }
+  return report;
 }
