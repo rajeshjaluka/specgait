@@ -1,8 +1,7 @@
 // DS-008 section 2: one test per EP-003 command for the --json envelope and exit codes.
-// Pending until the build pull request for each command's story (DS-010).
+// Each was pending until the build pull request for its command's story (DS-010).
 import { describe, expect, it } from "vitest";
 import { gitRepo, lines } from "../../core/test/support/git-repo.ts";
-import { pending } from "../../core/test/support/pending.ts";
 import { run } from "../src/index.ts";
 
 const ACTOR = { SPECGAIT_ACTOR: "rajeshjaluka" };
@@ -49,7 +48,7 @@ describe("DS-008 EP-003 commands", () => {
     expect(body.result).toMatchObject({ changed_lines: 500, over: true });
   });
 
-  pending("CLI increment describe prints markdown", async () => {
+  it("CLI increment describe prints markdown", async () => {
     expect((await json(["increment", "describe", "INC-999"], gitRepo().dir)).body.error.code).toBe("not_found");
   });
 

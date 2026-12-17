@@ -7,7 +7,6 @@ import { setSettings, sprintFor, storyWith } from "./support/ep003.ts";
 import { REPO_ROOT } from "./support/fixture-writer.ts";
 import { gitRepo, lines } from "./support/git-repo.ts";
 import { approve, RJ } from "./support/helpers.ts";
-import { pending } from "./support/pending.ts";
 
 async function onBranch(files: Record<string, string>, stories = 1) {
   const g = gitRepo();
@@ -88,19 +87,16 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
 });
 
 describe("ST-003-006 Describe a pull request from its increment", () => {
-  pending(
-    "BA-003-006-001 lists the implemented items with titles under the repository's template headings",
-    async () => {
-      const { g, repo, inc } = await onBranch({ "src/a.ts": lines(20) });
-      copyFileSync(join(REPO_ROOT, "PULL_REQUEST_TEMPLATE.md"), join(g.dir, "PULL_REQUEST_TEMPLATE.md"));
-      const { markdown } = await repo.describeIncrement(inc);
-      expect(markdown).toContain("## Summary");
-      expect(markdown).toContain("## Checklist");
-      expect(markdown).toMatch(/ST-\d{3}-\d{3} S1/);
-    },
-  );
+  it("BA-003-006-001 lists the implemented items with titles under the repository's template headings", async () => {
+    const { g, repo, inc } = await onBranch({ "src/a.ts": lines(20) });
+    copyFileSync(join(REPO_ROOT, "PULL_REQUEST_TEMPLATE.md"), join(g.dir, "PULL_REQUEST_TEMPLATE.md"));
+    const { markdown } = await repo.describeIncrement(inc);
+    expect(markdown).toContain("## Summary");
+    expect(markdown).toContain("## Checklist");
+    expect(markdown).toMatch(/ST-\d{3}-\d{3} S1/);
+  });
 
-  pending("BA-003-006-002 lists the tests and evals that verify the items and whether each passes", async () => {
+  it("BA-003-006-002 lists the tests and evals that verify the items and whether each passes", async () => {
     const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(20) });
     const ev = await repo.create({
       type: "eval",
@@ -117,7 +113,7 @@ describe("ST-003-006 Describe a pull request from its increment", () => {
     expect(markdown).toMatch(/pass|fail|not run/i);
   });
 
-  pending("BA-003-006-003 states the changed-line count, the budget and any recorded reason", async () => {
+  it("BA-003-006-003 states the changed-line count, the budget and any recorded reason", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(450) });
     await repo.setIncrementReason(inc, "Generated client", RJ);
     const { markdown } = await repo.describeIncrement(inc);
@@ -125,15 +121,12 @@ describe("ST-003-006 Describe a pull request from its increment", () => {
     expect(markdown).toContain("Generated client");
   });
 
-  pending(
-    "EV-044 the description lists ST-A, EV-X as passing and 180 of 400 lines under the template headings",
-    async () => {
-      const { g, repo, inc, stories } = await onBranch({ "src/a.ts": lines(180) });
-      copyFileSync(join(REPO_ROOT, "PULL_REQUEST_TEMPLATE.md"), join(g.dir, "PULL_REQUEST_TEMPLATE.md"));
-      const { markdown } = await repo.describeIncrement(inc);
-      expect(markdown).toContain(stories[0]?.story ?? "missing");
-      expect(markdown).toContain("180 of 400");
-      expect(markdown).toContain("## Summary");
-    },
-  );
+  it("EV-044 the description lists ST-A, EV-X as passing and 180 of 400 lines under the template headings", async () => {
+    const { g, repo, inc, stories } = await onBranch({ "src/a.ts": lines(180) });
+    copyFileSync(join(REPO_ROOT, "PULL_REQUEST_TEMPLATE.md"), join(g.dir, "PULL_REQUEST_TEMPLATE.md"));
+    const { markdown } = await repo.describeIncrement(inc);
+    expect(markdown).toContain(stories[0]?.story ?? "missing");
+    expect(markdown).toContain("180 of 400");
+    expect(markdown).toContain("## Summary");
+  });
 });

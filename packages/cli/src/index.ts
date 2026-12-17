@@ -72,6 +72,8 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
   let output: unknown;
   let exitCode = 0;
   let usage = "";
+  /** Text printed as it is without --json (the PR description). */
+  let plainText: string | undefined;
 
   const program = new Command("specgait")
     .exitOverride()
@@ -259,6 +261,14 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
       output = { increment: id, reason: text.trim() };
     });
   increment
+    .command("describe [id]")
+    .description("Print the pull request description for the increment")
+    .action(async (id: string | undefined) => {
+      const result = await (await repo()).describeIncrement(id);
+      output = result;
+      plainText = result.markdown;
+    });
+  increment
     .command("split <id>")
     .description("Create the next part of a stack: a new increment for the rest that follows this one")
     .action(async (id: string) => {
@@ -324,5 +334,6 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
   const envelope = error ? { ok: false, error } : { ok: true, result: snake(output) };
   if (json) return { stdout: JSON.stringify(envelope), exitCode };
   if (error) return { stdout: `${usage}error ${error.code}: ${error.message}`.trimEnd(), exitCode };
+  if (plainText !== undefined) return { stdout: plainText, exitCode };
   return { stdout: JSON.stringify(envelope.result ?? {}, null, 2), exitCode };
 }

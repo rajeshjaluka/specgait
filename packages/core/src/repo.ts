@@ -1,5 +1,6 @@
 import { dirname, join, relative, sep } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
+import { describe } from "./describe.ts";
 import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
@@ -42,7 +43,6 @@ import {
   type IncrementResult,
   type LinkType,
   type NewIssueInput,
-  notImplemented,
   type PlanResult,
   type ReadinessResult,
   type Repo,
@@ -911,8 +911,27 @@ export class FileRepo implements Repo {
       .sort((a, b) => a.id.localeCompare(b.id))
       .at(-1);
   }
-  async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
-    notImplemented("increment describe");
+  /**
+   * The pull request description (BA-003-006-001 to -003): items with titles, who raised its issues, the tests and
+   * evals that verify them, and the size against the budget with any reason, under the repository's template headings.
+   */
+  async describeIncrement(id?: string): Promise<{ increment: string; markdown: string }> {
+    const snap = this.load();
+    let incId = id;
+    if (!incId) {
+      const git = await GitCli.open(this.path);
+      incId = this.incrementOnBranch(snap, await git.currentBranch())?.id;
+      if (!incId)
+        throw new SpecGaitError("not_found", "No open increment is recorded for this branch; name one", [
+          { path: "id", rule: "exists" },
+        ]);
+    }
+    const inc = snap.get(incId);
+    if (inc.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${incId} is not an increment`, [{ path: "id", rule: "type" }]);
+    const size = await this.incrementSize(incId);
+    const markdown = describe({ snap, root: this.path, increment: incId, size, status: () => "not run" });
+    return { increment: incId, markdown };
   }
   /** Remote branches whose work is on the default branch, and those kept with the reason (BA-003-001-003/004). */
   async branches(): Promise<BranchesResult> {
