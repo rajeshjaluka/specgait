@@ -197,6 +197,55 @@
                 "fork": {
                     "$ref": "Sha256.json"
                 },
+                "outcome": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "pass"
+                        },
+                        {
+                            "type": "string",
+                            "const": "fail"
+                        },
+                        {
+                            "type": "string",
+                            "const": "skipped"
+                        }
+                    ],
+                    "description": "test_recorded (OQ-026): the result, where it came from, the commit tested and the tool or agent that ran it"
+                },
+                "source": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "file"
+                        },
+                        {
+                            "type": "string",
+                            "const": "tool"
+                        },
+                        {
+                            "type": "string",
+                            "const": "manual"
+                        },
+                        {
+                            "type": "string",
+                            "const": "llm"
+                        }
+                    ]
+                },
+                "commit": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{7,64}$"
+                },
+                "runner": {
+                    "type": "string"
+                },
+                "tests": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
                 "prev": {
                     "anyOf": [
                         {
@@ -238,7 +287,8 @@
                 "superseded",
                 "feedback_addressed",
                 "merged",
-                "reason_recorded"
+                "reason_recorded",
+                "test_recorded"
             ]
         },
         "Sha256": {
@@ -477,6 +527,9 @@
             "properties": {
                 "increments": {
                     "$ref": "IncrementSettings.json"
+                },
+                "tests": {
+                    "$ref": "TestSettings.json"
                 }
             },
             "description": "Team settings (DS-008 §1, ADR-005)",
@@ -519,6 +572,71 @@
                     }
                 }
             },
+            "additionalProperties": false
+        },
+        "TestSettings": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TestSettings.json",
+            "type": "object",
+            "properties": {
+                "run": {
+                    "$ref": "TestRunner.json"
+                },
+                "agent": {
+                    "$ref": "AgentRunner.json"
+                }
+            },
+            "description": "How SpecGait runs a test tool or an agent and where it reads the report (OQ-026)",
+            "additionalProperties": false
+        },
+        "TestRunner": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TestRunner.json",
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "The program and its arguments, run without a shell"
+                },
+                "report": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "command",
+                "report"
+            ],
+            "additionalProperties": false
+        },
+        "AgentRunner": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentRunner.json",
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "report": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "description": "The agent's name, recorded with every result it reports"
+                }
+            },
+            "required": [
+                "command",
+                "report",
+                "name"
+            ],
             "additionalProperties": false
         },
         "CliResult": {
@@ -1714,6 +1832,92 @@
             },
             "required": [
                 "issues"
+            ]
+        },
+        "TestRecordResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TestRecordResult.json",
+            "type": "object",
+            "properties": {
+                "commit": {
+                    "type": "string"
+                },
+                "source": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "file"
+                        },
+                        {
+                            "type": "string",
+                            "const": "tool"
+                        },
+                        {
+                            "type": "string",
+                            "const": "manual"
+                        },
+                        {
+                            "type": "string",
+                            "const": "llm"
+                        }
+                    ]
+                },
+                "recorded": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "RecordedResult.json"
+                    }
+                },
+                "unmatched": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Test names that start with no known SpecGait ID"
+                }
+            },
+            "required": [
+                "commit",
+                "source",
+                "recorded",
+                "unmatched"
+            ],
+            "description": "test import, test record and test run (OQ-026)"
+        },
+        "RecordedResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "RecordedResult.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "ArtifactId.json"
+                },
+                "outcome": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "pass"
+                        },
+                        {
+                            "type": "string",
+                            "const": "fail"
+                        },
+                        {
+                            "type": "string",
+                            "const": "skipped"
+                        }
+                    ]
+                },
+                "tests": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "id",
+                "outcome",
+                "tests"
             ]
         }
     }

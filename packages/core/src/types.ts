@@ -178,7 +178,25 @@ export interface HistoryEntry {
   quorum_met?: boolean;
   parents?: string[];
   fork?: string;
+  /** test_recorded (OQ-026). */
+  outcome?: TestOutcome;
+  source?: TestSource;
+  commit?: string;
+  runner?: string;
+  tests?: number;
   prev: string | null;
+}
+
+export type TestOutcome = "pass" | "fail" | "skipped";
+/** file: an uploaded report; tool: SpecGait ran the team's test command; manual: a person; llm: an agent ran them. */
+export type TestSource = "file" | "tool" | "manual" | "llm";
+
+export interface TestRecordResult {
+  commit: string;
+  source: TestSource;
+  recorded: { id: string; outcome: TestOutcome; tests: number }[];
+  /** Test names that start with no known SpecGait ID (OQ-026 Q2). */
+  unmatched: string[];
 }
 
 export interface ApprovalRecord {
@@ -312,6 +330,16 @@ export interface Increments {
   deleteBranches(names: string[], actor: Actor): Promise<BranchesResult>;
   sync(): Promise<SyncResult>;
   newIssue(input: NewIssueInput): Promise<ArtifactRef[]>;
+  /** Way 1: reads a test report file (JSON or JUnit XML) and records each matched result. */
+  importTestResults(
+    file: string,
+    actor: Actor,
+    options?: { source?: "file" | "tool" | "llm"; runner?: string; commit?: string },
+  ): Promise<TestRecordResult>;
+  /** Way 3: a result recorded by hand. */
+  recordTestResult(id: string, outcome: TestOutcome, actor: Actor, commit?: string): Promise<TestRecordResult>;
+  /** Ways 2 and 4: runs the team's approved test command, or its agent command, then imports the report. */
+  runTests(actor: Actor, options?: { agent?: boolean }): Promise<TestRecordResult>;
 }
 
 export function notImplemented(operation: string): never {

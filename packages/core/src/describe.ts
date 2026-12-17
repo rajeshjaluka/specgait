@@ -33,15 +33,34 @@ function templateSectionsOf(text: string) {
     .map((l) => ({ heading: l.slice(3), body: "" }));
 }
 
-export type TestStatus = "pass" | "fail" | "not run";
+/**
+ * A test's result for the description: its latest recorded result at the branch's commit, else its latest at an
+ * older commit, said so; "not run" when none (OQ-026). The source is named, and an LLM's result is marked as one.
+ */
+export function statusOf(snap: Snapshot, id: string, commit: string | undefined): string {
+  const results = (snap.artifacts.get(id)?.stored.entries ?? []).filter((e) => e.action === "test_recorded");
+  const here = results.filter((e) => e.commit && commit?.startsWith(e.commit)).at(-1);
+  const entry = here ?? results.at(-1);
+  if (!entry) return "not run";
+  const from =
+    entry.source === "file"
+      ? "from a test report"
+      : entry.source === "tool"
+        ? `run by ${entry.runner ?? "the test command"}`
+        : entry.source === "llm"
+          ? `reported by ${entry.runner ?? entry.agent ?? entry.actor}, an LLM`
+          : `recorded by ${entry.actor}`;
+  const older = here ? "" : `, at older commit ${entry.commit?.slice(0, 7) ?? "unknown"}`;
+  return `${entry.outcome} (${from}${older})`;
+}
 
 export interface DescribeInput {
   snap: Snapshot;
   root: string;
   increment: string;
   size: SizeResult;
-  /** A test's result, by the ID of the eval or assertion it checks; "not run" when unknown. */
-  status: (id: string) => TestStatus;
+  /** The commit the increment's branch points at, to pick results for it. */
+  commit?: string;
 }
 
 export function describe(input: DescribeInput): string {
@@ -63,10 +82,16 @@ export function describe(input: DescribeInput): string {
   for (const a of snap.artifacts.values())
     if (a.type === "assertion" && a.links.some((l) => l.type === "derives_from" && targets.has(l.target)))
       targets.add(a.id);
+  // Plus any item or assertion with results of its own (tests named by its ID, OQ-026 Q2).
   const tests = [...snap.artifacts.values()]
-    .filter((s) => latest(s).status !== "parked" && s.links.some((l) => l.type === "verifies" && targets.has(l.target)))
+    .filter(
+      (s) =>
+        latest(s).status !== "parked" &&
+        (s.links.some((l) => l.type === "verifies" && targets.has(l.target)) ||
+          (targets.has(s.id) && s.stored.entries.some((e) => e.action === "test_recorded"))),
+    )
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map((s) => `- ${s.id} ${s.title}: ${input.status(s.id)}`);
+    .map((s) => `- ${s.id} ${s.title}: ${statusOf(snap, s.id, input.commit)}`);
   const testLines = tests.length > 0 ? tests : ["- No test or eval verifies these items yet."];
   const s = input.size;
   const sizeLines = [

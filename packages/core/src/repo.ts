@@ -1,4 +1,5 @@
-import { dirname, join, relative, sep } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
 import { describe } from "./describe.ts";
 import { GitCli, type GitReader } from "./git.ts";
@@ -10,6 +11,8 @@ import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
 import { checkPlan, planPath, proposePlan, readPlan, writePlan } from "./plan.ts";
 import * as reports from "./reports.ts";
+import { byId, MAX_REPORT_BYTES, parseReport } from "./results.ts";
+import { runCommand } from "./runner.ts";
 import { validate } from "./schema.ts";
 import { measure } from "./size.ts";
 import { staleMarks } from "./staleness.ts";
@@ -52,6 +55,9 @@ import {
   SpecGaitError,
   type StaleMark,
   type SyncResult,
+  type TestOutcome,
+  type TestRecordResult,
+  type TestSource,
   type TraceResult,
 } from "./types.ts";
 import { LINK_TYPES, parseWorkflow, Workflow } from "./workflow.ts";
@@ -903,6 +909,85 @@ export class FileRepo implements Repo {
     };
   }
 
+  /** Way 1 (OQ-026): reads a Vitest, Jest, SpecGait JSON or JUnit XML report and records each matched result. */
+  async importTestResults(
+    file: string,
+    actor: Actor,
+    options: { source?: "file" | "tool" | "llm"; runner?: string; commit?: string } = {},
+  ): Promise<TestRecordResult> {
+    const path = resolve(this.path, file);
+    if (!existsSync(path))
+      throw new SpecGaitError("not_found", `${file} not found`, [{ path: "report", rule: "exists" }]);
+    if (statSync(path).size > MAX_REPORT_BYTES)
+      throw new SpecGaitError("invalid_field", `${file} is larger than ${MAX_REPORT_BYTES} bytes`, [
+        { path: "report", rule: "size" },
+      ]);
+    const { results, unmatched } = byId(parseReport(readFileSync(path, "utf8")));
+    const commit = options.commit ?? (await (await GitCli.open(this.path)).commitOf("HEAD"));
+    return this.recordResults(results, unmatched, actor, options.source ?? "file", commit, options.runner);
+  }
+
+  /** Way 3 (OQ-026): a person records one result by hand, for the commit checked out unless one is named. */
+  async recordTestResult(id: string, outcome: TestOutcome, actor: Actor, commit?: string): Promise<TestRecordResult> {
+    if (!["pass", "fail", "skipped"].includes(outcome))
+      throw new SpecGaitError("invalid_field", `${outcome} is not an outcome`, [
+        { path: "outcome", rule: "one of", allowed: ["pass", "fail", "skipped"] },
+      ]);
+    this.load().get(id);
+    const at = commit ?? (await (await GitCli.open(this.path)).commitOf("HEAD"));
+    return this.recordResults(new Map([[id, { outcome, tests: 1 }]]), [], actor, "manual", at);
+  }
+
+  /** Ways 2 and 4 (OQ-026): runs the approved test command, or the agent command, then records its report. */
+  async runTests(actor: Actor, options: { agent?: boolean } = {}): Promise<TestRecordResult> {
+    const settings = this.load().workflow.testSettings();
+    const runner = options.agent ? settings.agent : settings.run;
+    if (!runner)
+      throw new SpecGaitError(
+        "invalid_setting",
+        `The team settings have no tests.${options.agent ? "agent" : "run"} command; add one in WF-001`,
+        [{ path: `settings.tests.${options.agent ? "agent" : "run"}`, rule: "required" }],
+      );
+    const report = insideRepo(this.path, runner.report);
+    await runCommand(runner.command, this.path, report);
+    return this.importTestResults(report, actor, {
+      source: options.agent ? "llm" : "tool",
+      runner: options.agent ? settings.agent?.name : runner.command[0],
+    });
+  }
+
+  private recordResults(
+    results: Map<string, { outcome: TestOutcome; tests: number }>,
+    unmatched: string[],
+    actor: Actor,
+    source: TestSource,
+    commit: string,
+    runner?: string,
+  ): TestRecordResult {
+    const snap = this.load();
+    const recorded: TestRecordResult["recorded"] = [];
+    const missing = [...unmatched];
+    for (const [id, r] of [...results].sort(([a], [b]) => a.localeCompare(b))) {
+      const state = snap.artifacts.get(id);
+      if (!state) {
+        missing.push(id);
+        continue;
+      }
+      appendHistory(state.stored.folder, {
+        ...actorFields(actor),
+        action: "test_recorded",
+        version: latest(state).number,
+        outcome: r.outcome,
+        source,
+        commit,
+        ...(runner ? { runner } : {}),
+        tests: r.tests,
+      });
+      recorded.push({ id, outcome: r.outcome, tests: r.tests });
+    }
+    return { commit, source, recorded, unmatched: missing };
+  }
+
   /** The newest open increment recorded for this branch. */
   private incrementOnBranch(snap: Snapshot, branch: string | undefined): ArtifactState | undefined {
     if (!branch) return undefined;
@@ -930,7 +1015,10 @@ export class FileRepo implements Repo {
     if (inc.type !== "increment")
       throw new SpecGaitError("invalid_field", `${incId} is not an increment`, [{ path: "id", rule: "type" }]);
     const size = await this.incrementSize(incId);
-    const markdown = describe({ snap, root: this.path, increment: incId, size, status: () => "not run" });
+    const git = await GitCli.open(this.path);
+    const branch = branchOf(inc.stored.versions.at(-1)?.content ?? "");
+    const commit = await git.commitOf(branch && (await git.hasRef(branch)) ? branch : "HEAD");
+    const markdown = describe({ snap, root: this.path, increment: incId, size, commit });
     return { increment: incId, markdown };
   }
   /** Remote branches whose work is on the default branch, and those kept with the reason (BA-003-001-003/004). */

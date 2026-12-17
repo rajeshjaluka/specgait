@@ -10,10 +10,11 @@ import { approve, RJ } from "./helpers.ts";
 const BUSINESS_REVIEWER = "cy";
 
 /** Changes WF-001's settings block through edit, save, submit and a tech-lead approval (BA-003-002-004). */
-export async function setSettings(repo: Repo, increments: Record<string, unknown>) {
+export async function setSettings(repo: Repo, increments: Record<string, unknown>, tests?: Record<string, unknown>) {
   const { draftPath } = await repo.edit("WF-001", RJ);
   const text = readFileSync(draftPath, "utf8").replace(/\nsettings:[\s\S]*$/, "");
-  writeFileSync(draftPath, `${text}\nsettings:\n  increments: ${JSON.stringify(increments)}\n`);
+  const testsLine = tests ? `  tests: ${JSON.stringify(tests)}\n` : "";
+  writeFileSync(draftPath, `${text}\nsettings:\n  increments: ${JSON.stringify(increments)}\n${testsLine}`);
   await repo.save("WF-001", RJ);
   await repo.submit("WF-001", RJ);
   return approve(repo, "WF-001", RJ.name, "tech-lead");

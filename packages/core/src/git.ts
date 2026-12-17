@@ -20,6 +20,8 @@ export type MergeCheck =
 /** What EP-003 needs from git (ADR-006). Later stories add changedLines and checkAttr. */
 export interface GitReader {
   defaultBranch(): Promise<string>;
+  /** The full ID of a commit. */
+  commitOf(ref: string): Promise<string>;
   /** The branch checked out, or undefined on a detached head. */
   currentBranch(): Promise<string | undefined>;
   /** Branch names on the remote, as last fetched, without the default branch. */
@@ -106,6 +108,10 @@ export class GitCli implements GitReader {
       if ((await this.try(["rev-parse", "--verify", "--quiet", `refs/remotes/${REMOTE}/${name}`])) !== undefined)
         return name;
     return "main";
+  }
+
+  async commitOf(ref: string): Promise<string> {
+    return this.rev(ref);
   }
 
   async currentBranch(): Promise<string | undefined> {

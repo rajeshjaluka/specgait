@@ -105,7 +105,7 @@ describe("DS-004 threats", () => {
     expect(codeOf(() => mergeHistory(base, ours, theirs))).toBe("merge_conflict");
   });
 
-  it("T-10 dependencies are exactly the toolchain in FND-001 plus those approved in ADR-003", () => {
+  it("T-10 dependencies are exactly the toolchain in FND-001 plus those approved in ADR-003 and ADR-008", () => {
     const read = (p: string) => JSON.parse(readFileSync(join(REPO_ROOT, p), "utf8"));
     const names = [
       ...Object.keys(read("package.json").devDependencies ?? {}),
@@ -123,6 +123,7 @@ describe("DS-004 threats", () => {
         "ajv-formats",
         "commander",
         "json-schema-to-typescript",
+        "sax",
         "typescript",
         "vitest",
         "yaml",

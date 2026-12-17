@@ -238,3 +238,18 @@ model SyncResult {
 model NewIssueResult {
   issues:  ArtifactRef[];
 }
+
+/** test import, test record and test run (OQ-026) */
+model TestRecordResult {
+  commit:     string;
+  source:     "file" | "tool" | "manual" | "llm";
+  recorded:   RecordedResult[];
+  /** Test names that start with no known SpecGait ID */
+  unmatched:  string[];
+}
+
+model RecordedResult {
+  id:       ArtifactId;
+  outcome:  "pass" | "fail" | "skipped";
+  tests:    int32;
+}

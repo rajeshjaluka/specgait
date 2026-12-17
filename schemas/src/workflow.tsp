@@ -18,6 +18,29 @@ model Workflow {
 @extension("additionalProperties", false)
 model Settings {
   increments?:  IncrementSettings;
+  tests?:       TestSettings;
+}
+
+/** How SpecGait runs a test tool or an agent and where it reads the report (OQ-026) */
+@extension("additionalProperties", false)
+model TestSettings {
+  run?:    TestRunner;
+  agent?:  AgentRunner;
+}
+
+@extension("additionalProperties", false)
+model TestRunner {
+  /** The program and its arguments, run without a shell */
+  @minItems(1) command:  string[];
+  report:   string;
+}
+
+@extension("additionalProperties", false)
+model AgentRunner {
+  @minItems(1) command:  string[];
+  report:   string;
+  /** The agent's name, recorded with every result it reports */
+  name:     string;
 }
 
 @extension("additionalProperties", false)
