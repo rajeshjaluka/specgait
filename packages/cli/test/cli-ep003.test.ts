@@ -25,14 +25,14 @@ describe("DS-008 EP-003 commands", () => {
     expect(body.error.code).toBe("not_found");
   });
 
-  pending("CLI increment plan, --check and --save need a sprint scope, exit 3 when missing", async () => {
+  it("CLI increment plan, --check and --save need a sprint scope, exit 3 when missing", async () => {
     const dir = gitRepo().dir;
     for (const flag of [[], ["--check"], ["--save"]]) {
       expect((await json(["increment", "plan", "SPR-999", ...flag], dir)).exitCode).toBe(3);
     }
   });
 
-  pending("CLI increment split of a missing increment exits 3", async () => {
+  it("CLI increment split of a missing increment exits 3", async () => {
     expect((await json(["increment", "split", "INC-999"], gitRepo().dir)).exitCode).toBe(3);
   });
 

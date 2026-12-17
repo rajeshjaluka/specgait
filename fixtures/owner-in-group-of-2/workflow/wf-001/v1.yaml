@@ -34,7 +34,7 @@ links:
     spreads_staleness: true
     allowed:
       - { from: story, to: [epic] }
-      - { from: assertion, to: [story] }
+      - { from: assertion, to: [story, assertion] }
       - { from: nfr, to: [epic] }
       - { from: open-question, to: [epic, story, assertion, design, adr] }
       - { from: idea, to: [epic] }

@@ -67,3 +67,10 @@ export function implementedByMerged(snap: Snapshot, item: string): boolean {
 export function branchOf(content: string): string | undefined {
   return /^Branch: `([^`]+)`$/m.exec(content)?.[1];
 }
+
+/** An increment counts as delivered when it and every other part of its stack are approved (merged). */
+export function stackDelivered(snap: Snapshot, id: string): boolean {
+  const state = snap.get(id);
+  if (state.type !== "increment") return latest(state).status === "approved";
+  return stackOf(snap, id).every((part) => latest(snap.get(part)).status === "approved");
+}

@@ -230,6 +230,24 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
         actor: actorFrom(env),
       });
     });
+  increment
+    .command("plan <sprint>")
+    .description("Propose plan.yaml for a sprint scope; --check an edited plan; --save it as INC drafts")
+    .option("--check")
+    .option("--save")
+    .action(async (sprint: string, o: { check?: boolean; save?: boolean }) => {
+      if (o.check && o.save) throw new UsageError("Use --check or --save, not both");
+      const mode = o.save ? "save" : o.check ? "check" : "propose";
+      const result = await (await repo()).planIncrements(sprint, mode, actorFrom(env));
+      output = result;
+      if (mode === "check" && result.problems.length > 0) exitCode = 1;
+    });
+  increment
+    .command("split <id>")
+    .description("Create the next part of a stack: a new increment for the rest that follows this one")
+    .action(async (id: string) => {
+      output = await (await gitRepo()).splitIncrement(id, actorFrom(env));
+    });
   program
     .command("settings")
     .description("Show the team settings in force: the latest approved WF-001 version")

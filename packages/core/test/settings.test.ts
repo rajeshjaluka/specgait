@@ -1,13 +1,12 @@
-// ST-003-002 Set the team's grouping default (ADR-005). Active since its build pull request (DS-010), except the two
-// planning tests, which need increment planning and stay pending until ST-003-004.
+// ST-003-002 Set the team's grouping default (ADR-005). Active since its build pull request (DS-010); the two
+// planning tests since ST-003-004's.
 import { describe, expect, it } from "vitest";
 import { setSettings, sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo } from "./support/git-repo.ts";
 import { RJ, refused } from "./support/helpers.ts";
-import { pending } from "./support/pending.ts";
 
 describe("ST-003-002 Set the team's grouping default", () => {
-  pending("BA-003-002-001 with no grouping set, each planned increment implements exactly one story", async () => {
+  it("BA-003-002-001 with no grouping set, each planned increment implements exactly one story", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -17,7 +16,7 @@ describe("ST-003-002 Set the team's grouping default", () => {
     expect(plan.increments.map((i) => i.items)).toEqual([[a.story], [b.story]]);
   });
 
-  pending("BA-003-002-002 a grouping default of epic is used by later planning", async () => {
+  it("BA-003-002-002 a grouping default of epic is used by later planning", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     await storyWith(repo, epic, "A");

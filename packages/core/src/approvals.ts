@@ -25,7 +25,8 @@ const VOTES = new Set(["approved", "returned", "parked", "confirmed"]);
 
 /**
  * Votes on this version since the current review round opened (it was submitted, or marked stale for a
- * confirmation): each member's latest vote replaces an earlier one.
+ * confirmation): each member's latest vote in a role replaces their earlier one in that role. A person who holds
+ * two roles of a per-role group votes once in each (FND-003; APR-026 and APR-027 are one person's two votes).
  */
 export function currentVotes(entries: HistoryEntry[], version: number, next: Vote): Vote[] {
   let start = 0;
@@ -35,9 +36,14 @@ export function currentVotes(entries: HistoryEntry[], version: number, next: Vot
   const latest = new Map<string, Vote>();
   for (const e of entries.slice(start)) {
     if (e.version !== version || !VOTES.has(e.action)) continue;
-    latest.set(e.actor, { actor: e.actor, role: e.role ?? "", action: e.action, counted: e.counted !== false });
+    latest.set(`${e.actor}\u0000${e.role ?? ""}`, {
+      actor: e.actor,
+      role: e.role ?? "",
+      action: e.action,
+      counted: e.counted !== false,
+    });
   }
-  latest.set(next.actor, next);
+  latest.set(`${next.actor}\u0000${next.role}`, next);
   return [...latest.values()];
 }
 

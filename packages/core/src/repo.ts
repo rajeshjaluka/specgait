@@ -4,9 +4,10 @@ import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
-import { implementedByMerged, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
+import { implementedByMerged, isOpen, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
 import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
+import { checkPlan, planPath, proposePlan, readPlan, writePlan } from "./plan.ts";
 import * as reports from "./reports.ts";
 import { validate } from "./schema.ts";
 import { staleMarks } from "./staleness.ts";
@@ -655,7 +656,13 @@ export class FileRepo implements Repo {
    * its approved stories not yet implemented by a merged increment (BA-003-003-003). If an item is already in an
    * open increment, the new one joins that stack as its next part (BA-003-003-004).
    */
-  async createIncrement(input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
+  async createIncrement(input: {
+    implements?: string[];
+    branch?: string;
+    actor: Actor;
+    /** For a split: the part to follow, even when its items are no longer open elsewhere. */
+    follows?: string;
+  }): Promise<IncrementResult> {
     const named = input.implements ?? [];
     if (named.length === 0)
       throw new SpecGaitError("invalid_field", "Name the items the increment implements", [
@@ -698,7 +705,7 @@ export class FileRepo implements Repo {
       throw new SpecGaitError("item_not_ready", "The items are in different open stacks; name items from one", [
         { path: "implements", rule: "one open stack", allowed: stacks.map((s) => s.at(-1) ?? "") },
       ]);
-    const follows = stacks[0]?.at(-1);
+    const follows = input.follows ?? stacks[0]?.at(-1);
     const branch = input.branch ?? (await (await GitCli.open(this.path)).currentBranch());
     if (!branch)
       throw new SpecGaitError("invalid_field", "No branch is checked out; pass --branch", [
@@ -764,11 +771,65 @@ export class FileRepo implements Repo {
       .sort()
       .at(-1);
   }
-  async planIncrements(_sprintId: string, _mode: "propose" | "check" | "save", _actor: Actor): Promise<PlanResult> {
-    notImplemented("increment plan");
+  /**
+   * propose writes plan.yaml (BA-003-004-001, -002, -004); check re-checks an edited plan and changes nothing; save
+   * checks, then creates one INC draft per entry, split into a stack where marked (BA-003-004-003).
+   */
+  async planIncrements(sprintId: string, mode: "propose" | "check" | "save", actor: Actor): Promise<PlanResult> {
+    const snap = this.load();
+    const sprint = snap.get(sprintId);
+    if (sprint.type !== "sprint-scope")
+      throw new SpecGaitError("invalid_field", `${sprintId} is not a sprint scope`, [{ path: "sprint", rule: "type" }]);
+    const file = planPath(sprint);
+    const plan = mode === "propose" ? proposePlan(snap, sprint) : readPlan(file);
+    if (mode === "propose") writePlan(file, plan);
+    const problems = checkPlan(snap, sprint, plan);
+    const result = (saved: boolean, increments: PlanResult["increments"]): PlanResult => ({
+      file,
+      saved,
+      increments,
+      leftOut: plan.leftOut,
+      problems,
+    });
+    const entries = plan.entries.map(({ items, split }) => ({ items, ...(split ? { split } : {}) }));
+    if (mode !== "save") return result(false, entries);
+    if (problems.length > 0)
+      throw new SpecGaitError(
+        "plan_invalid",
+        `The plan has problems: ${problems.map((p) => `${p.rule} ${p.items.join(" -> ")}`).join("; ")}`,
+        problems.map((p) => ({ path: p.items.join(", "), rule: p.rule })),
+      );
+    const saved: PlanResult["increments"] = [];
+    for (const entry of plan.entries) {
+      const branch = entry.branch ?? entry.items[0]?.toLowerCase() ?? "work";
+      const first = await this.createIncrement({ implements: entry.items, branch, actor });
+      const created = [first.increment.id];
+      for (let part = 2; part <= (entry.split ?? 1); part++)
+        created.push(
+          (await this.createIncrement({ implements: first.implements, branch: `${branch}-part-${part}`, actor }))
+            .increment.id,
+        );
+      saved.push({ items: entry.items, ...(entry.split ? { split: entry.split } : {}), created });
+    }
+    return result(true, saved);
   }
-  async splitIncrement(_id: string, _actor: Actor): Promise<IncrementResult> {
-    notImplemented("increment split");
+
+  /** Turns an increment into a stack: a new increment for the rest that follows it (BA-003-004-005). */
+  async splitIncrement(id: string, actor: Actor): Promise<IncrementResult> {
+    const snap = this.load();
+    const state = snap.get(id);
+    if (state.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${id} is not an increment`, [{ path: "id", rule: "type" }]);
+    if (!isOpen(state))
+      throw new SpecGaitError(
+        "item_not_ready",
+        `${id} is ${latest(state).status}; only an open increment can be split`,
+        [{ path: id, rule: latest(state).status }],
+      );
+    const items = state.links.filter((l) => l.type === "implements").map((l) => l.target);
+    const tail = stackOf(snap, id).at(-1) ?? id;
+    const branch = (await (await GitCli.open(this.path)).currentBranch()) ?? `${id.toLowerCase()}-next`;
+    return this.createIncrement({ implements: items, branch, actor, follows: tail });
   }
   async setIncrementReason(_id: string, _reason: string, _actor: Actor): Promise<void> {
     notImplemented("increment reason");

@@ -1,11 +1,14 @@
 // ST-003-003 Group chosen items into one increment; ST-003-004 Plan a sprint's increments (ADR-007).
-// ST-003-003's tests are active since its build pull request; ST-003-004's stay pending until its own (DS-010).
+// Active since their build pull requests (DS-010), except EV-045, which needs the size check (ST-003-005).
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo, lines } from "./support/git-repo.ts";
 import { approve, RJ, refused } from "./support/helpers.ts";
 import { pending } from "./support/pending.ts";
+
+/** In the EP-003 test team the developer group has two people, so the owner's own vote doesn't count (FND-003 rule 4). */
+const DEVELOPER_REVIEWER = "ben";
 
 async function draftStory(repo: Awaited<ReturnType<ReturnType<typeof gitRepo>["open"]>>, epic: string) {
   return repo.create({
@@ -73,7 +76,7 @@ describe("ST-003-003 Group chosen items into one increment", () => {
 });
 
 describe("ST-003-004 Plan a sprint's increments", () => {
-  pending("BA-003-004-001 every item in scope is in exactly one proposed increment", async () => {
+  it("BA-003-004-001 every item in scope is in exactly one proposed increment", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const stories = [
@@ -87,7 +90,7 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(plan.saved).toBe(false);
   });
 
-  pending("BA-003-004-002 orders dependent increments after the ones they need, and reports a cycle", async () => {
+  it("BA-003-004-002 orders dependent increments after the ones they need, and reports a cycle", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -96,7 +99,7 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(plan.increments.map((i) => i.items[0])).toEqual([a.story, b.story]);
   });
 
-  pending("BA-003-004-003 an edited plan is checked again before it is saved as increment drafts", async () => {
+  it("BA-003-004-003 an edited plan is checked again before it is saved as increment drafts", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -113,7 +116,7 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(saved.increments.flatMap((i) => i.created ?? [])).toHaveLength(2);
   });
 
-  pending("BA-003-004-004 lists parked, stale or unapproved items separately and leaves them out", async () => {
+  it("BA-003-004-004 lists parked, stale or unapproved items separately and leaves them out", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     await storyWith(repo, epic, "A");
@@ -123,39 +126,33 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(plan.increments.flatMap((i) => i.items)).not.toContain(draft.id);
   });
 
-  pending(
-    "BA-003-004-005 a split makes the open increment part 1 and a new increment part 2, changing no story or assertion",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const inc = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      const storyBefore = await repo.show(a.story);
-      const part2 = await repo.splitIncrement(inc.increment.id, RJ);
-      expect(part2).toMatchObject({ follows: inc.increment.id, part: 2, of: 2 });
-      expect((await repo.show(a.story)).version).toBe(storyBefore.version);
-    },
-  );
+  it("BA-003-004-005 a split makes the open increment part 1 and a new increment part 2, changing no story or assertion", async () => {
+    const repo = await gitRepo().open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const inc = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    const storyBefore = await repo.show(a.story);
+    const part2 = await repo.splitIncrement(inc.increment.id, RJ);
+    expect(part2).toMatchObject({ follows: inc.increment.id, part: 2, of: 2 });
+    expect((await repo.show(a.story)).version).toBe(storyBefore.version);
+  });
 
-  pending(
-    "BA-003-004-006 coverage counts a story implemented only after the last part of its stack merges",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const part1 = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      const part2 = await repo.splitIncrement(part1.increment.id, RJ);
-      for (const inc of [part1, part2]) await repo.submit(inc.increment.id, RJ);
-      await approve(repo, part1.increment.id, RJ.name, "developer");
-      let coverage = await repo.coverage([epic]);
-      expect(coverage.epics[0]?.assertions.every((x) => x.notImplemented)).toBe(true);
-      await approve(repo, part2.increment.id, RJ.name, "developer");
-      coverage = await repo.coverage([epic]);
-      expect(coverage.epics[0]?.assertions.every((x) => !x.notImplemented)).toBe(true);
-    },
-  );
+  it("BA-003-004-006 coverage counts a story implemented only after the last part of its stack merges", async () => {
+    const repo = await gitRepo().open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const part1 = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    const part2 = await repo.splitIncrement(part1.increment.id, RJ);
+    for (const inc of [part1, part2]) await repo.submit(inc.increment.id, RJ);
+    await approve(repo, part1.increment.id, DEVELOPER_REVIEWER, "developer");
+    let coverage = await repo.coverage([epic]);
+    expect(coverage.epics[0]?.assertions.every((x) => x.notImplemented)).toBe(true);
+    await approve(repo, part2.increment.id, DEVELOPER_REVIEWER, "developer");
+    coverage = await repo.coverage([epic]);
+    expect(coverage.epics[0]?.assertions.every((x) => !x.notImplemented)).toBe(true);
+  });
 
-  pending("EV-037 with no grouping set, ST-A and ST-B get one increment each", async () => {
+  it("EV-037 with no grouping set, ST-A and ST-B get one increment each", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -164,7 +161,7 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(plan.increments.map((i) => i.items)).toEqual([[a.story], [b.story]]);
   });
 
-  pending("EV-040 the increment for ST-A comes before ST-B when ST-B's assertion derives from ST-A's", async () => {
+  it("EV-040 the increment for ST-A comes before ST-B when ST-B's assertion derives from ST-A's", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const b0 = await storyWith(repo, epic, "B0", 0);
@@ -175,20 +172,17 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(order).toContain(b0.story);
   });
 
-  pending(
-    "EV-041 increments that need each other give no order and report the cycle INC-A -> INC-B -> INC-A",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic, sprint } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const b = await storyWith(repo, epic, "B");
-      const plan = await repo.planIncrements(sprint, "propose", RJ);
-      const text = readFileSync(plan.file, "utf8");
-      writeFileSync(plan.file, `${text}\nbuild_order:\n  - [${a.story}, ${b.story}]\n  - [${b.story}, ${a.story}]\n`);
-      const checked = await repo.planIncrements(sprint, "check", RJ);
-      expect(checked.problems).toContainEqual({ rule: "cycle", items: [a.story, b.story, a.story] });
-    },
-  );
+  it("EV-041 increments that need each other give no order and report the cycle INC-A -> INC-B -> INC-A", async () => {
+    const repo = await gitRepo().open();
+    const { epic, sprint } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const b = await storyWith(repo, epic, "B");
+    const plan = await repo.planIncrements(sprint, "propose", RJ);
+    const text = readFileSync(plan.file, "utf8");
+    writeFileSync(plan.file, `${text}\nbuild_order:\n  - [${a.story}, ${b.story}]\n  - [${b.story}, ${a.story}]\n`);
+    const checked = await repo.planIncrements(sprint, "check", RJ);
+    expect(checked.problems).toContainEqual({ rule: "cycle", items: [a.story, b.story, a.story] });
+  });
 
   pending(
     "EV-045 a split stack passes the size check part by part and delivers ST-A only when part 2 merges",
@@ -212,10 +206,10 @@ describe("ST-003-004 Plan a sprint's increments", () => {
       });
       const assertionsBefore = await Promise.all(a.assertions.map((id) => repo.show(id)));
       await repo.submit(part1.increment.id, RJ);
-      await approve(repo, part1.increment.id, RJ.name, "developer");
+      await approve(repo, part1.increment.id, DEVELOPER_REVIEWER, "developer");
       expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => x.notImplemented)).toBe(true);
       await repo.submit(part2.increment.id, RJ);
-      await approve(repo, part2.increment.id, RJ.name, "developer");
+      await approve(repo, part2.increment.id, DEVELOPER_REVIEWER, "developer");
       expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => !x.notImplemented)).toBe(true);
       const assertionsAfter = await Promise.all(a.assertions.map((id) => repo.show(id)));
       expect(assertionsAfter.map((x) => x.version)).toEqual(assertionsBefore.map((x) => x.version));
