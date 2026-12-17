@@ -27,6 +27,8 @@ types:
   release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: releases }
   signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: signals }
   workflow: { prefix: WF, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: workflow }
+  # An issue is reviewed by the gate group of what it affects (ADR-007, OQ-017); filed under that artifact's epic.
+  issue: { prefix: ISS, id_levels: 1, gate: { phase: any, from: affects }, folder: "epics/ep-{epic}/issues" }
 links:
   derives_from:
     spreads_staleness: true
@@ -50,7 +52,7 @@ links:
   implements:
     spreads_staleness: true
     allowed:
-      - { from: increment, to: [story, assertion, design, adr] }
+      - { from: increment, to: [story, assertion, design, adr, issue] }
   governed_by:
     spreads_staleness: true
     allowed:
@@ -64,4 +66,13 @@ links:
     allowed:
       - { from: epic, to: [signal] }
       - { from: open-question, to: ["*"] }
+      - { from: "*", to: [issue] }
+  affects:
+    spreads_staleness: false
+    allowed:
+      - { from: issue, to: [foundation, epic, story, assertion, nfr, open-question, idea, spike, sprint-scope, design, adr, eval, increment, release, signal, workflow] }
+  shares_cause:
+    spreads_staleness: false
+    allowed:
+      - { from: issue, to: [issue] }
 root_types: [foundation, epic, signal, workflow]

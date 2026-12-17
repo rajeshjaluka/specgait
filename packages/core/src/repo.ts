@@ -4,6 +4,7 @@ import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
+import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
 import * as reports from "./reports.ts";
 import { validate } from "./schema.ts";
@@ -260,6 +261,8 @@ export class FileRepo implements Repo {
       }
     }
     this.checkLink(snap, source.type, type, to);
+    if (type === "affects")
+      this.requireOneGate(snap, [...source.links.filter((l) => l.type === "affects").map((l) => l.target), to]);
     if (source.links.some((l) => l.type === type && l.target === to)) return;
     appendHistory(source.stored.folder, { ...actorFields(actor), action: "linked", link: type, target: to });
   }
@@ -278,6 +281,8 @@ export class FileRepo implements Repo {
   requireParent(snap: Snapshot, state: ArtifactState): void {
     if (snap.workflow.isRoot(state.type)) return;
     if (state.links.some((l) => l.type === "derives_from")) return;
+    // An issue's parent is what it affects (ADR-007).
+    if (state.links.some((l) => l.type === "affects")) return;
     throw new SpecGaitError("no_parent", `${state.id} cannot be approved: no parent link`, [
       { path: "derives_from", rule: "required for non-root types" },
     ]);
@@ -436,7 +441,7 @@ export class FileRepo implements Repo {
         markedStale: [],
       };
     }
-    const group = this.gateGroup(snap, state.type);
+    const group = this.gateGroup(snap, state);
     this.requireMember(group, actor, input.role);
     if (outcome === "approve") this.requireParent(snap, state);
     const counted = counts(group, state.owner, actor.name);
@@ -519,7 +524,7 @@ export class FileRepo implements Repo {
     if (current.status !== "stale") {
       throw new SpecGaitError("transition_not_allowed", `${id}@${current.number} is ${current.status}, not stale`);
     }
-    const group = this.gateGroup(snap, state.type);
+    const group = this.gateGroup(snap, state);
     this.requireMember(group, actor, role);
     const counted = counts(group, state.owner, actor.name);
     const votes = currentVotes(state.stored.entries, current.number, {
@@ -556,13 +561,44 @@ export class FileRepo implements Repo {
     return staleMarks(snap, id);
   }
 
-  private gateGroup(snap: Snapshot, type: string): Group {
-    const groupName = snap.workflow.type(type)?.gate?.group;
+  /** The group that reviews this artifact: its type's group, or for an issue the group of what it affects (T-15). */
+  private gateGroup(snap: Snapshot, state: ArtifactState): Group {
+    const gate = snap.workflow.type(state.type)?.gate;
+    let groupName = gate && "group" in gate ? gate.group : undefined;
+    if (gate && "from" in gate) {
+      const targets = state.links.filter((l) => l.type === gate.from).map((l) => l.target);
+      if (targets.length === 0)
+        throw new SpecGaitError("no_parent", `${state.id} has no ${gate.from} link, so it has no gate`, [
+          { path: gate.from, rule: "required for this type" },
+        ]);
+      groupName = this.requireOneGate(snap, targets);
+    }
     const group = groupName ? snap.groups.get(groupName) : undefined;
     if (!group) {
-      throw new SpecGaitError("not_a_member", `No approval group ${groupName ?? "(none)"} for ${type} in FND-003`);
+      throw new SpecGaitError(
+        "not_a_member",
+        `No approval group ${groupName ?? "(none)"} for ${state.type} in FND-003`,
+      );
     }
     return group;
+  }
+
+  /** The fixed gate group of an artifact's type; undefined for a type whose gate comes from a link. */
+  private groupOf(snap: Snapshot, id: string): string | undefined {
+    const gate = snap.workflow.type(snap.get(id).type)?.gate;
+    return gate && "group" in gate ? gate.group : undefined;
+  }
+
+  /** All of one issue's affects targets share one gate (ADR-007); returns that group. */
+  private requireOneGate(snap: Snapshot, targets: string[]): string | undefined {
+    const groups = [...new Set(targets.map((t) => this.groupOf(snap, t)))];
+    if (groups.length > 1)
+      throw new SpecGaitError(
+        "issue_gates_differ",
+        `${targets.join(", ")} have different gates: ${groups.join(", ")}`,
+        [{ path: "affects", rule: "one gate per issue", allowed: groups.filter((g): g is string => Boolean(g)) }],
+      );
+    return groups[0];
   }
 
   private requireMember(group: Group, actor: Actor, role: string): void {
@@ -671,8 +707,33 @@ export class FileRepo implements Repo {
   async sync(): Promise<SyncResult> {
     return (await GitCli.open(this.path)).syncDefault();
   }
-  async newIssue(_input: NewIssueInput): Promise<ArtifactRef[]> {
-    notImplemented("new issue");
+  /**
+   * Records an issue against the artifacts it affects (BA-003-007-001): one ISS draft per gate group, each later
+   * one joined to the first by shares_cause (the issue policy, ADR-007). An agent may record an issue.
+   */
+  async newIssue(input: NewIssueInput): Promise<ArtifactRef[]> {
+    if (input.affects.length === 0)
+      throw new SpecGaitError("invalid_field", "An issue needs at least one artifact it affects", [
+        { path: "affects", rule: "required" },
+      ]);
+    const snap = this.load();
+    for (const id of input.affects) this.checkLink(snap, "issue", "affects", id);
+    const parts = splitByGate(input.affects.map((id) => ({ id, group: this.groupOf(snap, id) ?? "" })));
+    const created: ArtifactRef[] = [];
+    for (const part of parts) {
+      const issue = await this.create({
+        type: "issue",
+        title: input.title,
+        owner: input.owner,
+        content: input.description,
+        parents: part.map((t) => ({ type: "affects" as const, id: t.id })),
+        actor: input.actor,
+      });
+      const first = created[0];
+      if (first) await this.link(issue.id, "shares_cause", first.id, input.actor);
+      created.push(issue);
+    }
+    return created;
   }
 
   async check(): Promise<CheckResult> {

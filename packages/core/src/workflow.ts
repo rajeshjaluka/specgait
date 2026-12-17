@@ -11,14 +11,15 @@ export interface TypeDefinition {
   prefix: string;
   id_levels: 1 | 2 | 3;
   numbered_within?: string;
-  gate: { phase: string; group: string };
+  /** A fixed group, or the gate of what the artifact affects (an issue, ADR-007). */
+  gate: { phase: string; group: string } | { phase: string; from: "affects" };
   folder?: string;
 }
 
 interface RawWorkflow {
   name: string;
   types: Record<string, Omit<TypeDefinition, "name">>;
-  links: Record<LinkType, { spreads_staleness: boolean; allowed: { from: string; to: string[] }[] }>;
+  links: Partial<Record<LinkType, { spreads_staleness: boolean; allowed: { from: string; to: string[] }[] }>>;
   root_types: string[];
   settings?: { increments?: { default?: Grouping; max_changed_lines?: number; exclude?: string[] } };
 }
@@ -67,6 +68,9 @@ export const LINK_TYPES: LinkType[] = [
   "supersedes",
   "caused_by",
   "governed_by",
+  "follows",
+  "affects",
+  "shares_cause",
 ];
 
 /** The workflow definition in workflow/*.yaml (DS-002 section 2), validated against the Workflow schema. */
@@ -141,16 +145,16 @@ export class Workflow {
   }
 
   spreadsStaleness(link: LinkType): boolean {
-    return this.raw.links[link].spreads_staleness;
+    return this.raw.links[link]?.spreads_staleness ?? false;
   }
 
   /** Allowed "from -> to" pairs for a link type, for messages (BA-001-002-002). */
   allowedPairs(link: LinkType): string[] {
-    return this.raw.links[link].allowed.flatMap((rule) => rule.to.map((to) => `${rule.from} -> ${to}`));
+    return (this.raw.links[link]?.allowed ?? []).flatMap((rule) => rule.to.map((to) => `${rule.from} -> ${to}`));
   }
 
   linkAllowed(link: LinkType, fromType: string, toType: string): boolean {
-    return this.raw.links[link].allowed.some(
+    return (this.raw.links[link]?.allowed ?? []).some(
       (rule) =>
         (rule.from === fromType || rule.from === "*") &&
         rule.to.some((to) => to === toType || to === "*" || (to === "same" && fromType === toType)),

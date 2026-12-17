@@ -1,3 +1,3 @@
-{"seq":1,"at":"2026-12-01T09:00:00Z","actor":"rajeshjaluka","kind":"user","action":"created","version":1,"hash":"sha256:193b7c5e1e091b0a35fb2cf8ca2762aa609c57f8932fde9c14b05faad8ffed74","prev":null}
-{"seq":2,"at":"2026-12-01T09:01:00Z","actor":"rajeshjaluka","kind":"user","action":"submitted","version":1,"prev":"sha256:731b45ad3ef148dd8961d8e09296f3587aa2ac31fcf5f5ec5f9a6bd8ecdbe8dd"}
-{"seq":3,"at":"2026-12-01T09:02:00Z","actor":"rajeshjaluka","kind":"user","action":"approved","version":1,"role":"tech-lead","quorum_policy":"1, overall","membership":["rajeshjaluka"],"counted":true,"quorum_met":true,"prev":"sha256:265d4144a607956d0a1363d417c9cdeb7a5de59b2d5afb3de168f41c702bf4fa"}
+{"seq":1,"at":"2026-12-01T09:00:00Z","actor":"rajeshjaluka","kind":"user","action":"created","version":1,"hash":"sha256:b763c96fb06078808ffbd2a0c0e98e0d402da930ad4e042ff16d832e5de3d27b","prev":null}
+{"seq":2,"at":"2026-12-01T09:01:00Z","actor":"rajeshjaluka","kind":"user","action":"submitted","version":1,"prev":"sha256:478fdd7c9d6fc8fb06648e3d19038ce23b5118605e95279294c45855c96780c3"}
+{"seq":3,"at":"2026-12-01T09:02:00Z","actor":"rajeshjaluka","kind":"user","action":"approved","version":1,"role":"tech-lead","quorum_policy":"1, overall","membership":["rajeshjaluka"],"counted":true,"quorum_met":true,"prev":"sha256:2e47c4e0e08dcd1d97f20b2812b8bd4af133993ae6a1f82375accac1c0ca7c2d"}
