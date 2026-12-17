@@ -243,6 +243,22 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
       if (mode === "check" && result.problems.length > 0) exitCode = 1;
     });
   increment
+    .command("size [id]")
+    .description("Count the increment's changed lines against the team budget; over budget is only a warning")
+    .option("--base <ref>", "count from here (default: the previous part, or the default branch)")
+    .action(async (id: string | undefined, o: { base?: string }) => {
+      output = await (await gitRepo()).incrementSize(id, o.base);
+    });
+  increment
+    .command("reason <id> [text]")
+    .description("Record why the increment may exceed the review-size budget")
+    .action(async (id: string, text: string | undefined) => {
+      if (!text?.trim())
+        throw new UsageError('increment reason needs the reason text: increment reason <INC-ID> "<text>"');
+      await (await repo()).setIncrementReason(id, text, actorFrom(env));
+      output = { increment: id, reason: text.trim() };
+    });
+  increment
     .command("split <id>")
     .description("Create the next part of a stack: a new increment for the rest that follows this one")
     .action(async (id: string) => {

@@ -1,11 +1,10 @@
 // ST-003-003 Group chosen items into one increment; ST-003-004 Plan a sprint's increments (ADR-007).
-// Active since their build pull requests (DS-010), except EV-045, which needs the size check (ST-003-005).
+// Active since their build pull requests (DS-010).
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo, lines } from "./support/git-repo.ts";
 import { approve, RJ, refused } from "./support/helpers.ts";
-import { pending } from "./support/pending.ts";
 
 /** In the EP-003 test team the developer group has two people, so the owner's own vote doesn't count (FND-003 rule 4). */
 const DEVELOPER_REVIEWER = "ben";
@@ -184,35 +183,32 @@ describe("ST-003-004 Plan a sprint's increments", () => {
     expect(checked.problems).toContainEqual({ rule: "cycle", items: [a.story, b.story, a.story] });
   });
 
-  pending(
-    "EV-045 a split stack passes the size check part by part and delivers ST-A only when part 2 merges",
-    async () => {
-      const g = gitRepo();
-      const repo = await g.open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      g.branch("st-a-part-1");
-      const part1 = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      g.commit({ "src/model.ts": lines(300) }, "Data model");
-      expect(await repo.incrementSize(part1.increment.id)).toMatchObject({ changedLines: 300, over: false, part: 1 });
-      g.branch("st-a-part-2", "st-a-part-1");
-      const part2 = await repo.splitIncrement(part1.increment.id, RJ);
-      g.commit({ "src/feature.ts": lines(250) }, "Feature");
-      expect(await repo.incrementSize(part2.increment.id, "st-a-part-1")).toMatchObject({
-        changedLines: 250,
-        over: false,
-        part: 2,
-        of: 2,
-      });
-      const assertionsBefore = await Promise.all(a.assertions.map((id) => repo.show(id)));
-      await repo.submit(part1.increment.id, RJ);
-      await approve(repo, part1.increment.id, DEVELOPER_REVIEWER, "developer");
-      expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => x.notImplemented)).toBe(true);
-      await repo.submit(part2.increment.id, RJ);
-      await approve(repo, part2.increment.id, DEVELOPER_REVIEWER, "developer");
-      expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => !x.notImplemented)).toBe(true);
-      const assertionsAfter = await Promise.all(a.assertions.map((id) => repo.show(id)));
-      expect(assertionsAfter.map((x) => x.version)).toEqual(assertionsBefore.map((x) => x.version));
-    },
-  );
+  it("EV-045 a split stack passes the size check part by part and delivers ST-A only when part 2 merges", async () => {
+    const g = gitRepo();
+    const repo = await g.open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    g.branch("st-a-part-1");
+    const part1 = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    g.commit({ "src/model.ts": lines(300) }, "Data model");
+    expect(await repo.incrementSize(part1.increment.id)).toMatchObject({ changedLines: 300, over: false, part: 1 });
+    g.branch("st-a-part-2", "st-a-part-1");
+    const part2 = await repo.splitIncrement(part1.increment.id, RJ);
+    g.commit({ "src/feature.ts": lines(250) }, "Feature");
+    expect(await repo.incrementSize(part2.increment.id, "st-a-part-1")).toMatchObject({
+      changedLines: 250,
+      over: false,
+      part: 2,
+      of: 2,
+    });
+    const assertionsBefore = await Promise.all(a.assertions.map((id) => repo.show(id)));
+    await repo.submit(part1.increment.id, RJ);
+    await approve(repo, part1.increment.id, DEVELOPER_REVIEWER, "developer");
+    expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => x.notImplemented)).toBe(true);
+    await repo.submit(part2.increment.id, RJ);
+    await approve(repo, part2.increment.id, DEVELOPER_REVIEWER, "developer");
+    expect((await repo.coverage([epic])).epics[0]?.assertions.every((x) => !x.notImplemented)).toBe(true);
+    const assertionsAfter = await Promise.all(a.assertions.map((id) => repo.show(id)));
+    expect(assertionsAfter.map((x) => x.version)).toEqual(assertionsBefore.map((x) => x.version));
+  });
 });

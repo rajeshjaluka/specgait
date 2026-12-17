@@ -35,4 +35,5 @@ model HistoryEntry {
 enum Action {
   created, saved, linked, unlinked, submitted, approved, returned, parked,
   reactivated, marked_stale, confirmed, superseded, feedback_addressed, merged,
+  reason_recorded,
 }

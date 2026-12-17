@@ -272,6 +272,8 @@ export interface SizeResult {
   over: boolean;
   reason?: string;
   excluded: FileLines[];
+  /** SpecGait's own records on the branch (artifact folders): listed, never counted. */
+  records: FileLines[];
   largest: FileLines[];
   suggestedSplit: { stories: string[]; estimatedLines: number }[];
 }

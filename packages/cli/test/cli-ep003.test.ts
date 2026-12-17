@@ -36,11 +36,11 @@ describe("DS-008 EP-003 commands", () => {
     expect((await json(["increment", "split", "INC-999"], gitRepo().dir)).exitCode).toBe(3);
   });
 
-  pending("CLI increment reason without text is a usage error, exit 2", async () => {
+  it("CLI increment reason without text is a usage error, exit 2", async () => {
     expect((await run(["increment", "reason", "INC-001"], { cwd: gitRepo().dir, env: ACTOR })).exitCode).toBe(2);
   });
 
-  pending("CLI increment size warns over budget and still exits 0", async () => {
+  it("CLI increment size warns over budget and still exits 0", async () => {
     const g = gitRepo();
     g.branch("work");
     g.commit({ "src/a.ts": lines(500) }, "Big");

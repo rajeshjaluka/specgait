@@ -1,15 +1,16 @@
-import { join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
 import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
-import { implementedByMerged, isOpen, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
+import { branchOf, implementedByMerged, isOpen, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
 import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
 import { checkPlan, planPath, proposePlan, readPlan, writePlan } from "./plan.ts";
 import * as reports from "./reports.ts";
 import { validate } from "./schema.ts";
+import { measure } from "./size.ts";
 import { staleMarks } from "./staleness.ts";
 import { type ArtifactState, apply, latest, replay } from "./state.ts";
 import {
@@ -831,11 +832,84 @@ export class FileRepo implements Repo {
     const branch = (await (await GitCli.open(this.path)).currentBranch()) ?? `${id.toLowerCase()}-next`;
     return this.createIncrement({ implements: items, branch, actor, follows: tail });
   }
-  async setIncrementReason(_id: string, _reason: string, _actor: Actor): Promise<void> {
-    notImplemented("increment reason");
+  /**
+   * Records why an increment may exceed the review-size budget (BA-003-005-004) as a reason_recorded history line,
+   * so it can be given at any time, including during review (the owner's choice, Dec 17, 2026). The latest one counts.
+   */
+  async setIncrementReason(id: string, reason: string, actor: Actor): Promise<void> {
+    const state = this.load().get(id);
+    if (state.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${id} is not an increment`, [{ path: "id", rule: "type" }]);
+    if (!reason.trim())
+      throw new SpecGaitError("invalid_field", "The reason is empty", [{ path: "reason", rule: "required" }]);
+    appendHistory(state.stored.folder, {
+      ...actorFields(actor),
+      action: "reason_recorded",
+      version: latest(state).number,
+      reason: reason.trim(),
+    });
   }
-  async incrementSize(_id?: string, _base?: string): Promise<SizeResult> {
-    notImplemented("increment size");
+  /**
+   * Counts an increment's changed lines against the team budget (BA-003-005-001 to -005). Without an ID it uses the
+   * open increment recorded for the current branch. Each part of a stack is counted from the part before it.
+   */
+  async incrementSize(id?: string, base?: string): Promise<SizeResult> {
+    const snap = this.load();
+    const git = await GitCli.open(this.path);
+    const current = await git.currentBranch();
+    const inc = id ? snap.get(id) : this.incrementOnBranch(snap, current);
+    if (inc && inc.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${inc.id} is not an increment`, [{ path: "id", rule: "type" }]);
+    const branch = inc ? branchOf(inc.stored.versions.at(-1)?.content ?? "") : undefined;
+    const head = branch && (await git.hasRef(branch)) ? branch : "HEAD";
+    const stack = inc ? stackOf(snap, inc.id) : [];
+    const position = inc ? stack.indexOf(inc.id) : 0;
+    const before = position > 0 ? snap.get(stack[position - 1] as string) : undefined;
+    const previousBranch = before ? branchOf(before.stored.versions.at(-1)?.content ?? "") : undefined;
+    let from = base ?? (previousBranch && (await git.hasRef(previousBranch)) ? previousBranch : undefined);
+    if (!from) {
+      const main = await git.defaultBranch();
+      from = (await git.hasRef(main)) ? main : `origin/${main}`;
+    }
+    if (!(await git.hasRef(from)))
+      throw new SpecGaitError("not_found", `${from} is not a branch or commit here`, [
+        { path: "base", rule: "exists" },
+      ]);
+    const settings = snap.workflow.settings();
+    const records = new Set(
+      [...snap.artifacts.values()].map((s) => relative(this.path, s.stored.folder).split(sep).join("/")),
+    );
+    const stories = inc
+      ? inc.links
+          .filter((l) => l.type === "implements" && snap.artifacts.get(l.target)?.type === "story")
+          .map((l) => l.target)
+      : [];
+    const measured = await measure({
+      git,
+      base: from,
+      head,
+      budget: settings.maxChangedLines,
+      exclude: settings.exclude,
+      stories,
+      isRecord: (path) => records.has(dirname(path)),
+    });
+    const reason = inc?.stored.entries.filter((e) => e.action === "reason_recorded").at(-1)?.reason;
+    return {
+      ...(inc ? { increment: inc.id } : {}),
+      ...(reason ? { reason } : {}),
+      part: position + 1,
+      of: Math.max(stack.length, 1),
+      ...measured,
+    };
+  }
+
+  /** The newest open increment recorded for this branch. */
+  private incrementOnBranch(snap: Snapshot, branch: string | undefined): ArtifactState | undefined {
+    if (!branch) return undefined;
+    return [...snap.artifacts.values()]
+      .filter((s) => isOpen(s) && branchOf(s.stored.versions.at(-1)?.content ?? "") === branch)
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .at(-1);
   }
   async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
     notImplemented("increment describe");
