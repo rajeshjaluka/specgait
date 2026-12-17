@@ -2,8 +2,8 @@
 id: FND-001
 type: foundation
 title: Project constitution
-version: 5
-status: approved
+version: 6
+status: proposed
 owner: rajeshjaluka
 ---
 
@@ -33,7 +33,7 @@ Agents load this file at the start of every run. Keep it under two pages, and re
 
 ## Repository conventions
 
-- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, ISS issue, APR approval, RUN agent run. An ID is never reused.
+- **ID prefixes:** FND foundation, EP epic, ST story, BA behavioral assertion, DS design, ADR decision record, EV test or eval, INC increment, REL release, SIG production signal, NFR non-functional requirement, OQ open question, IDEA solution idea (with its feasibility scorecard), SPK spike report, SPR sprint scope, ISS issue, WF workflow definition (ADR-005), APR approval, RUN agent run. An ID is never reused.
 - **ID format:** numbers are zero-padded to three digits so files sort correctly. Stories and assertions are numbered within their parent:
   - Epic: `EP-001`
   - Story: `ST-001-001` (epic 001, story 001)
@@ -41,7 +41,7 @@ Agents load this file at the start of every run. Keep it under two pages, and re
   - All other types are numbered globally: `FND-001`, `DS-001`, `ADR-001`, `EV-001`.
 - **File names:** the lowercase ID, then a short slug, for example `st-001-001-create-artifacts.md`.
 - **Templates:** `templates/` holds the formats for approval and run records.
-- **Folders:** `docs/` (the workflow description), `templates/`, `foundation/`, `epics/ep-NNN/` (with `stories/`, `assertions/`, `evals/`), `designs/`, `adrs/`, `sprints/sprint-NNN/`, `spikes/spk-NNN/` (spike report, code and results), `approvals/`, `runs/`, `schemas/` (TypeSpec sources in `src/`, generated JSON Schema in `v1/`, ADR-003), `workflow/` (workflow definitions), `packages/` (`core`, `cli`, later `server`, ADR-001). Links, not folders, carry relationships.
+- **Folders:** `docs/` (the workflow description), `templates/`, `foundation/`, `epics/ep-NNN/` (with `stories/`, `assertions/`, `evals/`), `designs/`, `adrs/`, `sprints/sprint-NNN/`, `spikes/spk-NNN/` (spike report, code and results), `approvals/`, `runs/`, `schemas/` (TypeSpec sources in `src/`, generated JSON Schema in `v1/`, ADR-003), `workflow/` (the workflow definition WF-001 in `wf-001/`, versioned like any artifact, ADR-005; plain examples in `examples/`), `packages/` (`core`, `cli`, later `server`, ADR-001). Links, not folders, carry relationships.
 - **Header:** every artifact starts with front matter containing `id`, `type`, `title`, `version`, `status`, `owner` and its link fields (`derives_from`, `verifies`, `implements`, `supersedes`, `caused_by`, `governed_by`).
 - **Create files as work happens.** Do not commit empty placeholder files.
 

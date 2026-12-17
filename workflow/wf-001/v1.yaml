@@ -1,4 +1,10 @@
-# Workflow definition for software engineering (DS-002 section 2, schema: schemas/v1/workflow.schema.json).
+id: WF-001
+type: workflow
+title: "Software engineering workflow"
+version: 1
+owner: rajeshjaluka
+# WF-001, the workflow definition for software engineering (DS-002 section 2, ADR-005; schema: schemas/v1/specgait-v1.schema.json).
+# A versioned artifact: change it with specgait edit, save, submit and a tech-lead approval. Only the latest approved version is in force.
 # Each artifact is a folder named by its lowercase ID inside its type's folder, for example epics/ep-001/stories/st-001-001.
 # Approval groups come from FND-003. APR and RUN records are not here: the tool records approvals and runs in history.
 name: software-engineering
@@ -20,6 +26,7 @@ types:
   increment: { prefix: INC, id_levels: 1, gate: { phase: "6", group: developer }, folder: increments }
   release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: releases }
   signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: signals }
+  workflow: { prefix: WF, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: workflow }
 links:
   derives_from:
     spreads_staleness: true
@@ -57,4 +64,4 @@ links:
     allowed:
       - { from: epic, to: [signal] }
       - { from: open-question, to: ["*"] }
-root_types: [foundation, epic, signal]
+root_types: [foundation, epic, signal, workflow]

@@ -197,6 +197,12 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
     if (result.problems.length > 0) exitCode = 4;
   });
   program
+    .command("settings")
+    .description("Show the team settings in force: the latest approved WF-001 version")
+    .action(async () => {
+      output = await (await repo()).settings();
+    });
+  program
     .command("branches")
     .description("Report remote branches whose work is on the default branch; --delete removes named ones")
     .option("--delete <branches...>")
