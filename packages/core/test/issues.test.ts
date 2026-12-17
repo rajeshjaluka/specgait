@@ -1,10 +1,8 @@
-// ST-003-007 Record an issue against an artifact (ADR-007). Active since its build pull request (DS-010), except
-// BA-003-007-003, which creates an increment and stays pending until ST-003-003.
+// ST-003-007 Record an issue against an artifact (ADR-007). Active since its build pull request (DS-010).
 import { describe, expect, it } from "vitest";
 import { sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo } from "./support/git-repo.ts";
 import { agent, approve, RJ, refused, user } from "./support/helpers.ts";
-import { pending } from "./support/pending.ts";
 
 const BEN = user("ben"); // developer, not a business user (TEAM)
 const CY = user("cy"); // business user (TEAM)
@@ -80,28 +78,25 @@ describe("ST-003-007 Record an issue against an artifact", () => {
     expect(result.artifact.status).toBe("approved");
   });
 
-  pending(
-    "BA-003-007-003 an increment can implement an approved issue, and the next version links back to it",
-    async () => {
-      const { repo, assertion } = await assertionAndAdr();
-      const [issue] = await repo.newIssue({
-        title: "I",
-        description: "D",
-        affects: [assertion],
-        owner: RJ.name,
-        actor: RJ,
-      });
-      const id = issue?.id ?? "";
-      await repo.submit(id, RJ);
-      await approve(repo, id, CY.name, "business-user");
-      const inc = await repo.createIncrement({ implements: [id], actor: RJ });
-      expect(inc.implements).toEqual([id]);
-      await repo.edit(assertion, RJ);
-      await repo.save(assertion, RJ);
-      await repo.link(assertion, "caused_by", id, RJ);
-      expect((await repo.show(assertion)).parents).toContainEqual({ type: "caused_by", id });
-    },
-  );
+  it("BA-003-007-003 an increment can implement an approved issue, and the next version links back to it", async () => {
+    const { repo, assertion } = await assertionAndAdr();
+    const [issue] = await repo.newIssue({
+      title: "I",
+      description: "D",
+      affects: [assertion],
+      owner: RJ.name,
+      actor: RJ,
+    });
+    const id = issue?.id ?? "";
+    await repo.submit(id, RJ);
+    await approve(repo, id, CY.name, "business-user");
+    const inc = await repo.createIncrement({ implements: [id], actor: RJ });
+    expect(inc.implements).toEqual([id]);
+    await repo.edit(assertion, RJ);
+    await repo.save(assertion, RJ);
+    await repo.link(assertion, "caused_by", id, RJ);
+    expect((await repo.show(assertion)).parents).toContainEqual({ type: "caused_by", id });
+  });
 
   it("BA-003-007-004 tracing an artifact changed for an issue shows the issue and its affects link", async () => {
     const { repo, assertion } = await assertionAndAdr();

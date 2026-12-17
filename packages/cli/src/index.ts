@@ -217,6 +217,19 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
     output = result;
     if (result.problems.length > 0) exitCode = 4;
   });
+  const increment = program.command("increment").description("Increments: what one pull request implements");
+  increment
+    .command("new")
+    .description("Create an INC draft implementing exactly the named approved items")
+    .option("--implements <ids...>", "stories, assertions, designs, ADRs, issues, or an epic for its open stories")
+    .option("--branch <branch>", "the branch it is built on (default: the current branch)")
+    .action(async (o: { implements?: string[]; branch?: string }) => {
+      output = await (await gitRepo()).createIncrement({
+        implements: o.implements ?? [],
+        ...(o.branch ? { branch: o.branch } : {}),
+        actor: actorFrom(env),
+      });
+    });
   program
     .command("settings")
     .description("Show the team settings in force: the latest approved WF-001 version")
