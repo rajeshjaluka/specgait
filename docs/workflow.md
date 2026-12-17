@@ -1,6 +1,6 @@
 # AI-Driven Software Engineering Workflow
 
-Oct 21, 2026 · @Rajesh Jaluka · Last updated Dec 7, 2026
+Oct 21, 2026 · @Rajesh Jaluka · Last updated Dec 17, 2026
 
 This document is the single description of the SpecGait workflow. It lives in the repository at `docs/workflow.md`; changes to it go through a pull request like any other artifact. Project-specific rules (technology choices, ID format, approval groups, budgets) live in the foundation artifacts FND-001 to FND-005, which this document refers to but does not repeat.
 
@@ -514,8 +514,14 @@ Every artifact carries a version, an owner, an approver, timestamps and its link
 | Proposed | Submitted for review at a gate | Approver (approve, return with feedback, or park) |
 | Approved | Baseline that downstream work builds on | Approver only, through a new version |
 | Stale | An upstream artifact changed; needs re-approval or confirmation that it is unaffected | Owner, then approver |
-| Superseded | Replaced by a newer version; kept for history | Nobody |
+| Superseded | Replaced by a newer version. Only a record is kept (status, version and links such as supersedes) that points to the Git commit holding the old text; the old text is not copied | Nobody |
 | Parked | Set aside for future consideration; kept and never deleted | Approver parks; owner reactivates to draft |
+
+**History without duplication.** Git already keeps every past version of an artifact's text, so the workflow never copies an old version into a second file. It records only what Git does not: approvals (`approvals/`), agent runs (`runs/`), each artifact's version and status, and its links. A superseded version is found through Git:
+
+- The pointer is a commit on `main`. Branch commits are not used, because a squash merge discards them.
+- The approval that approved a version (`approves: FND-001@4`) is merged in the same squash commit as that version, so that commit is the pointer: `git log --diff-filter=A --format=%H -- approvals/<approval file>` finds it.
+- `git show <commit>:<path>` prints the old text, and GitHub shows it at `/blob/<commit>/<path>`. `git log --follow -- <path>` lists every version, including across renames.
 
 ### Re-entry triggers
 
@@ -649,3 +655,4 @@ One topic is deliberately deferred.
 | Dec 11, 2026 | Step 4.1 names who reads or writes the decided formats, and the owner chooses before ADRs are written (lessons L-002, L-003). Phase 4 adds `schemas/`, `workflow/` and `packages/` (FND-001 version 4) |
 | Dec 11, 2026 | Step 4.5 contracts are written for reviewers to read, one line per field, with machine formats generated (lesson L-004) |
 | Dec 11, 2026 | Branches are deleted when their pull request merges (lesson L-005) |
+| Dec 17, 2026 | A superseded version keeps only a record that points to the Git commit holding its text; old text is never copied into a second file |
