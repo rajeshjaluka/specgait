@@ -19,7 +19,7 @@ describe("DS-008 EP-003 commands", () => {
     expect(body.result).toMatchObject({ default: "story", max_changed_lines: 400 });
   });
 
-  pending("CLI increment new refuses an unknown item with exit 3", async () => {
+  it("CLI increment new refuses an unknown item with exit 3", async () => {
     const { exitCode, body } = await json(["increment", "new", "--implements", "ST-999-999"], gitRepo().dir);
     expect(exitCode).toBe(3);
     expect(body.error.code).toBe("not_found");

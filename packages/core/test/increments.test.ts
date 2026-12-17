@@ -1,7 +1,7 @@
 // ST-003-003 Group chosen items into one increment; ST-003-004 Plan a sprint's increments (ADR-007).
-// Pending until their build pull requests (DS-010).
+// ST-003-003's tests are active since its build pull request; ST-003-004's stay pending until its own (DS-010).
 import { readFileSync, writeFileSync } from "node:fs";
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo, lines } from "./support/git-repo.ts";
 import { approve, RJ, refused } from "./support/helpers.ts";
@@ -18,7 +18,7 @@ async function draftStory(repo: Awaited<ReturnType<ReturnType<typeof gitRepo>["o
 }
 
 describe("ST-003-003 Group chosen items into one increment", () => {
-  pending("BA-003-003-001 an increment implements exactly the chosen approved items", async () => {
+  it("BA-003-003-001 an increment implements exactly the chosen approved items", async () => {
     const g = gitRepo();
     g.branch("work");
     const repo = await g.open();
@@ -33,22 +33,16 @@ describe("ST-003-003 Group chosen items into one increment", () => {
     expect(links.map((l) => l.id).sort()).toEqual([a.story, b.story].sort());
   });
 
-  pending(
-    "BA-003-003-002 refuses items that are draft, proposed, parked, stale or superseded, naming each",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const draft = await draftStory(repo, epic);
-      const error = await refused(
-        repo.createIncrement({ implements: [a.story, draft.id], actor: RJ }),
-        "item_not_ready",
-      );
-      expect(error.fields).toContainEqual(expect.objectContaining({ path: draft.id, rule: "draft" }));
-    },
-  );
+  it("BA-003-003-002 refuses items that are draft, proposed, parked, stale or superseded, naming each", async () => {
+    const repo = await gitRepo().open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const draft = await draftStory(repo, epic);
+    const error = await refused(repo.createIncrement({ implements: [a.story, draft.id], actor: RJ }), "item_not_ready");
+    expect(error.fields).toContainEqual(expect.objectContaining({ path: draft.id, rule: "draft" }));
+  });
 
-  pending("BA-003-003-003 an epic expands to its stories not yet implemented by a merged increment", async () => {
+  it("BA-003-003-003 an epic expands to its stories not yet implemented by a merged increment", async () => {
     const repo = await gitRepo().open();
     const { epic } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -57,31 +51,25 @@ describe("ST-003-003 Group chosen items into one increment", () => {
     expect(inc.implements.sort()).toEqual([a.story, b.story].sort());
   });
 
-  pending(
-    "BA-003-003-004 a second increment for an item in an open increment joins its stack as the next part",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const first = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      const second = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      expect(second).toMatchObject({ follows: first.increment.id, part: 2, of: 2 });
-      const third = await repo.createIncrement({ implements: [a.story], actor: RJ });
-      expect(third.follows).toBe(second.increment.id);
-    },
-  );
+  it("BA-003-003-004 a second increment for an item in an open increment joins its stack as the next part", async () => {
+    const repo = await gitRepo().open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const first = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    const second = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    expect(second).toMatchObject({ follows: first.increment.id, part: 2, of: 2 });
+    const third = await repo.createIncrement({ implements: [a.story], actor: RJ });
+    expect(third.follows).toBe(second.increment.id);
+  });
 
-  pending(
-    "EV-039 an increment with approved ST-A and draft ST-B is refused naming ST-B, and none is created",
-    async () => {
-      const repo = await gitRepo().open();
-      const { epic } = await sprintFor(repo);
-      const a = await storyWith(repo, epic, "A");
-      const b = await draftStory(repo, epic);
-      await refused(repo.createIncrement({ implements: [a.story, b.id], actor: RJ }), "item_not_ready");
-      await refused(repo.show("INC-001"), "not_found");
-    },
-  );
+  it("EV-039 an increment with approved ST-A and draft ST-B is refused naming ST-B, and none is created", async () => {
+    const repo = await gitRepo().open();
+    const { epic } = await sprintFor(repo);
+    const a = await storyWith(repo, epic, "A");
+    const b = await draftStory(repo, epic);
+    await refused(repo.createIncrement({ implements: [a.story, b.id], actor: RJ }), "item_not_ready");
+    await refused(repo.show("INC-001"), "not_found");
+  });
 });
 
 describe("ST-003-004 Plan a sprint's increments", () => {

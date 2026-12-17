@@ -4,6 +4,7 @@ import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
+import { implementedByMerged, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
 import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
 import * as reports from "./reports.ts";
@@ -142,6 +143,7 @@ export class FileRepo implements Repo {
     }
     const parents = input.parents ?? [];
     for (const parent of parents) this.checkLink(snap, type.name, parent.type, parent.id);
+    for (const parent of parents) if (parent.type === "follows") requireFreeTail(snap, parent.id);
     const id = this.nextId(snap, type.prefix, type.id_levels, type.numbered_within, parents);
     const folder = this.folderFor(snap, type.folder ?? `${type.name}s`, id, parents);
     const header = { id, type: type.name, title: input.title, version: 1, owner: input.owner };
@@ -261,6 +263,7 @@ export class FileRepo implements Repo {
       }
     }
     this.checkLink(snap, source.type, type, to);
+    if (type === "follows") requireFreeTail(snap, to);
     if (type === "affects")
       this.requireOneGate(snap, [...source.links.filter((l) => l.type === "affects").map((l) => l.target), to]);
     if (source.links.some((l) => l.type === type && l.target === to)) return;
@@ -647,8 +650,119 @@ export class FileRepo implements Repo {
     if (!source) throw new SpecGaitError("not_found", "The workflow definition is not a WF artifact");
     return { workflow: ref(snap.get(source.id), source.version), ...snap.workflow.settings() };
   }
-  async createIncrement(_input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
-    notImplemented("increment new");
+  /**
+   * Creates an INC draft implementing exactly the named approved items (BA-003-003-001, -002). An epic expands to
+   * its approved stories not yet implemented by a merged increment (BA-003-003-003). If an item is already in an
+   * open increment, the new one joins that stack as its next part (BA-003-003-004).
+   */
+  async createIncrement(input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
+    const named = input.implements ?? [];
+    if (named.length === 0)
+      throw new SpecGaitError("invalid_field", "Name the items the increment implements", [
+        { path: "implements", rule: "required" },
+      ]);
+    let snap = this.load();
+    const items: string[] = [];
+    for (const id of named) {
+      const state = snap.get(id);
+      const expanded =
+        state.type === "epic"
+          ? [...snap.artifacts.values()]
+              .filter(
+                (s) =>
+                  s.type === "story" &&
+                  s.links.some((l) => l.type === "derives_from" && l.target === id) &&
+                  latest(s).status === "approved" &&
+                  !implementedByMerged(snap, s.id),
+              )
+              .map((s) => s.id)
+              .sort()
+          : [id];
+      for (const item of expanded) if (!items.includes(item)) items.push(item);
+    }
+    const notReady = items
+      .map((id) => snap.get(id))
+      .filter((s) => latest(s).status !== "approved")
+      .map((s) => ({ path: s.id, rule: latest(s).status }));
+    if (notReady.length > 0)
+      throw new SpecGaitError(
+        "item_not_ready",
+        `Only approved items can be implemented: ${notReady.map((f) => `${f.path} is ${f.rule}`).join(", ")}`,
+        notReady,
+      );
+    for (const id of items) this.checkLink(snap, "increment", "implements", id);
+    const stacks = [...new Set(items.map((id) => openIncrementFor(snap, id)).filter((x): x is string => !!x))]
+      .map((id) => stackOf(snap, id))
+      .filter((stack, i, all) => all.findIndex((s) => s[0] === stack[0]) === i);
+    if (stacks.length > 1)
+      throw new SpecGaitError("item_not_ready", "The items are in different open stacks; name items from one", [
+        { path: "implements", rule: "one open stack", allowed: stacks.map((s) => s.at(-1) ?? "") },
+      ]);
+    const follows = stacks[0]?.at(-1);
+    const branch = input.branch ?? (await (await GitCli.open(this.path)).currentBranch());
+    if (!branch)
+      throw new SpecGaitError("invalid_field", "No branch is checked out; pass --branch", [
+        { path: "branch", rule: "required" },
+      ]);
+    const scope = this.sprintScopeFor(snap, items);
+    const parents = [
+      ...(scope ? [{ type: "derives_from" as const, id: scope }] : []),
+      ...items.map((id) => ({ type: "implements" as const, id })),
+      ...(follows ? [{ type: "follows" as const, id: follows }] : []),
+    ];
+    const content = [
+      `# Increment for ${items.join(", ")}`,
+      "",
+      `Branch: \`${branch}\``,
+      "",
+      "## Implements",
+      "",
+      ...items.map((id) => `- ${id} ${snap.get(id).title}`),
+    ].join("\n");
+    const created = await this.create({
+      type: "increment",
+      title: `Implements ${items.join(", ")}`,
+      owner: input.actor.kind === "agent" ? snap.get(items[0] ?? "").owner : input.actor.name,
+      content,
+      parents,
+      actor: input.actor,
+    });
+    snap = this.load();
+    const stack = stackOf(snap, created.id);
+    return {
+      increment: created,
+      implements: items,
+      branch,
+      ...(follows ? { follows } : {}),
+      part: stack.indexOf(created.id) + 1,
+      of: stack.length,
+    };
+  }
+
+  /** The approved sprint scope covering the items' epic, so the increment has a parent (BA-001-002-005). */
+  private sprintScopeFor(snap: Snapshot, items: string[]): string | undefined {
+    const epics = new Set<string>();
+    const queue = [...items];
+    const seen = new Set<string>();
+    while (queue.length > 0) {
+      const id = queue.shift() as string;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const state = snap.artifacts.get(id);
+      if (!state) continue;
+      if (state.type === "epic") epics.add(id);
+      for (const l of state.links) if (l.type === "derives_from" || l.type === "affects") queue.push(l.target);
+    }
+    return [...snap.artifacts.values()]
+      .filter(
+        (s) =>
+          s.type === "sprint-scope" &&
+          latest(s).status === "approved" &&
+          s.links.some((l) => l.type === "derives_from" && epics.has(l.target)),
+      )
+      .map((s) => s.id)
+      .sort()
+      .at(-1);
   }
   async planIncrements(_sprintId: string, _mode: "propose" | "check" | "save", _actor: Actor): Promise<PlanResult> {
     notImplemented("increment plan");
