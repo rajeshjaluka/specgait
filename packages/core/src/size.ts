@@ -32,6 +32,8 @@ export interface SizeInput {
   budget: number;
   exclude: string[];
   stories: string[];
+  /** SpecGait's own records (artifact folders) are left out of the count (the owner's choice, Dec 17, 2026). */
+  isRecord?: (path: string) => boolean;
 }
 
 export async function measure(input: SizeInput): Promise<Omit<SizeResult, "increment" | "part" | "of" | "reason">> {
@@ -47,7 +49,9 @@ export async function measure(input: SizeInput): Promise<Omit<SizeResult, "incre
     : new Set<string>();
   const excluded: FileLines[] = [];
   const counted: FileLines[] = [];
-  for (const f of files) (generated.has(f.path) || patterns.some((m) => m(f.path)) ? excluded : counted).push(f);
+  const records: FileLines[] = [];
+  const skip = (path: string) => generated.has(path) || patterns.some((m) => m(path));
+  for (const f of files) (input.isRecord?.(f.path) ? records : skip(f.path) ? excluded : counted).push(f);
   const changedLines = counted.reduce((n, f) => n + f.added + f.removed, 0);
   const over = changedLines > input.budget;
   const largest = [...counted]
@@ -58,5 +62,5 @@ export async function measure(input: SizeInput): Promise<Omit<SizeResult, "incre
     over && input.stories.length > 1
       ? input.stories.map((s) => ({ stories: [s], estimatedLines: Math.ceil(changedLines / input.stories.length) }))
       : [];
-  return { changedLines, budget: input.budget, over, excluded, largest, suggestedSplit };
+  return { changedLines, budget: input.budget, over, excluded, records, largest, suggestedSplit };
 }

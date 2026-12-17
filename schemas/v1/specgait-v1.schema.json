@@ -237,7 +237,8 @@
                 "confirmed",
                 "superseded",
                 "feedback_addressed",
-                "merged"
+                "merged",
+                "reason_recorded"
             ]
         },
         "Sha256": {
@@ -1487,6 +1488,13 @@
                         "$ref": "FileLines.json"
                     }
                 },
+                "records": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "FileLines.json"
+                    },
+                    "description": "SpecGait's own records on the branch: listed, never counted"
+                },
                 "largest": {
                     "type": "array",
                     "items": {
@@ -1507,6 +1515,7 @@
                 "budget",
                 "over",
                 "excluded",
+                "records",
                 "largest",
                 "suggested_split"
             ]

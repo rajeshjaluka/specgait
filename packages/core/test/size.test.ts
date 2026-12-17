@@ -1,6 +1,5 @@
 // ST-003-005 Keep each PR within its review-size budget; ST-003-006 Describe a PR from its increment (ADR-006).
-// Active since their build pull requests (DS-010). BA-003-005-004 (a recorded reason) waits on the owner's choice
-// of where the reason is kept.
+// Active since their build pull requests (DS-010).
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -49,7 +48,7 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
     expect(size.suggestedSplit.every((s) => s.estimatedLines > 0)).toBe(true);
   });
 
-  pending("BA-003-005-004 an over-budget increment with a recorded reason shows the reason", async () => {
+  it("BA-003-005-004 an over-budget increment with a recorded reason shows the reason", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(500) });
     await repo.setIncrementReason(inc, "One migration that cannot be split", RJ);
     expect((await repo.incrementSize(inc)).reason).toBe("One migration that cannot be split");

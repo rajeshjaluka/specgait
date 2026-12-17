@@ -250,6 +250,15 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
       output = await (await gitRepo()).incrementSize(id, o.base);
     });
   increment
+    .command("reason <id> [text]")
+    .description("Record why the increment may exceed the review-size budget")
+    .action(async (id: string, text: string | undefined) => {
+      if (!text?.trim())
+        throw new UsageError('increment reason needs the reason text: increment reason <INC-ID> "<text>"');
+      await (await repo()).setIncrementReason(id, text, actorFrom(env));
+      output = { increment: id, reason: text.trim() };
+    });
+  increment
     .command("split <id>")
     .description("Create the next part of a stack: a new increment for the rest that follows this one")
     .action(async (id: string) => {

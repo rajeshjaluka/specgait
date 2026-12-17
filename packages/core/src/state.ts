@@ -71,7 +71,7 @@ export function apply(state: ArtifactState, entry: HistoryEntry): void {
     case "superseded":
       setStatus(state, entry.version, "superseded");
       break;
-    // merged and feedback_addressed change no status.
+    // merged, feedback_addressed and reason_recorded change no status.
   }
 }
 

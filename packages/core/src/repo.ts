@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
 import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
@@ -832,8 +832,22 @@ export class FileRepo implements Repo {
     const branch = (await (await GitCli.open(this.path)).currentBranch()) ?? `${id.toLowerCase()}-next`;
     return this.createIncrement({ implements: items, branch, actor, follows: tail });
   }
-  async setIncrementReason(_id: string, _reason: string, _actor: Actor): Promise<void> {
-    notImplemented("increment reason");
+  /**
+   * Records why an increment may exceed the review-size budget (BA-003-005-004) as a reason_recorded history line,
+   * so it can be given at any time, including during review (the owner's choice, Dec 17, 2026). The latest one counts.
+   */
+  async setIncrementReason(id: string, reason: string, actor: Actor): Promise<void> {
+    const state = this.load().get(id);
+    if (state.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${id} is not an increment`, [{ path: "id", rule: "type" }]);
+    if (!reason.trim())
+      throw new SpecGaitError("invalid_field", "The reason is empty", [{ path: "reason", rule: "required" }]);
+    appendHistory(state.stored.folder, {
+      ...actorFields(actor),
+      action: "reason_recorded",
+      version: latest(state).number,
+      reason: reason.trim(),
+    });
   }
   /**
    * Counts an increment's changed lines against the team budget (BA-003-005-001 to -005). Without an ID it uses the
@@ -862,6 +876,9 @@ export class FileRepo implements Repo {
         { path: "base", rule: "exists" },
       ]);
     const settings = snap.workflow.settings();
+    const records = new Set(
+      [...snap.artifacts.values()].map((s) => relative(this.path, s.stored.folder).split(sep).join("/")),
+    );
     const stories = inc
       ? inc.links
           .filter((l) => l.type === "implements" && snap.artifacts.get(l.target)?.type === "story")
@@ -874,9 +891,12 @@ export class FileRepo implements Repo {
       budget: settings.maxChangedLines,
       exclude: settings.exclude,
       stories,
+      isRecord: (path) => records.has(dirname(path)),
     });
+    const reason = inc?.stored.entries.filter((e) => e.action === "reason_recorded").at(-1)?.reason;
     return {
       ...(inc ? { increment: inc.id } : {}),
+      ...(reason ? { reason } : {}),
       part: position + 1,
       of: Math.max(stack.length, 1),
       ...measured,

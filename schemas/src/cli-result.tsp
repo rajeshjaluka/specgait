@@ -188,6 +188,8 @@ model SizeResult {
   over:           boolean;
   reason?:        string;
   excluded:       FileLines[];
+  /** SpecGait's own records on the branch: listed, never counted */
+  records:        FileLines[];
   largest:        FileLines[];
   suggested_split: SplitSuggestion[];
 }
