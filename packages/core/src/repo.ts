@@ -12,12 +12,13 @@ import { type ArtifactState, apply, latest, replay } from "./state.ts";
 import {
   appendHistory,
   draftPath,
+  formatOf,
   insideRepo,
   loadArtifacts,
   readDraft,
   removeDraft,
   type StoredArtifact,
-  splitFrontMatter,
+  splitVersion,
   versionText,
   writeDraftIfMissing,
   writeVersion,
@@ -49,7 +50,7 @@ import {
   type SyncResult,
   type TraceResult,
 } from "./types.ts";
-import { LINK_TYPES, Workflow } from "./workflow.ts";
+import { LINK_TYPES, parseWorkflow, Workflow } from "./workflow.ts";
 
 const ID_PATTERN = /^[A-Z]{2,6}-[0-9]{3,}(-[0-9]{3,}){0,2}$/;
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -290,7 +291,7 @@ export class FileRepo implements Repo {
     }
     void actor;
     const newest = state.stored.versions.at(-1);
-    return { draftPath: writeDraftIfMissing(state.stored.folder, newest?.text ?? "") };
+    return { draftPath: writeDraftIfMissing(state.stored.folder, newest?.text ?? "", formatOf(state.type)) };
   }
 
   async save(id: string, actor: Actor): Promise<ArtifactRef> {
@@ -299,16 +300,19 @@ export class FileRepo implements Repo {
     if (latest(state).status === "proposed") {
       throw new SpecGaitError("locked_under_review", `${id} is under review; return or decide it first`);
     }
-    const draft = readDraft(state.stored.folder);
+    const format = formatOf(state.type);
+    const draft = readDraft(state.stored.folder, format);
     if (draft === undefined) {
       throw new SpecGaitError("not_found", `${id} has no draft; run edit first`, [{ path: "draft", rule: "exists" }]);
     }
-    const { header, body } = splitFrontMatter(draft, `${id} draft.md`);
+    const { header, body } = splitVersion(draft, `${id} draft.${format}`, format);
+    // A workflow version must be a valid definition with valid settings before it can be saved (ADR-005).
+    if (state.type === "workflow") parseWorkflow(body, `${id} draft.yaml`);
     const title = typeof header.title === "string" && header.title.trim() ? header.title : state.title;
     const version = latest(state).number + 1;
     const text = writeVersion(state.stored.folder, { id, type: state.type, title, version, owner: state.owner }, body);
     appendHistory(state.stored.folder, { ...actorFields(actor), action: "saved", version, hash: sha256(text) });
-    removeDraft(state.stored.folder);
+    removeDraft(state.stored.folder, format);
     return { id, version, status: "draft", title };
   }
 
@@ -600,8 +604,12 @@ export class FileRepo implements Repo {
   }
   /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
   // EP-003 (DS-008 version 2): built story by story in Sprint 002; their tests are pending until then.
+  /** The settings of the approved workflow version in force (BA-003-002-001 to -004, ADR-005). */
   async settings(): Promise<SettingsResult> {
-    notImplemented("settings");
+    const snap = this.load();
+    const source = snap.workflow.source;
+    if (!source) throw new SpecGaitError("not_found", "The workflow definition is not a WF artifact");
+    return { workflow: ref(snap.get(source.id), source.version), ...snap.workflow.settings() };
   }
   async createIncrement(_input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
     notImplemented("increment new");

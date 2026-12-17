@@ -13,7 +13,7 @@ async function json(args: string[], cwd: string, env: Record<string, string> = A
 }
 
 describe("DS-008 EP-003 commands", () => {
-  pending("CLI settings prints the settings in force", async () => {
+  it("CLI settings prints the settings in force", async () => {
     const { exitCode, body } = await json(["settings"], gitRepo().dir);
     expect(exitCode).toBe(0);
     expect(body.result).toMatchObject({ default: "story", max_changed_lines: 400 });

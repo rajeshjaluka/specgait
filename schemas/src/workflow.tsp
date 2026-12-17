@@ -2,7 +2,7 @@ import "./common.tsp";
 using JsonSchema;
 namespace SpecGait.V1;
 
-/** A workflow definition such as workflow/software-engineering.yaml */
+/** A workflow definition, such as the body of WF-001 (workflow/wf-001/vN.yaml, ADR-005) */
 @extension("additionalProperties", false)
 model Workflow {
   name:            Name;

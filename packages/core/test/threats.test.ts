@@ -57,7 +57,7 @@ describe("DS-004 threats", () => {
   it("T-5 YAML alias bombs, custom tags and oversized files are refused", async () => {
     const dir = tempDir();
     writeBaseRepo(dir);
-    const workflow = join(dir, "workflow/software-engineering.yaml");
+    const workflow = join(dir, "workflow/wf-001/v1.yaml");
     writeFileSync(
       workflow,
       `a: &a [x,x,x,x,x,x,x,x,x]\nb: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]\nc: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]\nd: [*c,*c,*c,*c,*c,*c,*c,*c,*c]\n`,

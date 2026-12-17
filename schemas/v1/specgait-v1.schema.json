@@ -285,7 +285,7 @@
                 "links",
                 "root_types"
             ],
-            "description": "A workflow definition such as workflow/software-engineering.yaml",
+            "description": "A workflow definition, such as the body of WF-001 (workflow/wf-001/vN.yaml, ADR-005)",
             "additionalProperties": false,
             "$defs": {
                 "RecordArtifactType": {
