@@ -29,6 +29,13 @@ function exitCodeFor(code: string): number {
 
 class UsageError extends Error {}
 
+interface NewOptions {
+  parent: string[];
+  owner?: string;
+  affects: string[];
+  description?: string;
+}
+
 /** JSON output uses snake_case keys (DS-005); the library uses camelCase. */
 function snake(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(snake);
@@ -87,8 +94,22 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
     .command("new <type> <title>")
     .option("--parent <id>", "derives_from parent (repeatable)", collect, [])
     .option("--owner <user>")
-    .action(async (type: string, title: string, o: { parent: string[]; owner?: string }) => {
+    .option("--affects <id>", "for an issue: an artifact it affects (repeatable, ADR-007)", collect, [])
+    .option("--description <text>", "for an issue: what is wrong")
+    .action(async (type: string, title: string, o: NewOptions) => {
       const actor = actorFrom(env);
+      if (type === "issue") {
+        if (o.affects.length === 0) throw new UsageError("new issue needs --affects <ID> (repeatable)");
+        const issues = await (await repo()).newIssue({
+          title,
+          description: o.description ?? "",
+          affects: o.affects,
+          owner: o.owner ?? actor.name,
+          actor,
+        });
+        output = { issues };
+        return;
+      }
       output = await (await repo()).create({
         type,
         title,

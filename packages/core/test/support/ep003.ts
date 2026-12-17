@@ -3,6 +3,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { Repo } from "@specgait/core";
 import { approve, RJ } from "./helpers.ts";
 
+/**
+ * In the EP-003 test team (git-repo.ts TEAM) the business-user group has two people, so the owner's own vote does
+ * not count (FND-003 rule 4). Cy, the other business user, approves what rajeshjaluka owns.
+ */
+const BUSINESS_REVIEWER = "cy";
+
 /** Changes WF-001's settings block through edit, save, submit and a tech-lead approval (BA-003-002-004). */
 export async function setSettings(repo: Repo, increments: Record<string, unknown>) {
   const { draftPath } = await repo.edit("WF-001", RJ);
@@ -23,7 +29,7 @@ export async function storyWith(repo: Repo, epic: string, title: string, n = 2, 
     actor: RJ,
   });
   await repo.submit(story.id, RJ);
-  await approve(repo, story.id, RJ.name, "business-user");
+  await approve(repo, story.id, BUSINESS_REVIEWER, "business-user");
   const assertions: string[] = [];
   for (let i = 0; i < n; i++) {
     const a = await repo.create({
@@ -38,7 +44,7 @@ export async function storyWith(repo: Repo, epic: string, title: string, n = 2, 
       actor: RJ,
     });
     await repo.submit(a.id, RJ);
-    await approve(repo, a.id, RJ.name, "business-user");
+    await approve(repo, a.id, BUSINESS_REVIEWER, "business-user");
     assertions.push(a.id);
   }
   return { story: story.id, assertions };
@@ -48,7 +54,7 @@ export async function storyWith(repo: Repo, epic: string, title: string, n = 2, 
 export async function sprintFor(repo: Repo) {
   const epic = await repo.create({ type: "epic", title: "Epic", owner: RJ.name, actor: RJ });
   await repo.submit(epic.id, RJ);
-  await approve(repo, epic.id, RJ.name, "business-user");
+  await approve(repo, epic.id, BUSINESS_REVIEWER, "business-user");
   const sprint = await repo.create({
     type: "sprint-scope",
     title: "Sprint",

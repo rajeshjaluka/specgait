@@ -1,7 +1,7 @@
 // Writes SpecGait repositories on disk in the DS-002 version 3 format, without using the core library,
 // so tests and the committed fixtures do not depend on the code under test.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -131,7 +131,13 @@ const TECH_LEAD = { role: "tech-lead", policy: "1, overall", membership: [OWNER]
 const BUSINESS = { role: "business-user", policy: "1, overall", membership: [OWNER] };
 const DEVELOPER = { role: "developer", policy: "1, overall", membership: [OWNER] };
 
-/** WF-001: the repository's own approved workflow definition, version 1 (ADR-005). */
+/** WF-001 version 1: the repository's own latest workflow definition (ADR-005). */
+function latestWorkflow(): string {
+  const dir = join(REPO_ROOT, "workflow/wf-001");
+  const newest = Math.max(...readdirSync(dir).map((f) => Number(/^v(\d+)\.yaml$/.exec(f)?.[1] ?? 0)));
+  return readFileSync(join(dir, `v${newest}.yaml`), "utf8");
+}
+
 export function writeWorkflow(root: string): void {
   const before = clock;
   writeArtifact(root, {
@@ -141,7 +147,7 @@ export function writeWorkflow(root: string): void {
     owner: OWNER,
     folder: "workflow/wf-001",
     versions: [],
-    yaml: [readFileSync(join(REPO_ROOT, "workflow/wf-001/v1.yaml"), "utf8")],
+    yaml: [latestWorkflow().replace(/^version: \d+$/m, "version: 1")],
     events: approvedEvents(OWNER, [], TECH_LEAD),
   });
   clock = before; // other fixtures keep the timestamps they had before WF-001 existed

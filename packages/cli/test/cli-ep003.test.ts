@@ -70,7 +70,7 @@ describe("DS-008 EP-003 commands", () => {
     expect(body.result.branch).toBe("main");
   });
 
-  pending("CLI new issue without --affects is a usage error, exit 2", async () => {
+  it("CLI new issue without --affects is a usage error, exit 2", async () => {
     expect((await run(["new", "issue", "Title"], { cwd: gitRepo().dir, env: ACTOR })).exitCode).toBe(2);
   });
 
