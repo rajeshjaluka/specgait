@@ -1,4 +1,6 @@
 // Trace, coverage and readiness (ST-001-006). All read-only: computed from one snapshot.
+
+import { stackDelivered } from "./increments.ts";
 import type { Snapshot } from "./repo.ts";
 import { latest } from "./state.ts";
 import type { AssertionCoverage, CoverageResult, LinkType, ReadinessResult, TraceResult, TraceStep } from "./types.ts";
@@ -84,8 +86,25 @@ function assertionCoverage(snap: Snapshot, id: string, index: ReturnType<typeof 
       .filter((from) => latest(snap.get(from)).status !== "parked")
       .sort();
   const verifiedBy = by("verifies");
-  const implementedBy = by("implements");
-  return { id, verifiedBy, implementedBy, gap: verifiedBy.length === 0, notImplemented: implementedBy.length === 0 };
+  // An increment implements an assertion directly or through the story it derives from (ADR-007).
+  const stories = snap
+    .get(id)
+    .links.filter((l) => l.type === "derives_from")
+    .map((l) => l.target);
+  const implementedBy = [
+    ...new Set([
+      ...by("implements"),
+      ...stories.flatMap((story) =>
+        (index.get(story) ?? [])
+          .filter((l) => l.type === "implements" && latest(snap.get(l.from)).status !== "parked")
+          .map((l) => l.from),
+      ),
+    ]),
+  ].sort();
+  // Implemented only once an implementing increment is merged together with every part of its stack
+  // (BA-003-004-006).
+  const delivered = implementedBy.some((inc) => stackDelivered(snap, inc));
+  return { id, verifiedBy, implementedBy, gap: verifiedBy.length === 0, notImplemented: !delivered };
 }
 
 /** For each epic, its assertions with what verifies and implements them (BA-001-006-003). */
