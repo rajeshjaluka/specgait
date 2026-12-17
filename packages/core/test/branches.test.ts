@@ -1,9 +1,8 @@
-// ST-003-001 Clean up branches after merge (ADR-006). Pending until its build pull request (DS-010).
+// ST-003-001 Clean up branches after merge (ADR-006). Active since its build pull request (DS-010).
 import { execFileSync } from "node:child_process";
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { gitRepo, lines } from "./support/git-repo.ts";
 import { agent, refused, user } from "./support/helpers.ts";
-import { pending } from "./support/pending.ts";
 
 const BEN = user("ben"); // developer-group member (TEAM)
 const CY = user("cy"); // business user: neither A's author nor a developer
@@ -37,23 +36,20 @@ const remoteBranches = (dir: string) =>
   execFileSync("git", ["ls-remote", "--heads", "origin"], { cwd: dir, encoding: "utf8" });
 
 describe("ST-003-001 Clean up branches after merge", () => {
-  pending(
-    "BA-003-001-003 lists merged, squashed and rebased branches with the main commit, and deletes only after confirmation",
-    async () => {
-      const { g, aCommit } = fourBranches();
-      const repo = await g.open();
-      const report = await repo.branches();
-      expect(report.offered).toContainEqual(
-        expect.objectContaining({ branch: "a", how: "squashed", commit: aCommit, authors: ["Ann"] }),
-      );
-      expect(remoteBranches(g.dir)).toContain("refs/heads/a");
-      const done = await repo.deleteBranches(["a"], BEN);
-      expect(done.deleted).toEqual(["a"]);
-      expect(remoteBranches(g.dir)).not.toContain("refs/heads/a");
-    },
-  );
+  it("BA-003-001-003 lists merged, squashed and rebased branches with the main commit, and deletes only after confirmation", async () => {
+    const { g, aCommit } = fourBranches();
+    const repo = await g.open();
+    const report = await repo.branches();
+    expect(report.offered).toContainEqual(
+      expect.objectContaining({ branch: "a", how: "squashed", commit: aCommit, authors: ["Ann"] }),
+    );
+    expect(remoteBranches(g.dir)).toContain("refs/heads/a");
+    const done = await repo.deleteBranches(["a"], BEN);
+    expect(done.deleted).toEqual(["a"]);
+    expect(remoteBranches(g.dir)).not.toContain("refs/heads/a");
+  });
 
-  pending("BA-003-001-004 never offers a branch with any change not on main, and says why it is kept", async () => {
+  it("BA-003-001-004 never offers a branch with any change not on main, and says why it is kept", async () => {
     const { g } = fourBranches();
     const report = await (await g.open()).branches();
     const offered = report.offered.map((b) => b.branch);
@@ -63,18 +59,19 @@ describe("ST-003-001 Clean up branches after merge", () => {
     expect(report.kept).toContainEqual({ branch: "d", reason: expect.stringContaining("not found on main") });
   });
 
-  pending("BA-003-001-005 sync switches to main, pulls and prunes deleted remote branches", async () => {
+  it("BA-003-001-005 sync switches to main, pulls and prunes deleted remote branches", async () => {
     const { g } = fourBranches();
     const repo = await g.open();
     g.git(["checkout", "-q", "d"]);
-    g.git(["push", "-q", "origin", "--delete", "b"]);
+    // Deleted on the server, as a host does after a merge; this clone still has origin/b until it prunes.
+    execFileSync("git", ["--git-dir", g.origin, "update-ref", "-d", "refs/heads/b"]);
     const result = await repo.sync();
     expect(result).toMatchObject({ branch: "main", pulled: true });
     expect(result.pruned).toContain("origin/b");
     expect(g.git(["branch", "--show-current"])).toBe("main");
   });
 
-  pending("EV-034 offers A and B, keeps C and D, deletes A only for its author or a developer", async () => {
+  it("EV-034 offers A and B, keeps C and D, deletes A only for its author or a developer", async () => {
     const { g, aCommit, bCommit } = fourBranches();
     const repo = await g.open();
     const report = await repo.branches();
@@ -88,26 +85,23 @@ describe("ST-003-001 Clean up branches after merge", () => {
     expect((await repo.deleteBranches(["a"], BEN)).deleted).toEqual(["a"]);
   });
 
-  pending("EV-035 refuses an agent that asks to delete a merged branch, and the branch stays", async () => {
+  it("EV-035 refuses an agent that asks to delete a merged branch, and the branch stays", async () => {
     const { g } = fourBranches();
     const repo = await g.open();
     await refused(repo.deleteBranches(["a"], agent()), "agent_cannot_delete");
     expect(remoteBranches(g.dir)).toContain("refs/heads/a");
   });
 
-  pending(
-    "T-12 treats a branch name as data: an option-like or shell-like name is refused and runs nothing",
-    async () => {
-      const { g } = fourBranches();
-      const repo = await g.open();
-      for (const name of ["--upload-pack=touch /tmp/pwned", "a; rm -rf .", "$(touch x)"]) {
-        await refused(repo.deleteBranches([name], BEN), "branch_not_offered");
-      }
-      expect(remoteBranches(g.dir)).toContain("refs/heads/a");
-    },
-  );
+  it("T-12 treats a branch name as data: an option-like or shell-like name is refused and runs nothing", async () => {
+    const { g } = fourBranches();
+    const repo = await g.open();
+    for (const name of ["--upload-pack=touch /tmp/pwned", "a; rm -rf .", "$(touch x)"]) {
+      await refused(repo.deleteBranches([name], BEN), "branch_not_offered");
+    }
+    expect(remoteBranches(g.dir)).toContain("refs/heads/a");
+  });
 
-  pending("T-13 deletes nothing when any named branch is not offered", async () => {
+  it("T-13 deletes nothing when any named branch is not offered", async () => {
     const { g } = fourBranches();
     const repo = await g.open();
     await refused(repo.deleteBranches(["a", "d"], BEN), "branch_not_offered");
@@ -115,7 +109,7 @@ describe("ST-003-001 Clean up branches after merge", () => {
     expect(remoteBranches(g.dir)).toContain("refs/heads/d");
   });
 
-  pending("T-16 copies no git credential or remote URL with a token into the report or history", async () => {
+  it("T-16 copies no git credential or remote URL with a token into the report or history", async () => {
     const { g } = fourBranches();
     g.git(["remote", "set-url", "--push", "origin", `https://user:ghp_${"x".repeat(36)}@example.com/r.git`]);
     const repo = await g.open();

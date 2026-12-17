@@ -2,7 +2,15 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { type Actor, type LinkType, mergeHistory, openRepo, type Repo, SpecGaitError } from "@specgait/core";
+import {
+  type Actor,
+  type LinkType,
+  mergeHistory,
+  openRepo,
+  type Repo,
+  requireGitRepository,
+  SpecGaitError,
+} from "@specgait/core";
 import { Command, CommanderError } from "commander";
 
 export interface RunResult {
@@ -64,6 +72,11 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
     .option("--json", "print a JSON envelope")
     .option("--repo <path>", "repository folder", ".");
   const repo = async (): Promise<Repo> => openRepo(resolve(options.cwd, program.opts().repo as string));
+  /** For git commands: refuses outside a git repository before reading SpecGait files (DS-008). */
+  const gitRepo = async (): Promise<Repo> => {
+    await requireGitRepository(resolve(options.cwd, program.opts().repo as string));
+    return repo();
+  };
   const role = (o: { role?: string }) => {
     if (!o.role) throw new UsageError("--role is required");
     return o.role;
@@ -183,6 +196,20 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
     output = result;
     if (result.problems.length > 0) exitCode = 4;
   });
+  program
+    .command("branches")
+    .description("Report remote branches whose work is on the default branch; --delete removes named ones")
+    .option("--delete <branches...>")
+    .action(async (o: { delete?: string[] }) => {
+      const r = await gitRepo();
+      output = o.delete ? await r.deleteBranches(o.delete, actorFrom(env)) : await r.branches();
+    });
+  program
+    .command("sync")
+    .description("Switch to the default branch, pull, and prune deleted remote branches")
+    .action(async () => {
+      output = await (await gitRepo()).sync();
+    });
   program.command("init").action(async () => {
     const cwd = resolve(options.cwd, program.opts().repo as string);
     const driver = "specgait merge-history %O %A %B";
