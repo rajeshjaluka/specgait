@@ -47,11 +47,13 @@ describe("DS-005 schemas", () => {
 
   it("DS-005 both workflow definitions are valid Workflow documents", () => {
     const validate = schema("Workflow");
-    for (const file of ["workflow/software-engineering.yaml", "workflow/examples/policy-documents.yaml"]) {
-      expect(
-        validate(parse(readFileSync(join(REPO_ROOT, file), "utf8"))),
-        `${file}: ${JSON.stringify(validate.errors)}`,
-      ).toBe(true);
+    // WF-001's version file starts with its header fields (ADR-005); the definition is the rest of the document.
+    const definition = (file: string) => {
+      const { id, type, title, version, owner, ...rest } = parse(readFileSync(join(REPO_ROOT, file), "utf8"));
+      return rest;
+    };
+    for (const file of ["workflow/wf-001/v1.yaml", "workflow/examples/policy-documents.yaml"]) {
+      expect(validate(definition(file)), `${file}: ${JSON.stringify(validate.errors)}`).toBe(true);
     }
   });
 

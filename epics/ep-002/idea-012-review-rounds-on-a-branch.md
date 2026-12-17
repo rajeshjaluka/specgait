@@ -3,7 +3,7 @@ id: IDEA-012
 type: idea
 title: Shared server that runs review rounds on a branch and opens the pull request once every role approves
 version: 1
-status: proposed
+status: approved
 owner: rajeshjaluka
 derives_from: [EP-002]
 addresses: [ST-002-001, ST-002-002, ST-002-003, ST-002-004, ST-002-005, ST-002-006, ST-002-007, ST-002-008, ST-002-009]

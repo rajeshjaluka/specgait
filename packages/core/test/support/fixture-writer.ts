@@ -1,7 +1,7 @@
 // Writes SpecGait repositories on disk in the DS-002 version 3 format, without using the core library,
 // so tests and the committed fixtures do not depend on the code under test.
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +29,8 @@ export interface ArtifactSpec {
   versions: string[]; // Markdown content of v1, v2, ...
   events: EventInput[];
   draft?: string;
+  /** Whole version texts, written as vN.yaml (the workflow definition, ADR-005), instead of versions. */
+  yaml?: string[];
 }
 
 export function versionFile(spec: ArtifactSpec, version: number): string {
@@ -45,6 +47,10 @@ export function writeArtifact(root: string, spec: ArtifactSpec): void {
   spec.versions.forEach((_, index) => {
     const text = versionFile(spec, index + 1);
     writeFileSync(join(dir, `v${index + 1}.md`), text);
+    hashes.push(sha256(text));
+  });
+  spec.yaml?.forEach((text, index) => {
+    writeFileSync(join(dir, `v${index + 1}.yaml`), text);
     hashes.push(sha256(text));
   });
   const lines: string[] = [];
@@ -125,11 +131,26 @@ const TECH_LEAD = { role: "tech-lead", policy: "1, overall", membership: [OWNER]
 const BUSINESS = { role: "business-user", policy: "1, overall", membership: [OWNER] };
 const DEVELOPER = { role: "developer", policy: "1, overall", membership: [OWNER] };
 
+/** WF-001: the repository's own approved workflow definition, version 1 (ADR-005). */
+export function writeWorkflow(root: string): void {
+  const before = clock;
+  writeArtifact(root, {
+    id: "WF-001",
+    type: "workflow",
+    title: "Software engineering workflow",
+    owner: OWNER,
+    folder: "workflow/wf-001",
+    versions: [],
+    yaml: [readFileSync(join(REPO_ROOT, "workflow/wf-001/v1.yaml"), "utf8")],
+    events: approvedEvents(OWNER, [], TECH_LEAD),
+  });
+  clock = before; // other fixtures keep the timestamps they had before WF-001 existed
+}
+
 /** An empty repository: the real workflow definition plus FND-003 with the given approval groups. */
 export function writeBaseRepo(root: string, groups: Record<string, GroupConfig> = DEFAULT_GROUPS): void {
   clock = 0;
-  mkdirSync(join(root, "workflow"), { recursive: true });
-  copyFileSync(join(REPO_ROOT, "workflow/software-engineering.yaml"), join(root, "workflow/software-engineering.yaml"));
+  writeWorkflow(root);
   writeArtifact(root, {
     id: "FND-003",
     type: "foundation",

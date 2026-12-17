@@ -1,6 +1,6 @@
 // DS-008 section 2: one test per EP-003 command for the --json envelope and exit codes.
 // Pending until the build pull request for each command's story (DS-010).
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { gitRepo, lines } from "../../core/test/support/git-repo.ts";
 import { pending } from "../../core/test/support/pending.ts";
 import { run } from "../src/index.ts";
@@ -13,7 +13,7 @@ async function json(args: string[], cwd: string, env: Record<string, string> = A
 }
 
 describe("DS-008 EP-003 commands", () => {
-  pending("CLI settings prints the settings in force", async () => {
+  it("CLI settings prints the settings in force", async () => {
     const { exitCode, body } = await json(["settings"], gitRepo().dir);
     expect(exitCode).toBe(0);
     expect(body.result).toMatchObject({ default: "story", max_changed_lines: 400 });
@@ -53,7 +53,7 @@ describe("DS-008 EP-003 commands", () => {
     expect((await json(["increment", "describe", "INC-999"], gitRepo().dir)).body.error.code).toBe("not_found");
   });
 
-  pending("CLI branches reports and changes nothing; --delete refuses an agent with exit 1", async () => {
+  it("CLI branches reports and changes nothing; --delete refuses an agent with exit 1", async () => {
     const dir = gitRepo().dir;
     const report = await json(["branches"], dir);
     expect(report.body.result).toMatchObject({ default_branch: "main", offered: [], kept: [] });
@@ -62,7 +62,7 @@ describe("DS-008 EP-003 commands", () => {
     expect(refusal.body.error.code).toBe("agent_cannot_delete");
   });
 
-  pending("CLI sync switches to main and exits 0", async () => {
+  it("CLI sync switches to main and exits 0", async () => {
     const g = gitRepo();
     g.branch("work");
     const { exitCode, body } = await json(["sync"], g.dir);
@@ -74,7 +74,7 @@ describe("DS-008 EP-003 commands", () => {
     expect((await run(["new", "issue", "Title"], { cwd: gitRepo().dir, env: ACTOR })).exitCode).toBe(2);
   });
 
-  pending("CLI outside a git repository refuses with not_a_git_repository, exit 1", async () => {
+  it("CLI outside a git repository refuses with not_a_git_repository, exit 1", async () => {
     const { tmpdir } = await import("node:os");
     const { body } = await json(["branches"], tmpdir());
     expect(body.error.code).toBe("not_a_git_repository");

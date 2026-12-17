@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { counts, currentVotes, tally, VOTE_ACTION } from "./approvals.ts";
+import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
@@ -11,12 +12,13 @@ import { type ArtifactState, apply, latest, replay } from "./state.ts";
 import {
   appendHistory,
   draftPath,
+  formatOf,
   insideRepo,
   loadArtifacts,
   readDraft,
   removeDraft,
   type StoredArtifact,
-  splitFrontMatter,
+  splitVersion,
   versionText,
   writeDraftIfMissing,
   writeVersion,
@@ -48,7 +50,7 @@ import {
   type SyncResult,
   type TraceResult,
 } from "./types.ts";
-import { LINK_TYPES, Workflow } from "./workflow.ts";
+import { LINK_TYPES, parseWorkflow, Workflow } from "./workflow.ts";
 
 const ID_PATTERN = /^[A-Z]{2,6}-[0-9]{3,}(-[0-9]{3,}){0,2}$/;
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -289,7 +291,7 @@ export class FileRepo implements Repo {
     }
     void actor;
     const newest = state.stored.versions.at(-1);
-    return { draftPath: writeDraftIfMissing(state.stored.folder, newest?.text ?? "") };
+    return { draftPath: writeDraftIfMissing(state.stored.folder, newest?.text ?? "", formatOf(state.type)) };
   }
 
   async save(id: string, actor: Actor): Promise<ArtifactRef> {
@@ -298,16 +300,19 @@ export class FileRepo implements Repo {
     if (latest(state).status === "proposed") {
       throw new SpecGaitError("locked_under_review", `${id} is under review; return or decide it first`);
     }
-    const draft = readDraft(state.stored.folder);
+    const format = formatOf(state.type);
+    const draft = readDraft(state.stored.folder, format);
     if (draft === undefined) {
       throw new SpecGaitError("not_found", `${id} has no draft; run edit first`, [{ path: "draft", rule: "exists" }]);
     }
-    const { header, body } = splitFrontMatter(draft, `${id} draft.md`);
+    const { header, body } = splitVersion(draft, `${id} draft.${format}`, format);
+    // A workflow version must be a valid definition with valid settings before it can be saved (ADR-005).
+    if (state.type === "workflow") parseWorkflow(body, `${id} draft.yaml`);
     const title = typeof header.title === "string" && header.title.trim() ? header.title : state.title;
     const version = latest(state).number + 1;
     const text = writeVersion(state.stored.folder, { id, type: state.type, title, version, owner: state.owner }, body);
     appendHistory(state.stored.folder, { ...actorFields(actor), action: "saved", version, hash: sha256(text) });
-    removeDraft(state.stored.folder);
+    removeDraft(state.stored.folder, format);
     return { id, version, status: "draft", title };
   }
 
@@ -599,8 +604,12 @@ export class FileRepo implements Repo {
   }
   /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
   // EP-003 (DS-008 version 2): built story by story in Sprint 002; their tests are pending until then.
+  /** The settings of the approved workflow version in force (BA-003-002-001 to -004, ADR-005). */
   async settings(): Promise<SettingsResult> {
-    notImplemented("settings");
+    const snap = this.load();
+    const source = snap.workflow.source;
+    if (!source) throw new SpecGaitError("not_found", "The workflow definition is not a WF artifact");
+    return { workflow: ref(snap.get(source.id), source.version), ...snap.workflow.settings() };
   }
   async createIncrement(_input: { implements?: string[]; branch?: string; actor: Actor }): Promise<IncrementResult> {
     notImplemented("increment new");
@@ -620,14 +629,47 @@ export class FileRepo implements Repo {
   async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
     notImplemented("increment describe");
   }
+  /** Remote branches whose work is on the default branch, and those kept with the reason (BA-003-001-003/004). */
   async branches(): Promise<BranchesResult> {
-    notImplemented("branches");
+    return branchReport(await GitCli.open(this.path));
   }
-  async deleteBranches(_names: string[], _actor: Actor): Promise<BranchesResult> {
-    notImplemented("branches --delete");
+  /**
+   * Deletes the named remote branches (BA-003-001-003). Refuses an agent (EV-035) and anyone who is neither a
+   * branch's author nor a developer-group member (OQ-021); deletes nothing unless every name is offered (T-13).
+   */
+  async deleteBranches(names: string[], actor: Actor): Promise<BranchesResult> {
+    if (actor.kind === "agent")
+      throw new SpecGaitError("agent_cannot_delete", "An agent cannot delete branches; a person confirms deletion", [
+        { path: "actor", rule: "person" },
+      ]);
+    const git = await GitCli.open(this.path);
+    const report = await branchReport(git);
+    const offered = new Map(report.offered.map((b) => [b.branch, b]));
+    const missing = names.filter((n) => !offered.has(n));
+    if (missing.length > 0 || names.length === 0)
+      throw new SpecGaitError(
+        "branch_not_offered",
+        `Not offered for deletion: ${missing.join(", ") || "no branch named"}`,
+        [{ path: "branches", rule: "offered" }],
+      );
+    const group = this.load().groups.get(DEVELOPER_GROUP);
+    const developers = new Set((group ? people(group) : []).map((p) => p.toLowerCase()));
+    const me = actor.name.toLowerCase();
+    const refused = names.filter(
+      (n) => !developers.has(me) && !(offered.get(n)?.authors ?? []).some((a) => a.toLowerCase() === me),
+    );
+    if (refused.length > 0)
+      throw new SpecGaitError(
+        "not_allowed_to_delete",
+        `${actor.name} is neither the author of ${refused.join(", ")} nor in the ${DEVELOPER_GROUP} group`,
+        [{ path: "actor", rule: "author or developer" }],
+      );
+    for (const name of names) await git.deleteRemoteBranch(name);
+    return { ...report, offered: report.offered.filter((b) => !names.includes(b.branch)), deleted: [...names] };
   }
+  /** Switches to the default branch, pulls and prunes deleted remote branches (BA-003-001-005). */
   async sync(): Promise<SyncResult> {
-    notImplemented("sync");
+    return (await GitCli.open(this.path)).syncDefault();
   }
   async newIssue(_input: NewIssueInput): Promise<ArtifactRef[]> {
     notImplemented("new issue");
@@ -724,4 +766,20 @@ export function checkArtifact(artifact: StoredArtifact): CheckResult["problems"]
     }
   }
   return problems;
+}
+
+const DEVELOPER_GROUP = "developer";
+
+async function branchReport(git: GitReader): Promise<BranchesResult> {
+  const defaultBranch = await git.defaultBranch();
+  const report: BranchesResult = { defaultBranch, offered: [], kept: [], deleted: [] };
+  for (const branch of await git.remoteBranches()) {
+    const check = await git.mergedInto(branch, defaultBranch);
+    if (check.merged) report.offered.push({ branch, how: check.how, commit: check.commit, authors: check.authors });
+    else {
+      const n = check.unmatched;
+      report.kept.push({ branch, reason: `${n} commit${n === 1 ? "" : "s"} not found on ${defaultBranch}` });
+    }
+  }
+  return report;
 }

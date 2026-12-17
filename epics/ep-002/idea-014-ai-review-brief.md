@@ -3,7 +3,7 @@ id: IDEA-014
 type: idea
 title: AI-written review brief beside each review item
 version: 1
-status: proposed
+status: parked
 owner: rajeshjaluka
 derives_from: [EP-002]
 addresses: [ST-002-002]

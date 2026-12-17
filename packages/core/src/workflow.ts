@@ -1,8 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import { parseYaml } from "./safe-yaml.ts";
 import { validate } from "./schema.ts";
-import { type LinkType, SpecGaitError } from "./types.ts";
+import { replay } from "./state.ts";
+import { loadOneFolder } from "./storage.ts";
+import { type Grouping, type LinkType, SpecGaitError } from "./types.ts";
 
 export interface TypeDefinition {
   name: string;
@@ -18,6 +20,44 @@ interface RawWorkflow {
   types: Record<string, Omit<TypeDefinition, "name">>;
   links: Record<LinkType, { spreads_staleness: boolean; allowed: { from: string; to: string[] }[] }>;
   root_types: string[];
+  settings?: { increments?: { default?: Grouping; max_changed_lines?: number; exclude?: string[] } };
+}
+
+export const GROUPINGS: Grouping[] = ["story", "epic", "assertion", "custom"];
+
+/** With no settings block: one story per increment, 400 lines, lock files and generated paths excluded (DS-008 §1). */
+export const DEFAULT_SETTINGS = {
+  default: "story" as Grouping,
+  maxChangedLines: 400,
+  exclude: ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "linguist-generated"],
+};
+
+/** Refuses a bad settings value with invalid_setting, naming what is allowed (BA-003-002-003, EV-038). */
+export function checkSettings(raw: unknown, where: string): void {
+  const increments = (raw as RawWorkflow | undefined)?.settings?.increments as Record<string, unknown> | undefined;
+  if (increments === undefined || increments === null) return;
+  const fail = (path: string, message: string, rule: string, allowed?: string[]) => {
+    throw new SpecGaitError("invalid_setting", `${where}: ${message}`, [
+      { path: `settings.increments.${path}`, rule, ...(allowed ? { allowed } : {}) },
+    ]);
+  };
+  const grouping = increments.default;
+  if (grouping !== undefined && !GROUPINGS.includes(grouping as Grouping))
+    fail("default", `default must be one of ${GROUPINGS.join(", ")}`, "one of", [...GROUPINGS]);
+  const budget = increments.max_changed_lines;
+  if (budget !== undefined && !(typeof budget === "number" && Number.isInteger(budget) && budget > 0))
+    fail("max_changed_lines", "max_changed_lines must be a whole number above zero", "whole number above zero");
+  const exclude = increments.exclude;
+  if (exclude !== undefined && !(Array.isArray(exclude) && exclude.every((e) => typeof e === "string" && e.trim())))
+    fail("exclude", "exclude must be a list of paths or patterns", "list of strings");
+}
+
+/** Parses and checks a workflow document: settings first, so a bad setting is named (EV-038), then the schema. */
+export function parseWorkflow(text: string, where: string): RawWorkflow {
+  const raw = parseYaml(text, where);
+  checkSettings(raw, where);
+  validate("Workflow", raw, where);
+  return raw as RawWorkflow;
 }
 
 export const LINK_TYPES: LinkType[] = [
@@ -32,6 +72,8 @@ export const LINK_TYPES: LinkType[] = [
 /** The workflow definition in workflow/*.yaml (DS-002 section 2), validated against the Workflow schema. */
 export class Workflow {
   readonly name: string;
+  /** The WF artifact and the approved version this definition was read from (ADR-005). */
+  source?: { id: string; version: number };
   private readonly types = new Map<string, TypeDefinition>();
   private readonly byPrefix = new Map<string, TypeDefinition>();
   private readonly raw: RawWorkflow;
@@ -46,23 +88,44 @@ export class Workflow {
     }
   }
 
+  /**
+   * Reads the latest approved version of the lowest-numbered WF artifact in workflow/ (ADR-005). A proposed or
+   * draft version has no effect (T-14).
+   */
   static load(repoPath: string): Workflow {
     const dir = join(repoPath, "workflow");
-    let files: string[];
+    let folders: string[];
     try {
-      files = readdirSync(dir).filter((f) => f.endsWith(".yaml"));
+      folders = readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && /^wf-\d+$/.test(e.name))
+        .map((e) => e.name);
     } catch {
-      files = [];
+      folders = [];
     }
-    const file = files.sort()[0];
-    if (!file)
-      throw new SpecGaitError("not_found", `No workflow definition in ${dir}`, [
-        { path: "workflow", rule: "required" },
-      ]);
-    const where = `workflow/${file}`;
-    const raw = parseYaml(readFileSync(join(dir, file), "utf8"), where);
-    validate("Workflow", raw, where);
-    return new Workflow(raw as RawWorkflow);
+    const missing = (why: string) =>
+      new SpecGaitError("not_found", why, [{ path: "workflow", rule: "an approved WF version" }]);
+    const folder = folders.sort()[0];
+    const stored = folder ? loadOneFolder(repoPath, join(dir, folder)) : undefined;
+    if (!stored) throw missing(`No workflow definition (WF-001) in ${dir}`);
+    const state = replay(stored);
+    const approved = state.versions.filter((v) => v.status === "approved").at(-1);
+    const file = stored.versions.find((v) => v.number === approved?.number);
+    if (!approved || !file) throw missing(`${stored.id} has no approved version`);
+    const workflow = new Workflow(
+      parseWorkflow(file.content, `${relative(repoPath, stored.folder)}/v${file.number}.yaml`),
+    );
+    workflow.source = { id: stored.id, version: file.number };
+    return workflow;
+  }
+
+  /** The team settings in force, with the DS-008 defaults filled in. */
+  settings(): { default: Grouping; maxChangedLines: number; exclude: string[] } {
+    const s = this.raw.settings?.increments ?? {};
+    return {
+      default: s.default ?? DEFAULT_SETTINGS.default,
+      maxChangedLines: s.max_changed_lines ?? DEFAULT_SETTINGS.maxChangedLines,
+      exclude: s.exclude ?? [...DEFAULT_SETTINGS.exclude],
+    };
   }
 
   type(name: string): TypeDefinition | undefined {
