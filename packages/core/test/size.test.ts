@@ -1,8 +1,9 @@
 // ST-003-005 Keep each PR within its review-size budget; ST-003-006 Describe a PR from its increment (ADR-006).
-// Pending until their build pull requests (DS-010).
+// Active since their build pull requests (DS-010). BA-003-005-004 (a recorded reason) waits on the owner's choice
+// of where the reason is kept.
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { setSettings, sprintFor, storyWith } from "./support/ep003.ts";
 import { REPO_ROOT } from "./support/fixture-writer.ts";
 import { gitRepo, lines } from "./support/git-repo.ts";
@@ -22,40 +23,31 @@ async function onBranch(files: Record<string, string>, stories = 1) {
 }
 
 describe("ST-003-005 Keep each pull request within its review-size budget", () => {
-  pending(
-    "BA-003-005-001 counts added plus removed lines, less excluded paths, and lists what was excluded",
-    async () => {
-      const { repo, inc } = await onBranch({
-        "src/a.ts": lines(100),
-        "pnpm-lock.yaml": lines(900),
-        "gen/x.ts": lines(50),
-      });
-      await setSettings(repo, { exclude: ["pnpm-lock.yaml", "gen/**"] });
-      const size = await repo.incrementSize(inc);
-      expect(size.changedLines).toBe(100);
-      expect(size.excluded.map((f) => f.path).sort()).toEqual(["gen/x.ts", "pnpm-lock.yaml"]);
-    },
-  );
+  it("BA-003-005-001 counts added plus removed lines, less excluded paths, and lists what was excluded", async () => {
+    const { repo, inc } = await onBranch({
+      "src/a.ts": lines(100),
+      "pnpm-lock.yaml": lines(900),
+      "gen/x.ts": lines(50),
+    });
+    await setSettings(repo, { exclude: ["pnpm-lock.yaml", "gen/**"] });
+    const size = await repo.incrementSize(inc);
+    expect(size.changedLines).toBe(100);
+    expect(size.excluded.map((f) => f.path).sort()).toEqual(["gen/x.ts", "pnpm-lock.yaml"]);
+  });
 
-  pending(
-    "BA-003-005-002 over budget is a warning with the count, budget and largest files, never a refusal",
-    async () => {
-      const { repo, inc } = await onBranch({ "src/a.ts": lines(450), "src/b.ts": lines(20) });
-      const size = await repo.incrementSize(inc);
-      expect(size).toMatchObject({ changedLines: 470, budget: 400, over: true });
-      expect(size.largest[0]).toEqual({ path: "src/a.ts", added: 450, removed: 0 });
-    },
-  );
+  it("BA-003-005-002 over budget is a warning with the count, budget and largest files, never a refusal", async () => {
+    const { repo, inc } = await onBranch({ "src/a.ts": lines(450), "src/b.ts": lines(20) });
+    const size = await repo.incrementSize(inc);
+    expect(size).toMatchObject({ changedLines: 470, budget: 400, over: true });
+    expect(size.largest[0]).toEqual({ path: "src/a.ts", added: 450, removed: 0 });
+  });
 
-  pending(
-    "BA-003-005-003 an over-budget increment of several stories suggests one increment per story with estimates",
-    async () => {
-      const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(300), "src/b.ts": lines(250) }, 2);
-      const size = await repo.incrementSize(inc);
-      expect(size.suggestedSplit.map((s) => s.stories)).toEqual(stories.map((s) => [s.story]));
-      expect(size.suggestedSplit.every((s) => s.estimatedLines > 0)).toBe(true);
-    },
-  );
+  it("BA-003-005-003 an over-budget increment of several stories suggests one increment per story with estimates", async () => {
+    const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(300), "src/b.ts": lines(250) }, 2);
+    const size = await repo.incrementSize(inc);
+    expect(size.suggestedSplit.map((s) => s.stories)).toEqual(stories.map((s) => [s.story]));
+    expect(size.suggestedSplit.every((s) => s.estimatedLines > 0)).toBe(true);
+  });
 
   pending("BA-003-005-004 an over-budget increment with a recorded reason shows the reason", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(500) });
@@ -63,7 +55,7 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
     expect((await repo.incrementSize(inc)).reason).toBe("One migration that cannot be split");
   });
 
-  pending("BA-003-005-005 each part of a stack is counted on its own and named part n of m", async () => {
+  it("BA-003-005-005 each part of a stack is counted on its own and named part n of m", async () => {
     const { g, repo, inc } = await onBranch({ "src/a.ts": lines(300) });
     g.branch("work-2", "work");
     const part2 = await repo.splitIncrement(inc, RJ);
@@ -72,24 +64,21 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
     expect(await repo.incrementSize(part2.increment.id, "work")).toMatchObject({ part: 2, of: 2, changedLines: 250 });
   });
 
-  pending(
-    "EV-042 120 lines in src and 3,000 in pnpm-lock.yaml count as 120, within 400, with the lock file excluded",
-    async () => {
-      const { repo, inc } = await onBranch({ "src/a.ts": lines(120), "pnpm-lock.yaml": lines(3000) });
-      const size = await repo.incrementSize(inc);
-      expect(size).toMatchObject({ changedLines: 120, budget: 400, over: false });
-      expect(size.excluded.map((f) => f.path)).toContain("pnpm-lock.yaml");
-    },
-  );
+  it("EV-042 120 lines in src and 3,000 in pnpm-lock.yaml count as 120, within 400, with the lock file excluded", async () => {
+    const { repo, inc } = await onBranch({ "src/a.ts": lines(120), "pnpm-lock.yaml": lines(3000) });
+    const size = await repo.incrementSize(inc);
+    expect(size).toMatchObject({ changedLines: 120, budget: 400, over: false });
+    expect(size.excluded.map((f) => f.path)).toContain("pnpm-lock.yaml");
+  });
 
-  pending("EV-043 ST-A at 300 and ST-B at 250 lines report 550 of 400 with a split per story", async () => {
+  it("EV-043 ST-A at 300 and ST-B at 250 lines report 550 of 400 with a split per story", async () => {
     const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(300), "src/b.ts": lines(250) }, 2);
     const size = await repo.incrementSize(inc);
     expect(size).toMatchObject({ changedLines: 550, budget: 400, over: true });
     expect(size.suggestedSplit).toHaveLength(stories.length);
   });
 
-  pending("NFR-014 the size check of 5,000 lines in 500 files takes under 5 seconds", async () => {
+  it("NFR-014 the size check of 5,000 lines in 500 files takes under 5 seconds", async () => {
     const files: Record<string, string> = {};
     for (let i = 0; i < 500; i++) files[`src/f${i}.ts`] = lines(10);
     const { repo, inc } = await onBranch(files);

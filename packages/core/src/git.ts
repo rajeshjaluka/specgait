@@ -27,6 +27,14 @@ export interface GitReader {
   /** Whether every change on branch is on base: as an ancestor, as one squashed commit, or commit by commit. */
   mergedInto(branch: string, base: string): Promise<MergeCheck>;
   deleteRemoteBranch(branch: string): Promise<void>;
+  /** The commit where head left base. */
+  mergeBase(base: string, head: string): Promise<string>;
+  /** True when ref names a commit. */
+  hasRef(ref: string): Promise<boolean>;
+  /** Added and removed lines per file from base to head (binary files count as zero). */
+  changedLines(base: string, head: string): Promise<{ path: string; added: number; removed: number }[]>;
+  /** The paths that have the git attribute set, such as linguist-generated. */
+  checkAttr(paths: string[], attribute: string): Promise<Set<string>>;
   /** Switches to the default branch, pulls it and prunes remote branches deleted on the server. */
   syncDefault(): Promise<{ branch: string; pulled: boolean; pruned: string[] }>;
 }
@@ -144,6 +152,37 @@ export class GitCli implements GitReader {
       return { merged: true, how: "rebased", commit, authors };
     }
     return { merged: false, unmatched };
+  }
+
+  async mergeBase(base: string, head: string): Promise<string> {
+    return this.git(["merge-base", await this.rev(base), await this.rev(head)]);
+  }
+
+  async hasRef(ref: string): Promise<boolean> {
+    if (ref.startsWith("-")) return false;
+    return (await this.try(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])) !== undefined;
+  }
+
+  async changedLines(base: string, head: string): Promise<{ path: string; added: number; removed: number }[]> {
+    const out = await this.git(["diff", "--numstat", "-z", "--no-renames", await this.rev(base), await this.rev(head)]);
+    const files: { path: string; added: number; removed: number }[] = [];
+    for (const record of out.split("\0")) {
+      const match = /^(\d+|-)\t(\d+|-)\t(.+)$/s.exec(record.replace(/^\n/, ""));
+      if (!match) continue;
+      const count = (n: string | undefined) => (n === "-" || n === undefined ? 0 : Number(n));
+      files.push({ path: match[3] as string, added: count(match[1]), removed: count(match[2]) });
+    }
+    return files;
+  }
+
+  async checkAttr(paths: string[], attribute: string): Promise<Set<string>> {
+    const found = new Set<string>();
+    if (paths.length === 0) return found;
+    const out = await this.git(["check-attr", "-z", "--stdin", attribute], `${paths.join("\0")}\0`);
+    const parts = out.split("\0");
+    for (let i = 0; i + 2 < parts.length; i += 3)
+      if (parts[i + 2] === "set" || parts[i + 2] === "true") found.add(parts[i] as string);
+    return found;
   }
 
   async deleteRemoteBranch(branch: string): Promise<void> {

@@ -4,12 +4,13 @@ import { GitCli, type GitReader } from "./git.ts";
 import { type Group, loadGroups, people, policy } from "./groups.ts";
 import { sha256 } from "./hash.ts";
 import { brokenLine } from "./history.ts";
-import { implementedByMerged, isOpen, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
+import { branchOf, implementedByMerged, isOpen, openIncrementFor, requireFreeTail, stackOf } from "./increments.ts";
 import { splitByGate } from "./issue-policy.ts";
 import { requireTransition } from "./lifecycle.ts";
 import { checkPlan, planPath, proposePlan, readPlan, writePlan } from "./plan.ts";
 import * as reports from "./reports.ts";
 import { validate } from "./schema.ts";
+import { measure } from "./size.ts";
 import { staleMarks } from "./staleness.ts";
 import { type ArtifactState, apply, latest, replay } from "./state.ts";
 import {
@@ -834,8 +835,61 @@ export class FileRepo implements Repo {
   async setIncrementReason(_id: string, _reason: string, _actor: Actor): Promise<void> {
     notImplemented("increment reason");
   }
-  async incrementSize(_id?: string, _base?: string): Promise<SizeResult> {
-    notImplemented("increment size");
+  /**
+   * Counts an increment's changed lines against the team budget (BA-003-005-001 to -005). Without an ID it uses the
+   * open increment recorded for the current branch. Each part of a stack is counted from the part before it.
+   */
+  async incrementSize(id?: string, base?: string): Promise<SizeResult> {
+    const snap = this.load();
+    const git = await GitCli.open(this.path);
+    const current = await git.currentBranch();
+    const inc = id ? snap.get(id) : this.incrementOnBranch(snap, current);
+    if (inc && inc.type !== "increment")
+      throw new SpecGaitError("invalid_field", `${inc.id} is not an increment`, [{ path: "id", rule: "type" }]);
+    const branch = inc ? branchOf(inc.stored.versions.at(-1)?.content ?? "") : undefined;
+    const head = branch && (await git.hasRef(branch)) ? branch : "HEAD";
+    const stack = inc ? stackOf(snap, inc.id) : [];
+    const position = inc ? stack.indexOf(inc.id) : 0;
+    const before = position > 0 ? snap.get(stack[position - 1] as string) : undefined;
+    const previousBranch = before ? branchOf(before.stored.versions.at(-1)?.content ?? "") : undefined;
+    let from = base ?? (previousBranch && (await git.hasRef(previousBranch)) ? previousBranch : undefined);
+    if (!from) {
+      const main = await git.defaultBranch();
+      from = (await git.hasRef(main)) ? main : `origin/${main}`;
+    }
+    if (!(await git.hasRef(from)))
+      throw new SpecGaitError("not_found", `${from} is not a branch or commit here`, [
+        { path: "base", rule: "exists" },
+      ]);
+    const settings = snap.workflow.settings();
+    const stories = inc
+      ? inc.links
+          .filter((l) => l.type === "implements" && snap.artifacts.get(l.target)?.type === "story")
+          .map((l) => l.target)
+      : [];
+    const measured = await measure({
+      git,
+      base: from,
+      head,
+      budget: settings.maxChangedLines,
+      exclude: settings.exclude,
+      stories,
+    });
+    return {
+      ...(inc ? { increment: inc.id } : {}),
+      part: position + 1,
+      of: Math.max(stack.length, 1),
+      ...measured,
+    };
+  }
+
+  /** The newest open increment recorded for this branch. */
+  private incrementOnBranch(snap: Snapshot, branch: string | undefined): ArtifactState | undefined {
+    if (!branch) return undefined;
+    return [...snap.artifacts.values()]
+      .filter((s) => isOpen(s) && branchOf(s.stored.versions.at(-1)?.content ?? "") === branch)
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .at(-1);
   }
   async describeIncrement(_id?: string): Promise<{ increment: string; markdown: string }> {
     notImplemented("increment describe");
