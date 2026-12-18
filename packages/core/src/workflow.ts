@@ -21,7 +21,16 @@ interface RawWorkflow {
   types: Record<string, Omit<TypeDefinition, "name">>;
   links: Partial<Record<LinkType, { spreads_staleness: boolean; allowed: { from: string; to: string[] }[] }>>;
   root_types: string[];
-  settings?: { increments?: { default?: Grouping; max_changed_lines?: number; exclude?: string[] } };
+  settings?: {
+    increments?: { default?: Grouping; max_changed_lines?: number; exclude?: string[] };
+    tests?: TestSettings;
+  };
+}
+
+/** How SpecGait runs a test tool or an agent, from the approved WF-001 version only (OQ-026 Q4 and Q5). */
+export interface TestSettings {
+  run?: { command: string[]; report: string };
+  agent?: { command: string[]; report: string; name: string };
 }
 
 export const GROUPINGS: Grouping[] = ["story", "epic", "assertion", "custom"];
@@ -120,6 +129,11 @@ export class Workflow {
     );
     workflow.source = { id: stored.id, version: file.number };
     return workflow;
+  }
+
+  /** The test command and agent command in force, if the team set them. */
+  testSettings(): TestSettings {
+    return this.raw.settings?.tests ?? {};
   }
 
   /** The team settings in force, with the DS-008 defaults filled in. */

@@ -1,8 +1,9 @@
 // DS-008 section 2: one test per EP-003 command for the --json envelope and exit codes.
-// Pending until the build pull request for each command's story (DS-010).
+// Each was pending until the build pull request for its command's story (DS-010).
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gitRepo, lines } from "../../core/test/support/git-repo.ts";
-import { pending } from "../../core/test/support/pending.ts";
 import { run } from "../src/index.ts";
 
 const ACTOR = { SPECGAIT_ACTOR: "rajeshjaluka" };
@@ -49,8 +50,28 @@ describe("DS-008 EP-003 commands", () => {
     expect(body.result).toMatchObject({ changed_lines: 500, over: true });
   });
 
-  pending("CLI increment describe prints markdown", async () => {
+  it("CLI increment describe prints markdown", async () => {
     expect((await json(["increment", "describe", "INC-999"], gitRepo().dir)).body.error.code).toBe("not_found");
+  });
+
+  it("CLI test import of a missing report exits 3; a SpecGait JSON report lists names without an ID", async () => {
+    const g = gitRepo();
+    expect((await json(["test", "import", "none.json"], g.dir)).exitCode).toBe(3);
+    writeFileSync(join(g.dir, "r.json"), JSON.stringify({ results: [{ name: "no id", outcome: "pass" }] }));
+    const { exitCode, body } = await json(["test", "import", "r.json"], g.dir);
+    expect(exitCode).toBe(0);
+    expect(body.result).toMatchObject({ source: "file", recorded: [], unmatched: ["no id"] });
+  });
+
+  it("CLI test record with an unknown outcome is a usage error, exit 2", async () => {
+    expect((await run(["test", "record", "EV-001", "maybe"], { cwd: gitRepo().dir, env: ACTOR })).exitCode).toBe(2);
+  });
+
+  it("CLI test run without a configured command refuses with invalid_setting", async () => {
+    const dir = gitRepo().dir;
+    for (const flag of [[], ["--agent"]]) {
+      expect((await json(["test", "run", ...flag], dir)).body.error.code).toBe("invalid_setting");
+    }
   });
 
   it("CLI branches reports and changes nothing; --delete refuses an agent with exit 1", async () => {

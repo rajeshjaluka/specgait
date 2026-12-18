@@ -2,7 +2,7 @@
 id: DS-008
 type: design
 title: EP-003 command contract
-version: 2
+version: 3
 status: proposed
 owner: rajeshjaluka
 derives_from: [DS-007, DS-002]
@@ -46,6 +46,9 @@ settings:
 | `specgait branches --delete <branch>...` | Delete the named branches, only if every one is offered | BA-003-001-003 |
 | `specgait sync` | Switch to the default branch, pull, and prune deleted remote branches | BA-003-001-005 |
 | `specgait new issue "<title>" --affects <ID>...` | Create an ISS draft with `affects` links; one issue per gate when the targets' gates differ, joined by `shares_cause` (ADR-007) | BA-003-007-001, BA-003-007-002 |
+| `specgait test import <file> [--commit SHA]` | Record the results in a Vitest, Jest, SpecGait JSON or JUnit XML report, matched by the ID each test name starts with; source `file` | BA-003-006-002, OQ-026 |
+| `specgait test record <ID> <pass\|fail\|skipped> [--commit SHA]` | Record one result by hand; source `manual` | BA-003-006-002, OQ-026 |
+| `specgait test run [--agent]` | Run the approved `settings.tests.run` command (source `tool`), or `settings.tests.agent` (source `llm`, with the agent's name), without a shell, then record its report | BA-003-006-002, OQ-026 |
 
 Without an INC-ID, `size` and `describe` use the INC recorded for the current branch. `trace` shows issues through their `affects` links (BA-003-007-004).
 
@@ -66,3 +69,4 @@ Sprint 002 tests will name these commands; the Sprint 001 coverage check reads D
 ## Change log
 
 - Version 2 (Phase 4): stacks use a `follows` link (OQ-024, ADR-007); settings live in the versioned workflow definition WF-001 (OQ-022, ADR-005); `new issue` splits by gate (OQ-025); new codes `git_too_old` and `issue_gates_differ`.
+- Version 3 (Phase 6, ST-003-006): test results from four sources, as the owner chose in OQ-026: `test import`, `test record` and `test run [--agent]`. Each result is a `test_recorded` history line on the test or eval artifact, and the pull request description shows the latest one for the branch's commit with its source.

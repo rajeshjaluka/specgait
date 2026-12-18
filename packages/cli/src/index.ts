@@ -10,6 +10,7 @@ import {
   type Repo,
   requireGitRepository,
   SpecGaitError,
+  type TestOutcome,
 } from "@specgait/core";
 import { Command, CommanderError } from "commander";
 
@@ -72,6 +73,8 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
   let output: unknown;
   let exitCode = 0;
   let usage = "";
+  /** Text printed as it is without --json (the PR description). */
+  let plainText: string | undefined;
 
   const program = new Command("specgait")
     .exitOverride()
@@ -259,10 +262,43 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
       output = { increment: id, reason: text.trim() };
     });
   increment
+    .command("describe [id]")
+    .description("Print the pull request description for the increment")
+    .action(async (id: string | undefined) => {
+      const result = await (await repo()).describeIncrement(id);
+      output = result;
+      plainText = result.markdown;
+    });
+  increment
     .command("split <id>")
     .description("Create the next part of a stack: a new increment for the rest that follows this one")
     .action(async (id: string) => {
       output = await (await gitRepo()).splitIncrement(id, actorFrom(env));
+    });
+  const test = program.command("test").description("Test results for pull request descriptions (OQ-026)");
+  test
+    .command("import <file>")
+    .description("Record the results in a Vitest, Jest, SpecGait JSON or JUnit XML report")
+    .option("--commit <sha>", "the commit that was tested (default: the one checked out)")
+    .action(async (file: string, o: { commit?: string }) => {
+      output = await (await repo()).importTestResults(resolve(options.cwd, file), actorFrom(env), {
+        ...(o.commit ? { commit: o.commit } : {}),
+      });
+    });
+  test
+    .command("record <id> <outcome>")
+    .description("Record one result by hand: pass, fail or skipped")
+    .option("--commit <sha>", "the commit that was tested (default: the one checked out)")
+    .action(async (id: string, outcome: string, o: { commit?: string }) => {
+      if (!["pass", "fail", "skipped"].includes(outcome)) throw new UsageError("outcome must be pass, fail or skipped");
+      output = await (await gitRepo()).recordTestResult(id, outcome as TestOutcome, actorFrom(env), o.commit);
+    });
+  test
+    .command("run")
+    .description("Run the team's approved test command (or, with --agent, its agent command) and record the report")
+    .option("--agent", "have the configured agent run the tests; results are marked as LLM-reported")
+    .action(async (o: { agent?: boolean }) => {
+      output = await (await gitRepo()).runTests(actorFrom(env), { agent: Boolean(o.agent) });
     });
   program
     .command("settings")
@@ -324,5 +360,6 @@ export async function run(argv: string[], options: { cwd: string; env?: Env }): 
   const envelope = error ? { ok: false, error } : { ok: true, result: snake(output) };
   if (json) return { stdout: JSON.stringify(envelope), exitCode };
   if (error) return { stdout: `${usage}error ${error.code}: ${error.message}`.trimEnd(), exitCode };
+  if (plainText !== undefined) return { stdout: plainText, exitCode };
   return { stdout: JSON.stringify(envelope.result ?? {}, null, 2), exitCode };
 }
