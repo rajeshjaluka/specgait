@@ -45,11 +45,11 @@ A review item is a version waiting at a gate for a group member. A review outcom
 | ST-002-004 | See gate progress | Everyone knows what a gate still needs |
 | ST-002-005 | Rework and resubmit | Feedback is never lost between versions |
 | ST-002-006 | Revisit an earlier gate | Iteration is safe and its impact visible |
-| ST-002-007 | Browse and reactivate parked items | No idea is lost |
+| ST-002-007 | Browse and reactivate parked items | No idea is lost, and it can move to where it now belongs |
 | ST-002-008 | Sign in with a known identity | Only members decide, and every decision is attributed |
 | ST-002-009 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
 | ST-002-010 | Allow only each phase's artifact types | A phase holds only the artifacts that belong to it |
-| ST-002-011 | Define the team's phases and lifecycles | Each team's process, not ours, is what SpecGait shows |
+| ST-002-011 | Run sprints through the team's phase gates | Sprints run in parallel, each at its own phase |
 
 ## Scope boundaries (Step 1.5)
 
