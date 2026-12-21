@@ -31,15 +31,15 @@ One screen with a queue on the left and four stacked panels on the right. At pho
 
 | Panel | What it shows | Assertions |
 | --- | --- | --- |
-| 1. Queue | Items waiting for me, grouped as "Approve or return", "Confirm unaffected" and "Returned to you", oldest first; filters by gate; each item shows its lifecycle as small coloured dashes | BA-002-001-001 to BA-002-001-004 |
-| 2a. Workflow phase | A tinted box with the sprint's phase as nine segments: solid green done, green outline current, grey to come. The heading names the phase and the sprint | BA-002-004-003, BA-002-004-005 |
+| 1. Queue | Items waiting for me, each with its sprint number, grouped as "Approve or return", "Confirm unaffected" and "Returned to you", oldest first; filters by gate; each item shows its lifecycle as small coloured dashes | BA-002-001-001 to BA-002-001-004 |
+| 2a. Workflow phase | A tinted box headed by the sprint number (for example "Sprint 003"), then "Phase 4 of 8: Architecture" and the sprint's scope; below, the nine phases as segments: solid green done, green outline current, grey to come | BA-002-004-003, BA-002-004-005 |
 | 2b. Artifact lifecycle | A white box: the artifact's ID and title on the left half, and its lifecycle as chevrons on the right half (done with a tick, current in blue, returned or stale in orange with "!", to come in grey). No names or dates | BA-002-004-004 |
 | 3. Decision | "If you approve" with what would become stale, the gate's quorum and each recorded vote, then Park, Return with feedback and Approve as a role. Return and Park open a required text box. It stays in view while panel 4 scrolls | BA-002-002-005, BA-002-003-001 to BA-002-003-003, BA-002-003-006, BA-002-004-001 |
 | 4. Review page | "What changed" first when there is an approved baseline, then the content with a Quote button beside each passage (quotes go into Return feedback), and a side column with links and the tests and evals with their latest results | BA-002-002-001 to BA-002-002-004, BA-002-003-004 |
 
 After an outcome is recorded, the item leaves the queue, a confirmation says it was recorded in history, and the next item opens.
 
-Rules from the owner's review, recorded in `docs/workflow.md` (PR 57): all artifacts of a sprint are in one phase, so the phase tracker belongs to the sprint and is the same for every item in the queue; a change to an earlier phase sends the sprint back (BA-002-006-003).
+The screen follows the owner's hierarchy: each sprint goes through all the workflow phases, and each artifact within a phase has its own lifecycle. Rules from the owner's review, recorded in `docs/workflow.md` (PR 57): all artifacts of a sprint are in one phase, so the phase tracker belongs to the sprint and is the same for every item in the queue; a change to an earlier phase sends the sprint back (BA-002-006-003).
 
 ## Not yet designed (Step 3.4 gaps)
 
