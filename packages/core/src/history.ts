@@ -1,4 +1,4 @@
-// The append-only, hash-chained history (ST-001-007) and the git merge driver for it (ADR-002).
+// The append-only, hash-chained history (ST-007) and the git merge driver for it (ADR-002).
 import { sha256 } from "./hash.ts";
 import { SpecGaitError } from "./types.ts";
 

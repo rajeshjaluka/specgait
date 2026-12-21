@@ -9,7 +9,7 @@ import { approve, RJ } from "./helpers.ts";
  */
 const BUSINESS_REVIEWER = "cy";
 
-/** Changes WF-001's settings block through edit, save, submit and a tech-lead approval (BA-003-002-004). */
+/** Changes WF-001's settings block through edit, save, submit and a tech-lead approval (BA-100). */
 export async function setSettings(repo: Repo, increments: Record<string, unknown>, tests?: Record<string, unknown>) {
   const { draftPath } = await repo.edit("WF-001", RJ);
   const text = readFileSync(draftPath, "utf8").replace(/\nsettings:[\s\S]*$/, "");

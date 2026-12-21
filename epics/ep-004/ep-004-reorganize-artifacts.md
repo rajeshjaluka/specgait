@@ -20,9 +20,9 @@ governed_by: [FND-001, FND-002]
 
 | ID | Story | Constraint it targets |
 | --- | --- | --- |
-| ST-004-001 | Number each artifact type on its own | IDs never change and never claim a parent |
-| ST-004-002 | Move an artifact to another parent | Relationships can change without losing identity |
-| ST-004-003 | See artifacts as a tree | Relationships are visible without nested IDs or folders |
+| ST-026 | Number each artifact type on its own | IDs never change and never claim a parent |
+| ST-027 | Move an artifact to another parent | Relationships can change without losing identity |
+| ST-028 | See artifacts as a tree | Relationships are visible without nested IDs or folders |
 
 Candidate stories, to be written once the owner confirms them (discussed Dec 21, 2026):
 

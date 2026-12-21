@@ -47,7 +47,7 @@ New threats from EP-003, added to the DS-004 register when Phase 5 writes their 
 | --- | --- | --- |
 | T-12 | A branch name or path crafted to inject a command or option, such as `--upload-pack=...` or `; rm -rf` | `execFile` with argument arrays, never a shell; names after `--`; `git check-ref-format` before use (ADR-006) |
 | T-13 | An agent deletes branches, or a person deletes someone else's unmerged work | `agent_cannot_delete` when `SPECGAIT_AGENT` is set; only branches the report offers; author or developer-group member only; nothing deleted if any name is refused (DS-008 §3) |
-| T-14 | Settings weakened to hide oversized pull requests (a huge budget, or `exclude: ["**"]`) | Settings change only through a new WF version at the tech-lead gate (ADR-005); the size report always lists what was excluded (BA-003-005-001) |
+| T-14 | Settings weakened to hide oversized pull requests (a huge budget, or `exclude: ["**"]`) | Settings change only through a new WF version at the tech-lead gate (ADR-005); the size report always lists what was excluded (BA-111) |
 | T-15 | An issue routed to a weaker gate than the artifact it changes | The gate comes from the `affects` targets at vote time; one gate per issue; "the strictest gate decides" is never offered (ADR-007) |
 | T-16 | A git credential written into an artifact, a prompt or a log | No credentials read or stored (NFR-013); git output is not copied into history; the Sprint 001 secret check in `specgait check` covers new files |
 
@@ -59,4 +59,4 @@ DS-005 version 4 (schemas and budgets) and DS-008 version 2 (commands).
 
 ## Gate (Step 4.6)
 
-The developer group approves this baseline (APR-034). BA-003-007-001 version 2 also needs the business-user group (APR-033), and IDEA-006 version 3 and DS-008 version 2 need the business-and-developer group (APR-033 and APR-034, one per role).
+The developer group approves this baseline (APR-034). BA-119 version 2 also needs the business-user group (APR-033), and IDEA-006 version 3 and DS-008 version 2 need the business-and-developer group (APR-033 and APR-034, one per role).

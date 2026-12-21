@@ -49,7 +49,7 @@ function snake(value: unknown): unknown {
   );
 }
 
-/** Who is acting: SPECGAIT_ACTOR, or SPECGAIT_AGENT for an agent (recorded as kind agent, BA-001-007-004). */
+/** Who is acting: SPECGAIT_ACTOR, or SPECGAIT_AGENT for an agent (recorded as kind agent, BA-040). */
 function actorFrom(env: Env): Actor {
   const agent = env.SPECGAIT_AGENT?.trim();
   const step = env.SPECGAIT_STEP?.trim();

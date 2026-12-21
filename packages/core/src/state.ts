@@ -29,7 +29,7 @@ function setStatus(state: ArtifactState, version: number | undefined, status: Ar
   if (target) target.status = status;
 }
 
-/** Applies one history entry to the state. Rules come from the status lifecycle (BA-001-003-002). */
+/** Applies one history entry to the state. Rules come from the status lifecycle (BA-012). */
 export function apply(state: ArtifactState, entry: HistoryEntry): void {
   switch (entry.action) {
     case "created":
@@ -52,7 +52,7 @@ export function apply(state: ArtifactState, entry: HistoryEntry): void {
     case "reactivated":
       setStatus(state, entry.version, "draft");
       break;
-    // A review vote changes the status only when it completed the quorum (DS-005 v3, ST-001-004).
+    // A review vote changes the status only when it completed the quorum (DS-005 v3, ST-004).
     case "approved":
       if (entry.quorum_met === true && entry.version !== undefined) becomeBaseline(state, entry.version);
       break;
@@ -77,7 +77,7 @@ export function apply(state: ArtifactState, entry: HistoryEntry): void {
 
 /**
  * A version becomes the approved baseline: the previous approved or stale version of the same artifact
- * becomes superseded (BA-001-003-004).
+ * becomes superseded (BA-014).
  */
 export function becomeBaseline(state: ArtifactState, version: number): void {
   for (const v of state.versions) {

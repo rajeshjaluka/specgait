@@ -1,4 +1,4 @@
-// The status lifecycle (ST-001-003, BA-001-003-002): the only transitions a version may make.
+// The status lifecycle (ST-003, BA-012): the only transitions a version may make.
 import type { ArtifactStatus } from "./types.ts";
 import { SpecGaitError } from "./types.ts";
 

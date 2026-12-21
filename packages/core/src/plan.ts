@@ -1,4 +1,4 @@
-// Sprint planning (ST-003-004, DS-008 §2-3): propose one increment per grouping unit in build order, let a person
+// Sprint planning (ST-022, DS-008 §2-3): propose one increment per grouping unit in build order, let a person
 // edit plan.yaml, check it again, and save it as INC drafts.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -100,7 +100,7 @@ function buildOrder(count: number, links: [number, number][]): number[] | undefi
 
 const label = (e: PlanEntry) => e.items[0] ?? "";
 
-/** Checks a plan: every ready item once, a buildable order and no cycle (BA-003-004-003, EV-041). */
+/** Checks a plan: every ready item once, a buildable order and no cycle (BA-107, EV-041). */
 export function checkPlan(snap: Snapshot, sprint: ArtifactState, plan: PlanFile): Problem[] {
   const problems: Problem[] = [];
   const seen = new Map<string, number>();
@@ -137,7 +137,7 @@ export function checkPlan(snap: Snapshot, sprint: ArtifactState, plan: PlanFile)
   return problems;
 }
 
-/** One entry per grouping unit, in build order, and what is left out (BA-003-004-001, -002, -004). */
+/** One entry per grouping unit, in build order, and what is left out (BA-105, -002, -004). */
 export function proposePlan(snap: Snapshot, sprint: ArtifactState): PlanFile {
   const grouping = snap.workflow.settings().default;
   const stories = storiesInScope(snap, sprint);

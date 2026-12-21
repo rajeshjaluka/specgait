@@ -1,15 +1,15 @@
-// ST-001-003 Manage the status lifecycle
+// ST-003 Manage the status lifecycle
 import { describe, expect, it } from "vitest";
 import { approve, approvedChain, emptyRepo, RJ, refused, saveContent, statusOf } from "./support/helpers.ts";
 
-describe("ST-001-003 Manage the status lifecycle", () => {
-  it("BA-001-003-001 submitting a draft makes it proposed", async () => {
+describe("ST-003 Manage the status lifecycle", () => {
+  it("BA-011 submitting a draft makes it proposed", async () => {
     const repo = await emptyRepo();
     const epic = await repo.create({ type: "epic", title: "E", owner: RJ.name, actor: RJ });
     expect((await repo.submit(epic.id, RJ)).status).toBe("proposed");
   });
 
-  it("BA-001-003-002 refuses transitions outside the allowed set and leaves the status unchanged", async () => {
+  it("BA-012 refuses transitions outside the allowed set and leaves the status unchanged", async () => {
     const repo = await emptyRepo();
     const epic = await repo.create({ type: "epic", title: "E", owner: RJ.name, actor: RJ });
     // draft -> approved is not allowed
@@ -32,7 +32,7 @@ describe("ST-001-003 Manage the status lifecycle", () => {
     expect(await statusOf(repo, other.id)).toBe("parked");
   });
 
-  it("BA-001-003-003 saving over an approved version creates a draft and keeps the approved baseline", async () => {
+  it("BA-013 saving over an approved version creates a draft and keeps the approved baseline", async () => {
     const repo = await emptyRepo();
     const { assertion } = await approvedChain(repo);
     const saved = await saveContent(repo, assertion, "Changed");
@@ -40,7 +40,7 @@ describe("ST-001-003 Manage the status lifecycle", () => {
     expect(await statusOf(repo, assertion, 1)).toBe("approved");
   });
 
-  it("BA-001-003-004 approving a new version supersedes the previous approved version", async () => {
+  it("BA-014 approving a new version supersedes the previous approved version", async () => {
     const repo = await emptyRepo();
     const { assertion } = await approvedChain(repo);
     await saveContent(repo, assertion, "Changed");
@@ -50,7 +50,7 @@ describe("ST-001-003 Manage the status lifecycle", () => {
     expect(await statusOf(repo, assertion, 1)).toBe("superseded");
   });
 
-  it("BA-001-003-005 reactivating a parked version makes it draft, keeps earlier outcomes visible, and records it", async () => {
+  it("BA-015 reactivating a parked version makes it draft, keeps earlier outcomes visible, and records it", async () => {
     const repo = await emptyRepo();
     const epic = await repo.create({ type: "epic", title: "E", owner: RJ.name, actor: RJ });
     await repo.submit(epic.id, RJ);

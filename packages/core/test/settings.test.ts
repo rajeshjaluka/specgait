@@ -1,12 +1,12 @@
-// ST-003-002 Set the team's grouping default (ADR-005). Active since its build pull request (DS-010); the two
-// planning tests since ST-003-004's.
+// ST-020 Set the team's grouping default (ADR-005). Active since its build pull request (DS-010); the two
+// planning tests since ST-022's.
 import { describe, expect, it } from "vitest";
 import { setSettings, sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo } from "./support/git-repo.ts";
 import { RJ, refused } from "./support/helpers.ts";
 
-describe("ST-003-002 Set the team's grouping default", () => {
-  it("BA-003-002-001 with no grouping set, each planned increment implements exactly one story", async () => {
+describe("ST-020 Set the team's grouping default", () => {
+  it("BA-097 with no grouping set, each planned increment implements exactly one story", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     const a = await storyWith(repo, epic, "A");
@@ -16,7 +16,7 @@ describe("ST-003-002 Set the team's grouping default", () => {
     expect(plan.increments.map((i) => i.items)).toEqual([[a.story], [b.story]]);
   });
 
-  it("BA-003-002-002 a grouping default of epic is used by later planning", async () => {
+  it("BA-098 a grouping default of epic is used by later planning", async () => {
     const repo = await gitRepo().open();
     const { epic, sprint } = await sprintFor(repo);
     await storyWith(repo, epic, "A");
@@ -27,7 +27,7 @@ describe("ST-003-002 Set the team's grouping default", () => {
     expect(plan.increments.map((i) => i.items)).toEqual([[epic]]);
   });
 
-  it("BA-003-002-003 sets the budget and exclusions, and refuses a budget that is not a whole number above zero", async () => {
+  it("BA-099 sets the budget and exclusions, and refuses a budget that is not a whole number above zero", async () => {
     const repo = await gitRepo().open();
     await setSettings(repo, { max_changed_lines: 250, exclude: ["docs/**"] });
     expect(await repo.settings()).toMatchObject({ maxChangedLines: 250, exclude: ["docs/**"] });
@@ -36,7 +36,7 @@ describe("ST-003-002 Set the team's grouping default", () => {
     }
   });
 
-  it("BA-003-002-004 a settings change is a new WF-001 version with history, in force only after the tech-lead gate", async () => {
+  it("BA-100 a settings change is a new WF-001 version with history, in force only after the tech-lead gate", async () => {
     const repo = await gitRepo().open();
     const before = await repo.settings();
     const { draftPath } = await repo.edit("WF-001", RJ);

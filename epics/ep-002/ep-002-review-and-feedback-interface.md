@@ -39,21 +39,21 @@ A review item is a version waiting at a gate for a group member. A review outcom
 
 | ID | Story | Constraint it targets |
 | --- | --- | --- |
-| ST-002-001 | See my review queue | Nothing waits unseen |
-| ST-002-002 | Review an artifact in context | Decisions rest on evidence |
-| ST-002-003 | Record a review outcome | Every decision is recorded the same way |
-| ST-002-004 | See gate progress | Everyone knows what a gate still needs |
-| ST-002-005 | Rework and resubmit | Feedback is never lost between versions |
-| ST-002-006 | Revisit an earlier gate | Iteration is safe and its impact visible |
-| ST-002-007 | Browse and reactivate parked items | No idea is lost, and it can move to where it now belongs |
-| ST-002-008 | Sign in with a known identity | Only members decide, and every decision is attributed |
-| ST-002-009 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
-| ST-002-010 | Allow only each phase's artifact types | A phase holds only the artifacts that belong to it |
-| ST-002-011 | Run sprints through the team's phase gates | Sprints run in parallel, each at its own phase |
+| ST-008 | See my review queue | Nothing waits unseen |
+| ST-009 | Review an artifact in context | Decisions rest on evidence |
+| ST-010 | Record a review outcome | Every decision is recorded the same way |
+| ST-011 | See gate progress | Everyone knows what a gate still needs |
+| ST-012 | Rework and resubmit | Feedback is never lost between versions |
+| ST-013 | Revisit an earlier gate | Iteration is safe and its impact visible |
+| ST-014 | Browse and reactivate parked items | No idea is lost, and it can move to where it now belongs |
+| ST-015 | Sign in with a known identity | Only members decide, and every decision is attributed |
+| ST-016 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
+| ST-017 | Allow only each phase's artifact types | A phase holds only the artifacts that belong to it |
+| ST-018 | Run sprints through the team's phase gates | Sprints run in parallel, each at its own phase |
 
 ## Scope boundaries (Step 1.5)
 
-Non-functional requirements are NFR-007 to NFR-012 in this folder.
+Non-functional requirements are NFR-007 to NFR-012 in `nfrs/`.
 
 Out of scope:
 
@@ -68,7 +68,7 @@ Out of scope:
 
 | ID | Risk | Mitigation |
 | --- | --- | --- |
-| R-4 | Role-based visibility hides context a reviewer needs | Restricted neighbours still show ID and type (BA-002-009-003); gates are checked to stay reviewable (BA-002-009-005) |
+| R-4 | Role-based visibility hides context a reviewer needs | Restricted neighbours still show ID and type (BA-079); gates are checked to stay reviewable (BA-081) |
 | R-5 | Outcomes written by the server collide with pull requests in flight | OQ-008 decides how outcomes reach git; test with two reviewers at once |
 | R-6 | The interface grows into a general ticket tool | Keep to the gate review flow; new capabilities need a new epic |
 

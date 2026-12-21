@@ -7,7 +7,7 @@ status: proposed
 owner: rajeshjaluka
 derives_from: [OQ-024, OQ-025, IDEA-010, DS-008]
 governed_by: [FND-001, FND-003]
-drivers: [BA-003-003-004, BA-003-004-005, BA-003-004-006, BA-003-005-005, BA-003-007-001, BA-003-007-002]
+drivers: [BA-104, BA-109, BA-110, BA-115, BA-119, BA-120]
 decision: stacks use a follows link with part numbers computed; issues use an affects link, take their gate from what they affect, and are split one per gate and joined by a shares_cause link, in one issue policy module
 alternatives: [part and stack fields, a stack artifact, every gate approves one issue, one gate accepts the problem]
 reversibility: medium
@@ -29,11 +29,11 @@ The owner chose option 3 of OQ-024 (a `follows` link, part numbers worked out by
 | `affects` | issue to any type except issue | All of one issue's `affects` targets share one gate |
 | `shares_cause` | issue to issue | Joins issues split from one problem; recorded on the newer issue |
 
-**Stacks.** Part 1 is the increment that follows nothing and is followed by something. "Part n of m" is computed by walking the chain and is never stored. Coverage and readiness count a story as implemented only when every increment in its stack is merged (BA-003-004-006).
+**Stacks.** Part 1 is the increment that follows nothing and is followed by something. "Part n of m" is computed by walking the chain and is never stored. Coverage and readiness count a story as implemented only when every increment in its stack is merged (BA-110).
 
 **Issue gates.** The `issue` type's gate is `{ from: affects }`: the gate of the type of the artifacts it affects, resolved when a vote is recorded (OQ-017).
 
-**Issue policy module.** One module in `packages/core` decides how a new issue's `affects` targets become issues: today it groups targets by gate and creates one issue per group, each joined to the first by `shares_cause` (BA-003-007-001 version 2). A team setting can replace the policy later without touching `new issue` or `decide`. The policy "the strictest gate decides" is never offered.
+**Issue policy module.** One module in `packages/core` decides how a new issue's `affects` targets become issues: today it groups targets by gate and creates one issue per group, each joined to the first by `shares_cause` (BA-119 version 2). A team setting can replace the policy later without touching `new issue` or `decide`. The policy "the strictest gate decides" is never offered.
 
 ## Alternatives considered
 

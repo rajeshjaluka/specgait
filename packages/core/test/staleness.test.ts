@@ -1,4 +1,4 @@
-// ST-001-005 Mark downstream artifacts stale
+// ST-005 Mark downstream artifacts stale
 import { describe, expect, it } from "vitest";
 import { approve, approvedChain, emptyRepo, RJ, saveContent, statusOf } from "./support/helpers.ts";
 
@@ -24,8 +24,8 @@ async function approveNewVersion(repo: Awaited<ReturnType<typeof graph>>["repo"]
   return approve(repo, id, RJ.name, role);
 }
 
-describe("ST-001-005 Mark downstream artifacts stale", () => {
-  it("BA-001-005-001 marks a direct dependent stale and names the cause", async () => {
+describe("ST-005 Mark downstream artifacts stale", () => {
+  it("BA-026 marks a direct dependent stale and names the cause", async () => {
     const g = await graph();
     const result = await approveNewVersion(g.repo, g.assertion, "business-user");
     expect(result.markedStale.map((a) => a.id)).toEqual([g.test]);
@@ -34,7 +34,7 @@ describe("ST-001-005 Mark downstream artifacts stale", () => {
     expect(mark).toMatchObject({ cause: g.assertion, version: 1 });
   });
 
-  it("BA-001-005-002 marks transitive dependents stale with the path", async () => {
+  it("BA-027 marks transitive dependents stale with the path", async () => {
     const g = await graph();
     await approveNewVersion(g.repo, g.story, "business-user");
     expect(await statusOf(g.repo, g.assertion)).toBe("stale");
@@ -43,14 +43,14 @@ describe("ST-001-005 Mark downstream artifacts stale", () => {
     expect(mark?.path).toEqual([g.story, g.assertion, g.test]);
   });
 
-  it("BA-001-005-003 saving or changing a draft marks nothing stale", async () => {
+  it("BA-028 saving or changing a draft marks nothing stale", async () => {
     const g = await graph();
     await saveContent(g.repo, g.assertion, "Draft change");
     await saveContent(g.repo, g.assertion, "Another draft change");
     expect(await statusOf(g.repo, g.test)).toBe("approved");
   });
 
-  it("BA-001-005-004 confirming a stale version as unaffected returns it to approved with no new content", async () => {
+  it("BA-029 confirming a stale version as unaffected returns it to approved with no new content", async () => {
     const g = await graph();
     await approveNewVersion(g.repo, g.assertion, "business-user");
     const result = await g.repo.confirm(g.test, "developer", RJ);
@@ -58,7 +58,7 @@ describe("ST-001-005 Mark downstream artifacts stale", () => {
     expect((await g.repo.history(g.test)).at(-1)).toMatchObject({ action: "confirmed", role: "developer" });
   });
 
-  it("BA-001-005-005 updating a stale artifact creates a draft; the stale version stays stale until the new one is approved", async () => {
+  it("BA-030 updating a stale artifact creates a draft; the stale version stays stale until the new one is approved", async () => {
     const g = await graph();
     await approveNewVersion(g.repo, g.assertion, "business-user");
     const saved = await saveContent(g.repo, g.test, "Updated test");
@@ -69,7 +69,7 @@ describe("ST-001-005 Mark downstream artifacts stale", () => {
     expect(await statusOf(g.repo, g.test, 1)).toBe("superseded");
   });
 
-  it("BA-001-005-006 previews impact without changing anything", async () => {
+  it("BA-031 previews impact without changing anything", async () => {
     const g = await graph();
     const historyBefore = await g.repo.history(g.test);
     const preview = await g.repo.impact(g.story);
@@ -78,7 +78,7 @@ describe("ST-001-005 Mark downstream artifacts stale", () => {
     expect(await g.repo.history(g.test)).toEqual(historyBefore);
   });
 
-  it("BA-001-005-007 does not spread staleness through supersedes or caused-by links", async () => {
+  it("BA-032 does not spread staleness through supersedes or caused-by links", async () => {
     const g = await graph();
     const question = await g.repo.create({
       type: "open-question",

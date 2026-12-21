@@ -7,7 +7,7 @@ status: proposed
 owner: rajeshjaluka
 derives_from: [OQ-022, DS-008]
 governed_by: [FND-001, FND-003]
-drivers: [BA-003-002-002, BA-003-002-003, BA-003-002-004, NFR-002]
+drivers: [BA-098, BA-099, BA-100, NFR-002]
 decision: move the workflow definition into an artifact folder of immutable vN.yaml files and a hash-chained history.jsonl, changed with edit, save and submit and approved at the FND-003 gate
 alternatives: [keep the single YAML file with git history as its history]
 reversibility: medium
@@ -17,7 +17,7 @@ reversibility: medium
 
 ## Context
 
-EP-003 adds team settings (grouping default, review-size budget, excluded paths) to the workflow definition. BA-003-002-004 requires each change to be a new version with its own history, approved at the FND-003 gate. Today the definition is one file, `workflow/software-engineering.yaml`, that SpecGait reads but does not version. The owner chose option 1 of OQ-022.
+EP-003 adds team settings (grouping default, review-size budget, excluded paths) to the workflow definition. BA-100 requires each change to be a new version with its own history, approved at the FND-003 gate. Today the definition is one file, `workflow/software-engineering.yaml`, that SpecGait reads but does not version. The owner chose option 1 of OQ-022.
 
 ## Decision
 
@@ -26,11 +26,11 @@ EP-003 adds team settings (grouping default, review-size budget, excluded paths)
 - Its gate is FND-003's tech-lead group, the gate that already governs the definition.
 - `specgait check` verifies its hashes and history like any artifact, so an edit outside the tool is detected (NFR-002).
 - `specgait settings` shows the `settings` block of the version in force.
-- The move is done by the increment for ST-003-002. That increment also adds the WF prefix to FND-001 (version 6, tech-lead gate) and keeps `workflow/examples/` as plain example files that tests load directly.
+- The move is done by the increment for ST-020. That increment also adds the WF prefix to FND-001 (version 6, tech-lead gate) and keeps `workflow/examples/` as plain example files that tests load directly.
 
 ## Alternatives considered
 
-- **Keep the single file; git history is its history.** No move, but a direct edit is not detected by `check`, and BA-003-002-004 would need a version 2. Not chosen (OQ-022).
+- **Keep the single file; git history is its history.** No move, but a direct edit is not detected by `check`, and BA-100 would need a version 2. Not chosen (OQ-022).
 
 ## Consequences
 

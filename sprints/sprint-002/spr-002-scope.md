@@ -21,13 +21,13 @@ One pull request per story, as in Sprint 001. This makes Sprint 002 much longer 
 
 | Rank | Story | Idea | Why this order |
 | --- | --- | --- | --- |
-| 1 | ST-003-001 Clean up branches after merge | IDEA-009 | Independent of the rest, smallest, and useful to SpecGait's own repository at once |
-| 2 | ST-003-002 Set the team's grouping default | IDEA-006 | Every other increment story reads these settings |
-| 3 | ST-003-007 Record an issue against an artifact | IDEA-010 | Adds a type increments can implement; schema work is best done early |
-| 4 | ST-003-003 Group chosen items into one increment | IDEA-006 | Needs settings and the issue type |
-| 5 | ST-003-004 Plan a sprint's increments | IDEA-006 | Builds on creating increments; adds stacks |
-| 6 | ST-003-005 Keep each pull request within its review-size budget | IDEA-006 | Needs increments and stacks |
-| 7 | ST-003-006 Describe a pull request from its increment | IDEA-006 | Uses everything above |
+| 1 | ST-019 Clean up branches after merge | IDEA-009 | Independent of the rest, smallest, and useful to SpecGait's own repository at once |
+| 2 | ST-020 Set the team's grouping default | IDEA-006 | Every other increment story reads these settings |
+| 3 | ST-025 Record an issue against an artifact | IDEA-010 | Adds a type increments can implement; schema work is best done early |
+| 4 | ST-021 Group chosen items into one increment | IDEA-006 | Needs settings and the issue type |
+| 5 | ST-022 Plan a sprint's increments | IDEA-006 | Builds on creating increments; adds stacks |
+| 6 | ST-023 Keep each pull request within its review-size budget | IDEA-006 | Needs increments and stacks |
+| 7 | ST-024 Describe a pull request from its increment | IDEA-006 | Uses everything above |
 
 **Order of work.**
 
@@ -39,15 +39,15 @@ One pull request per story, as in Sprint 001. This makes Sprint 002 much longer 
 
 | Story |
 | --- |
-| ST-002-001 See my review queue |
-| ST-002-002 Review an artifact in context |
-| ST-002-003 Record a review outcome |
-| ST-002-004 See gate progress |
-| ST-002-005 Rework and resubmit |
-| ST-002-006 Revisit an earlier gate |
-| ST-002-007 Browse and reactivate parked items |
-| ST-002-008 Sign in with a known identity |
-| ST-002-009 Configure role permissions |
+| ST-008 See my review queue |
+| ST-009 Review an artifact in context |
+| ST-010 Record a review outcome |
+| ST-011 See gate progress |
+| ST-012 Rework and resubmit |
+| ST-013 Revisit an earlier gate |
+| ST-014 Browse and reactivate parked items |
+| ST-015 Sign in with a known identity |
+| ST-016 Configure role permissions |
 
 **Parked ideas** (kept, not rejected):
 
@@ -58,4 +58,4 @@ One pull request per story, as in Sprint 001. This makes Sprint 002 much longer 
 
 **Phase 3 for EP-003.** EP-003 has no screens, so Phase 3 covers only the command design: command names, options and output, reviewed as one short design note.
 
-**Gate.** Phase 2 is approved by the business-and-developer group (per-role quorum 1): one approval file for each role. This gate also approves BA-003-001-003, BA-003-001-004 and EV-034 at version 2.
+**Gate.** Phase 2 is approved by the business-and-developer group (per-role quorum 1): one approval file for each role. This gate also approves BA-094, BA-095 and EV-034 at version 2.

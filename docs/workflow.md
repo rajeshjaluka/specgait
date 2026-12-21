@@ -529,7 +529,7 @@ A sprint's scope (Step 2.4) moves through Phases 1 to 7 as one unit, so every ar
 
 - **Advancing.** The sprint moves to the next phase only when every artifact of its current phase is approved. Nobody sets the phase by hand: it is the earliest phase that still has an artifact in the sprint that is not approved.
 - **Parking.** A parked artifact leaves the sprint and goes back to the backlog for a future sprint. Work in the sprint that depends on it is parked with it, or the scope is agreed again in Step 2.4.
-- **Revisiting.** When a later phase needs an artifact of an earlier phase added or changed, for example an open question found during Build, the whole sprint returns to the earliest phase the change touches. Before the change is saved, its owner sees the impact preview: what becomes stale and which phase the sprint returns to (ST-002-006). The sprint then moves forward again, one phase at a time, as each artifact is approved or confirmed unaffected.
+- **Revisiting.** When a later phase needs an artifact of an earlier phase added or changed, for example an open question found during Build, the whole sprint returns to the earliest phase the change touches. Before the change is saved, its owner sees the impact preview: what becomes stale and which phase the sprint returns to (ST-013). The sprint then moves forward again, one phase at a time, as each artifact is approved or confirmed unaffected.
 
 ### Re-entry triggers
 
@@ -618,7 +618,7 @@ The artifact graph and gates stay the differentiator. The abstraction is tested 
 The manual, file-based version of this workflow runs in the `specgait` repository. The rules are in FND-001; in short:
 
 - One Markdown file per artifact, with a front-matter header (`id`, `type`, `title`, `version`, `status`, `owner` and link fields). Folders stay flat; links, not folders, carry relationships. Files are created as work happens, not as placeholders.
-- IDs are zero-padded to three digits. Stories and assertions are numbered within their parent (`EP-001`, `ST-001-001`, `BA-001-001-001`); other types are numbered globally (`ADR-001`, `EV-001`). IDs are never reused.
+- IDs are zero-padded to three digits, and every type is numbered on its own (`EP-001`, `ST-042`, `BA-317`, `ADR-001`). An ID never changes, even when its artifact moves to another parent, and is never reused. Each type has its own folder; only the epic file sits in `epics/ep-NNN/`. The former nested IDs (such as `ST-001-002`) are listed in `docs/id-map.md`.
 - A status changes only in a pull request, and each approval is a file in `approvals/` (APR prefix). Each agent run is a file in `runs/` (RUN prefix). Both follow the formats in `templates/` and are append-only.
 - Merging a pull request is the approver's decision. The Coding Agent opens each pull request with the approval file and the new statuses already in it, so the approver only reviews and clicks merge; the record takes effect only on merge, with the merge time as its timestamp. To return or park instead, the approver comments on the pull request. The Coding Agent handles branches, commits and pull requests, one at a time from the latest `main`. Until the tool exists, approval files are kept in `approvals/`.
 - A branch is deleted as soon as its pull request merges (the repository deletes head branches automatically). Only `main` and branches with open pull requests remain. After a merge, `git fetch --prune` removes the local copies (lesson L-005).
@@ -663,5 +663,6 @@ One topic is deliberately deferred.
 | Dec 11, 2026 | Step 4.1 names who reads or writes the decided formats, and the owner chooses before ADRs are written (lessons L-002, L-003). Phase 4 adds `schemas/`, `workflow/` and `packages/` (FND-001 version 4) |
 | Dec 11, 2026 | Step 4.5 contracts are written for reviewers to read, one line per field, with machine formats generated (lesson L-004) |
 | Dec 11, 2026 | Branches are deleted when their pull request merges (lesson L-005) |
+| Dec 21, 2026 | Every artifact type is numbered on its own, and each type has its own folder; stories and assertions renumbered, with the map in `docs/id-map.md` (EP-004, FND-001 version 7) |
 | Dec 17, 2026 | A superseded version keeps only a record that points to the Git commit holding its text; old text is never copied into a second file |
 | Dec 21, 2026 | A sprint moves through the phases as one unit: it advances only when every artifact of its phase is approved, parked artifacts return to the backlog, and a change to an earlier phase sends the whole sprint back to that phase (lesson L-007) |

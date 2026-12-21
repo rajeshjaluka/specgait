@@ -1,4 +1,4 @@
-// ST-003-005 Keep each PR within its review-size budget; ST-003-006 Describe a PR from its increment (ADR-006).
+// ST-023 Keep each PR within its review-size budget; ST-024 Describe a PR from its increment (ADR-006).
 // Active since their build pull requests (DS-010).
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,8 +20,8 @@ async function onBranch(files: Record<string, string>, stories = 1) {
   return { g, repo, epic, stories: made, inc: inc.increment.id };
 }
 
-describe("ST-003-005 Keep each pull request within its review-size budget", () => {
-  it("BA-003-005-001 counts added plus removed lines, less excluded paths, and lists what was excluded", async () => {
+describe("ST-023 Keep each pull request within its review-size budget", () => {
+  it("BA-111 counts added plus removed lines, less excluded paths, and lists what was excluded", async () => {
     const { repo, inc } = await onBranch({
       "src/a.ts": lines(100),
       "pnpm-lock.yaml": lines(900),
@@ -33,27 +33,27 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
     expect(size.excluded.map((f) => f.path).sort()).toEqual(["gen/x.ts", "pnpm-lock.yaml"]);
   });
 
-  it("BA-003-005-002 over budget is a warning with the count, budget and largest files, never a refusal", async () => {
+  it("BA-112 over budget is a warning with the count, budget and largest files, never a refusal", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(450), "src/b.ts": lines(20) });
     const size = await repo.incrementSize(inc);
     expect(size).toMatchObject({ changedLines: 470, budget: 400, over: true });
     expect(size.largest[0]).toEqual({ path: "src/a.ts", added: 450, removed: 0 });
   });
 
-  it("BA-003-005-003 an over-budget increment of several stories suggests one increment per story with estimates", async () => {
+  it("BA-113 an over-budget increment of several stories suggests one increment per story with estimates", async () => {
     const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(300), "src/b.ts": lines(250) }, 2);
     const size = await repo.incrementSize(inc);
     expect(size.suggestedSplit.map((s) => s.stories)).toEqual(stories.map((s) => [s.story]));
     expect(size.suggestedSplit.every((s) => s.estimatedLines > 0)).toBe(true);
   });
 
-  it("BA-003-005-004 an over-budget increment with a recorded reason shows the reason", async () => {
+  it("BA-114 an over-budget increment with a recorded reason shows the reason", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(500) });
     await repo.setIncrementReason(inc, "One migration that cannot be split", RJ);
     expect((await repo.incrementSize(inc)).reason).toBe("One migration that cannot be split");
   });
 
-  it("BA-003-005-005 each part of a stack is counted on its own and named part n of m", async () => {
+  it("BA-115 each part of a stack is counted on its own and named part n of m", async () => {
     const { g, repo, inc } = await onBranch({ "src/a.ts": lines(300) });
     g.branch("work-2", "work");
     const part2 = await repo.splitIncrement(inc, RJ);
@@ -86,17 +86,17 @@ describe("ST-003-005 Keep each pull request within its review-size budget", () =
   });
 });
 
-describe("ST-003-006 Describe a pull request from its increment", () => {
-  it("BA-003-006-001 lists the implemented items with titles under the repository's template headings", async () => {
+describe("ST-024 Describe a pull request from its increment", () => {
+  it("BA-116 lists the implemented items with titles under the repository's template headings", async () => {
     const { g, repo, inc } = await onBranch({ "src/a.ts": lines(20) });
     copyFileSync(join(REPO_ROOT, "PULL_REQUEST_TEMPLATE.md"), join(g.dir, "PULL_REQUEST_TEMPLATE.md"));
     const { markdown } = await repo.describeIncrement(inc);
     expect(markdown).toContain("## Summary");
     expect(markdown).toContain("## Checklist");
-    expect(markdown).toMatch(/ST-\d{3}-\d{3} S1/);
+    expect(markdown).toMatch(/ST-\d{3} S1/);
   });
 
-  it("BA-003-006-002 lists the tests and evals that verify the items and whether each passes", async () => {
+  it("BA-117 lists the tests and evals that verify the items and whether each passes", async () => {
     const { repo, inc, stories } = await onBranch({ "src/a.ts": lines(20) });
     const ev = await repo.create({
       type: "eval",
@@ -113,7 +113,7 @@ describe("ST-003-006 Describe a pull request from its increment", () => {
     expect(markdown).toMatch(/pass|fail|not run/i);
   });
 
-  it("BA-003-006-003 states the changed-line count, the budget and any recorded reason", async () => {
+  it("BA-118 states the changed-line count, the budget and any recorded reason", async () => {
     const { repo, inc } = await onBranch({ "src/a.ts": lines(450) });
     await repo.setIncrementReason(inc, "Generated client", RJ);
     const { markdown } = await repo.describeIncrement(inc);

@@ -1,9 +1,9 @@
-// ST-001-002 Link artifacts with typed links
+// ST-002 Link artifacts with typed links
 import { describe, expect, it } from "vitest";
 import { approve, approvedChain, emptyRepo, RJ, refused } from "./support/helpers.ts";
 
-describe("ST-001-002 Link artifacts with typed links", () => {
-  it("BA-001-002-001 stores a link with source, target, type, actor and timestamp", async () => {
+describe("ST-002 Link artifacts with typed links", () => {
+  it("BA-005 stores a link with source, target, type, actor and timestamp", async () => {
     const repo = await emptyRepo();
     const { story } = await approvedChain(repo);
     const nfr = await repo.create({ type: "nfr", title: "Fast", owner: RJ.name, actor: RJ });
@@ -14,14 +14,14 @@ describe("ST-001-002 Link artifacts with typed links", () => {
     expect(linked?.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
-  it("BA-001-002-002 rejects a link between types the workflow definition does not allow, showing the allowed pairs", async () => {
+  it("BA-006 rejects a link between types the workflow definition does not allow, showing the allowed pairs", async () => {
     const repo = await emptyRepo();
     const { epic, assertion } = await approvedChain(repo);
     const error = await refused(repo.link(epic, "verifies", assertion, RJ), "link_not_allowed");
     expect(error.fields[0]?.allowed).toContain("eval -> assertion");
   });
 
-  it("BA-001-002-003 rejects a derives-from link that would form a cycle and shows the cycle", async () => {
+  it("BA-007 rejects a derives-from link that would form a cycle and shows the cycle", async () => {
     const repo = await emptyRepo();
     const { story, assertion } = await approvedChain(repo);
     const design = await repo.create({ type: "design", title: "D1", owner: RJ.name, actor: RJ });
@@ -33,7 +33,7 @@ describe("ST-001-002 Link artifacts with typed links", () => {
     void assertion;
   });
 
-  it("BA-001-002-004 lists direct parents and children with their link types", async () => {
+  it("BA-008 lists direct parents and children with their link types", async () => {
     const repo = await emptyRepo();
     const { epic, story, assertion } = await approvedChain(repo);
     const shown = await repo.show(story);
@@ -41,7 +41,7 @@ describe("ST-001-002 Link artifacts with typed links", () => {
     expect(shown.children).toEqual([{ type: "derives_from", id: assertion }]);
   });
 
-  it("BA-001-002-005 refuses approval of a non-root artifact with no derives-from link: no parent link", async () => {
+  it("BA-009 refuses approval of a non-root artifact with no derives-from link: no parent link", async () => {
     const repo = await emptyRepo();
     const story = await repo.create({ type: "story", title: "Orphan", owner: RJ.name, actor: RJ });
     await repo.submit(story.id, RJ);
@@ -49,7 +49,7 @@ describe("ST-001-002 Link artifacts with typed links", () => {
     expect(error.message).toContain("no parent link");
   });
 
-  it("BA-001-002-006 removes a link from traces and staleness, and keeps the removal in history", async () => {
+  it("BA-010 removes a link from traces and staleness, and keeps the removal in history", async () => {
     const repo = await emptyRepo();
     const { epic, story } = await approvedChain(repo);
     const nfr = await repo.create({

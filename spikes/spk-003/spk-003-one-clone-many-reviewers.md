@@ -6,7 +6,7 @@ version: 1
 status: approved
 owner: rajeshjaluka
 derives_from: [IDEA-011, IDEA-012]
-verifies: [NFR-008, NFR-009, NFR-012, BA-002-003-001, BA-002-003-007]
+verifies: [NFR-008, NFR-009, NFR-012, BA-050, BA-056]
 ---
 
 # SPK-003 One shared server clone recording outcomes for many reviewers

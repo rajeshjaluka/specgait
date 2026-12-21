@@ -1,4 +1,4 @@
-// Review votes and quorum (ST-001-004). The tally is recomputed only when a vote is recorded, never on load
+// Review votes and quorum (ST-004). The tally is recomputed only when a vote is recorded, never on load
 // (DS-005 v3): the vote that completes the quorum carries quorum_met, and replay applies only that mark.
 import { type Group, needed, people, roles } from "./groups.ts";
 import type { HistoryEntry, Outcome } from "./types.ts";
@@ -16,7 +16,7 @@ export interface Vote {
   counted: boolean;
 }
 
-/** The owner's own vote counts only in a group of one person (BA-001-004-009, OQ-004). */
+/** The owner's own vote counts only in a group of one person (BA-024, OQ-004). */
 export function counts(group: Group, owner: string, voter: string): boolean {
   return voter !== owner || people(group).length <= 1;
 }

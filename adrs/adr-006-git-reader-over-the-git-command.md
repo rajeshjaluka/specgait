@@ -7,7 +7,7 @@ status: proposed
 owner: rajeshjaluka
 derives_from: [OQ-023, SPK-002, DS-008]
 governed_by: [FND-001, FND-004]
-drivers: [NFR-013, NFR-014, NFR-015, BA-003-001-003, BA-003-001-004, BA-003-001-005, BA-003-005-001]
+drivers: [NFR-013, NFR-014, NFR-015, BA-094, BA-095, BA-096, BA-111]
 decision: the library calls a narrow GitReader interface; its only implementation runs the git command with machine-readable output
 alternatives: [isomorphic-git, simple-git, native bindings (nodegit, es-git), host APIs]
 reversibility: easy

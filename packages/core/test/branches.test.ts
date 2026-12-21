@@ -1,4 +1,4 @@
-// ST-003-001 Clean up branches after merge (ADR-006). Active since its build pull request (DS-010).
+// ST-019 Clean up branches after merge (ADR-006). Active since its build pull request (DS-010).
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { gitRepo, lines } from "./support/git-repo.ts";
@@ -35,8 +35,8 @@ function fourBranches() {
 const remoteBranches = (dir: string) =>
   execFileSync("git", ["ls-remote", "--heads", "origin"], { cwd: dir, encoding: "utf8" });
 
-describe("ST-003-001 Clean up branches after merge", () => {
-  it("BA-003-001-003 lists merged, squashed and rebased branches with the main commit, and deletes only after confirmation", async () => {
+describe("ST-019 Clean up branches after merge", () => {
+  it("BA-094 lists merged, squashed and rebased branches with the main commit, and deletes only after confirmation", async () => {
     const { g, aCommit } = fourBranches();
     const repo = await g.open();
     const report = await repo.branches();
@@ -49,7 +49,7 @@ describe("ST-003-001 Clean up branches after merge", () => {
     expect(remoteBranches(g.dir)).not.toContain("refs/heads/a");
   });
 
-  it("BA-003-001-004 never offers a branch with any change not on main, and says why it is kept", async () => {
+  it("BA-095 never offers a branch with any change not on main, and says why it is kept", async () => {
     const { g } = fourBranches();
     const report = await (await g.open()).branches();
     const offered = report.offered.map((b) => b.branch);
@@ -59,7 +59,7 @@ describe("ST-003-001 Clean up branches after merge", () => {
     expect(report.kept).toContainEqual({ branch: "d", reason: expect.stringContaining("not found on main") });
   });
 
-  it("BA-003-001-005 sync switches to main, pulls and prunes deleted remote branches", async () => {
+  it("BA-096 sync switches to main, pulls and prunes deleted remote branches", async () => {
     const { g } = fourBranches();
     const repo = await g.open();
     g.git(["checkout", "-q", "d"]);

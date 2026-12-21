@@ -40,7 +40,7 @@ erDiagram
 - **Work item:** anything an increment can implement: an epic, a story, an assertion, or an issue, a new artifact type for a bug, gap or requested change to an existing artifact (OQ-017).
 - **Stack:** an ordered set of increments that together deliver one story, part 1 of N onwards; the story is delivered when the last part merges (OQ-020).
 - **Review-size budget:** the most changed lines one pull request should have, counting only lines a reviewer has to read (OQ-019).
-- **Build order:** an increment that needs another's code is built and merged after it (as ST-001-007 went before ST-001-003 in Sprint 001).
+- **Build order:** an increment that needs another's code is built and merged after it (as ST-007 went before ST-003 in Sprint 001).
 - **Git only:** the MVP works with git alone, wherever the repository is hosted (OQ-018). Host settings, such as automatic branch deletion and protection rules, come with host support later.
 
 Terms to add to the glossary (FND-002 version 3) once this spec is approved: grouping default, review-size budget, work item, build order, stack, issue, merged branch.
@@ -49,17 +49,17 @@ Terms to add to the glossary (FND-002 version 3) once this spec is approved: gro
 
 | ID | Story | Constraint it targets |
 | --- | --- | --- |
-| ST-003-001 | Clean up branches after merge | The branch list shows only open work |
-| ST-003-002 | Set the team's grouping default | One pull request per story unless the team chooses otherwise |
-| ST-003-003 | Group chosen items into one increment | A person can choose exactly what one pull request holds |
-| ST-003-004 | Plan a sprint's increments | Every item in scope lands in exactly one increment, in a buildable order |
-| ST-003-005 | Keep each pull request within its review-size budget | No review is too large to read properly |
-| ST-003-006 | Describe a pull request from its increment | Every pull request traces to what it implements and what it proves |
-| ST-003-007 | Record an issue against an artifact | Every change to an approved artifact has a recorded reason |
+| ST-019 | Clean up branches after merge | The branch list shows only open work |
+| ST-020 | Set the team's grouping default | One pull request per story unless the team chooses otherwise |
+| ST-021 | Group chosen items into one increment | A person can choose exactly what one pull request holds |
+| ST-022 | Plan a sprint's increments | Every item in scope lands in exactly one increment, in a buildable order |
+| ST-023 | Keep each pull request within its review-size budget | No review is too large to read properly |
+| ST-024 | Describe a pull request from its increment | Every pull request traces to what it implements and what it proves |
+| ST-025 | Record an issue against an artifact | Every change to an approved artifact has a recorded reason |
 
 ## Scope boundaries (Step 1.5)
 
-Non-functional requirements are NFR-013 to NFR-015 in this folder. Open questions are OQ-016 to OQ-021. IDEA-006 (configurable increments with a review-size budget) is the approach to assess in Phase 2.
+Non-functional requirements are NFR-013 to NFR-015 in `nfrs/`. Open questions are OQ-016 to OQ-021. IDEA-006 (configurable increments with a review-size budget) is the approach to assess in Phase 2.
 
 Out of scope:
 
@@ -73,10 +73,10 @@ Out of scope:
 
 | ID | Risk | Mitigation |
 | --- | --- | --- |
-| R-7 | Deleting a branch loses work nobody merged | Never offer a branch with any commit not on the default branch (BA-003-001-004); the branch's author or a developer confirms every deletion (BA-003-001-003) |
+| R-7 | Deleting a branch loses work nobody merged | Never offer a branch with any commit not on the default branch (BA-095); the branch's author or a developer confirms every deletion (BA-094) |
 | R-8 | Teams split tightly coupled changes just to pass the size budget, making each review harder | The budget only warns (OQ-016); a split is suggested along story lines or as a stack; a recorded reason is shown to the reviewer |
-| R-9 | Without a host, closed-but-unmerged branches and pull request links are invisible to the MVP | Branches with unmerged commits are always kept and listed with their count (BA-003-001-004); host support is a later epic (OQ-018) |
-| R-10 | Generated files hide inside the size count, or real code hides inside "generated" | Exclusions are listed in team settings and shown in every size report (BA-003-005-002) |
+| R-9 | Without a host, closed-but-unmerged branches and pull request links are invisible to the MVP | Branches with unmerged commits are always kept and listed with their count (BA-095); host support is a later epic (OQ-018) |
+| R-10 | Generated files hide inside the size count, or real code hides inside "generated" | Exclusions are listed in team settings and shown in every size report (BA-112) |
 
 ## Definition of Done (Step 1.6)
 

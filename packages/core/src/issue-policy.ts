@@ -1,5 +1,5 @@
 // The issue policy (ADR-007): how a new issue's affects targets become issues. Today one issue per gate group,
-// in the order the targets were named, each later issue joined to the first by shares_cause (BA-003-007-001).
+// in the order the targets were named, each later issue joined to the first by shares_cause (BA-119).
 // A team setting can replace this policy later without touching new issue or decide (OQ-025 option D).
 // "The strictest gate decides" is never offered.
 

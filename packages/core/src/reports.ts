@@ -1,4 +1,4 @@
-// Trace, coverage and readiness (ST-001-006). All read-only: computed from one snapshot.
+// Trace, coverage and readiness (ST-006). All read-only: computed from one snapshot.
 
 import { stackDelivered } from "./increments.ts";
 import type { Snapshot } from "./repo.ts";
@@ -24,8 +24,8 @@ function incoming(snap: Snapshot): Map<string, { from: string; type: LinkType }[
 
 /**
  * Up: every chain from id to a root (an artifact with no outgoing links), with the link type on each step
- * (BA-001-006-001). Down: every artifact that depends on id, directly or indirectly, each once with the
- * shortest chain that reaches it (BA-001-006-002), so the result stays small on large graphs.
+ * (BA-033). Down: every artifact that depends on id, directly or indirectly, each once with the
+ * shortest chain that reaches it (BA-034), so the result stays small on large graphs.
  */
 export function trace(snap: Snapshot, id: string, direction: "up" | "down"): TraceResult {
   snap.get(id);
@@ -102,12 +102,12 @@ function assertionCoverage(snap: Snapshot, id: string, index: ReturnType<typeof 
     ]),
   ].sort();
   // Implemented only once an implementing increment is merged together with every part of its stack
-  // (BA-003-004-006).
+  // (BA-110).
   const delivered = implementedBy.some((inc) => stackDelivered(snap, inc));
   return { id, verifiedBy, implementedBy, gap: verifiedBy.length === 0, notImplemented: !delivered };
 }
 
-/** For each epic, its assertions with what verifies and implements them (BA-001-006-003). */
+/** For each epic, its assertions with what verifies and implements them (BA-035). */
 export function coverage(snap: Snapshot, epicIds: string[]): CoverageResult {
   const index = incoming(snap);
   return {
@@ -122,7 +122,7 @@ export function coverage(snap: Snapshot, epicIds: string[]): CoverageResult {
 
 /**
  * Ready only when nothing in scope is stale or not yet approved and every assertion is verified
- * (BA-001-006-004). Parked artifacts are listed apart and never block.
+ * (BA-036). Parked artifacts are listed apart and never block.
  */
 export function readiness(snap: Snapshot, epicIds: string[]): ReadinessResult {
   const index = incoming(snap);

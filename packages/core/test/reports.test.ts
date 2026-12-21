@@ -1,4 +1,4 @@
-// ST-001-006 Trace and report coverage
+// ST-006 Trace and report coverage
 import { describe, expect, it } from "vitest";
 import { approve, approvedChain, emptyRepo, RJ } from "./support/helpers.ts";
 
@@ -18,8 +18,8 @@ async function covered() {
   return { repo, ...chain, test: test.id };
 }
 
-describe("ST-001-006 Trace and report coverage", () => {
-  it("BA-001-006-001 returns every upstream chain to the roots with the link type on each step", async () => {
+describe("ST-006 Trace and report coverage", () => {
+  it("BA-033 returns every upstream chain to the roots with the link type on each step", async () => {
     const g = await covered();
     const up = await g.repo.trace(g.test, "up");
     expect(up.chains).toContainEqual([
@@ -36,13 +36,13 @@ describe("ST-001-006 Trace and report coverage", () => {
     ]);
   });
 
-  it("BA-001-006-002 returns every direct and indirect dependent downstream", async () => {
+  it("BA-034 returns every direct and indirect dependent downstream", async () => {
     const g = await covered();
     const down = await g.repo.trace(g.epic, "down");
     expect(new Set(down.chains.flat().map((s) => s.id))).toEqual(new Set([g.epic, g.story, g.assertion, g.test]));
   });
 
-  it("BA-001-006-003 reports verifying tests and implementing increments per assertion, with gaps and not-implemented marked", async () => {
+  it("BA-035 reports verifying tests and implementing increments per assertion, with gaps and not-implemented marked", async () => {
     const g = await covered();
     const report = await g.repo.coverage([g.epic]);
     expect(report.epics[0]?.assertions).toEqual([
@@ -59,7 +59,7 @@ describe("ST-001-006 Trace and report coverage", () => {
     expect(again.epics[0]?.assertions.find((a) => a.id === second.id)?.gap).toBe(true);
   });
 
-  it("BA-001-006-004 is ready only with no stale, unapproved or unverified items; parked items are listed apart", async () => {
+  it("BA-036 is ready only with no stale, unapproved or unverified items; parked items are listed apart", async () => {
     const g = await covered();
     expect((await g.repo.readiness([g.epic])).ready).toBe(true);
     const idea = await g.repo.create({

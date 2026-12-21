@@ -1,4 +1,4 @@
-// Staleness (ST-001-005): when a new version of A becomes the approved baseline, every approved artifact
+// Staleness (ST-005): when a new version of A becomes the approved baseline, every approved artifact
 // that depends on A through a link that spreads staleness (DS-002, OQ-005) is marked stale, transitively.
 
 import type { Snapshot } from "./repo.ts";
