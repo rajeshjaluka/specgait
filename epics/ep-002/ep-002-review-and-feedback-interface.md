@@ -49,6 +49,7 @@ A review item is a version waiting at a gate for a group member. A review outcom
 | ST-002-008 | Sign in with a known identity | Only members decide, and every decision is attributed |
 | ST-002-009 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
 | ST-002-010 | Allow only each phase's artifact types | A phase holds only the artifacts that belong to it |
+| ST-002-011 | Define the team's phases and lifecycles | Each team's process, not ours, is what SpecGait shows |
 
 ## Scope boundaries (Step 1.5)
 
