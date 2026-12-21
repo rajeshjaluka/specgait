@@ -52,7 +52,11 @@ describe("DS-005 schemas", () => {
       const { id, type, title, version, owner, ...rest } = parse(readFileSync(join(REPO_ROOT, file), "utf8"));
       return rest;
     };
-    for (const file of ["workflow/wf-001/v4.yaml", "workflow/wf-001/v5.yaml", "workflow/examples/policy-documents.yaml"]) {
+    for (const file of [
+      "workflow/wf-001/v4.yaml",
+      "workflow/wf-001/v5.yaml",
+      "workflow/examples/policy-documents.yaml",
+    ]) {
       expect(validate(definition(file)), `${file}: ${JSON.stringify(validate.errors)}`).toBe(true);
     }
   });

@@ -45,9 +45,7 @@ describe("ST-007 Keep an append-only history", () => {
     const lines = readFileSync(file, "utf8").trimEnd().split("\n");
     writeFileSync(file, `${[lines[0], ...lines.slice(2)].join("\n")}\n`);
     const result = await repo.check();
-    expect(result.problems).toContainEqual(
-      expect.objectContaining({ id: "BA-001", code: "history_chain_broken" }),
-    );
+    expect(result.problems).toContainEqual(expect.objectContaining({ id: "BA-001", code: "history_chain_broken" }));
   });
 
   it("BA-039 lists history in time order, marking user or agent", async () => {
