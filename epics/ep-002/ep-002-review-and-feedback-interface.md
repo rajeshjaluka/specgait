@@ -2,8 +2,8 @@
 id: EP-002
 type: epic
 title: Review and feedback interface
-version: 2
-status: approved
+version: 3
+status: proposed
 owner: rajeshjaluka
 governed_by: [FND-001, FND-002, FND-003]
 ---
@@ -48,6 +48,7 @@ A review item is a version waiting at a gate for a group member. A review outcom
 | ST-002-007 | Browse and reactivate parked items | No idea is lost |
 | ST-002-008 | Sign in with a known identity | Only members decide, and every decision is attributed |
 | ST-002-009 | Configure role permissions | Each stakeholder sees the artifacts of their stage |
+| ST-002-010 | Allow only each phase's artifact types | A phase holds only the artifacts that belong to it |
 
 ## Scope boundaries (Step 1.5)
 
