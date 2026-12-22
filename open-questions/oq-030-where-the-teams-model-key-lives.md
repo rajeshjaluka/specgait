@@ -21,4 +21,4 @@ affects: [ST-031, NFR-017]
 
 **Proposed answer.** A for local mode now, C once the team server exists (NFR-012).
 
-**Decision.** Waiting for the owner.
+**Decision.** A now, shaped as a credential source; vault, cloud identity and gateway sign-in added when a team asks; and C once the team server exists.

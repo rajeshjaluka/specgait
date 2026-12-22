@@ -21,4 +21,4 @@ affects: [BA-126]
 
 **Proposed answer.** A.
 
-**Decision.** Waiting for the owner.
+**Decision.** Option A.

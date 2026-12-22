@@ -19,4 +19,4 @@ As an invited persona, I want to type my thoughts to the AI and see the artifact
 
 **Why.** This is the middle and right panels of the authoring screen. When a draft becomes a version is OQ-031.
 
-Its assertions are BA-153 to BA-157, in `assertions/`.
+When a draft becomes a version is configurable, with versions on save or submit by default (OQ-031). Its assertions are BA-153 to BA-157 and BA-174, in `assertions/`.

@@ -21,4 +21,4 @@ affects: [BA-155]
 
 **Proposed answer.** A, matching the owner's design (each interaction updates the middle panel).
 
-**Decision.** Waiting for the owner.
+**Decision.** Option B.
