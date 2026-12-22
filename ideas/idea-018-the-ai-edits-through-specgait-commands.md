@@ -33,4 +33,4 @@ The AI does not write files. It is given SpecGait's commands as tools (show, edi
 
 **Cons.** Needs tool-use support in the chosen model; a plain-text fallback may be needed for small local models.
 
-**Verdict.** Recommend, with a plain-text fallback.
+**Verdict.** Adopt, with a plain-text fallback for models without tool use, chosen by the owner on Dec 22, 2026 ("I accept your recommendations for the rest"). Each AI change arrives as a suggestion the person accepts (OQ-034).

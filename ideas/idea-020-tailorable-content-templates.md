@@ -35,4 +35,4 @@ Every artifact type ships with a default content template: the sections a new dr
 
 **Cons.** Tailored templates can drift from what other features expect, such as the sections the coverage report reads. Changing a template mid-sprint leaves drafts on two versions.
 
-**Verdict.** Backlog. Consider it with ST-030, where teams define their workflow steps.
+**Verdict.** Backlog, chosen by the owner on Dec 22, 2026 ("I accept your recommendations for the rest"). Consider it with ST-030, where teams define their workflow steps.

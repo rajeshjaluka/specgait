@@ -33,4 +33,4 @@ Several people edit one draft at once, as in a shared document, with each change
 
 **Cons.** Heavy to build and to keep consistent with versioned history.
 
-**Verdict.** Park for now; revisit if teams ask for it (OQ-033).
+**Verdict.** Kept parked, chosen by the owner on Dec 22, 2026 ("I accept your recommendations for the rest"). Park for now; revisit if teams ask for it (OQ-033).
