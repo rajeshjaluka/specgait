@@ -1,5 +1,6 @@
 ---
-id: APR-050
+id: APR-061
+former_ids: [APR-050]
 type: approval
 gate: phase-2
 approves:
@@ -22,7 +23,7 @@ evidence:
   - The pull request that adds this file
 ---
 
-# APR-050 EP-005 open questions
+# APR-061 EP-005 open questions
 
 ## Notes
 

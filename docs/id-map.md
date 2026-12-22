@@ -167,3 +167,12 @@ NFRs, open questions, ideas, evals and issues kept their IDs and moved from `epi
 | BA-004-003-002 | BA-131 |
 | BA-004-003-003 | BA-132 |
 | BA-004-003-004 | BA-133 |
+
+## Approvals renumbered on Dec 22, 2026
+
+Two approvals reused IDs that older approvals already held. The owner chose to renumber the newer ones (decision card, Dec 22, 2026).
+
+| Old ID | New ID | File |
+| --- | --- | --- |
+| APR-050 | APR-061 | approvals/apr-061-ep-005-open-questions.md (APR-050 stays with apr-050-wf-001-v2.md) |
+| APR-051 | APR-062 | approvals/apr-062-ep-005-phase-2.md (APR-051 stays with apr-051-inc-012.md) |
