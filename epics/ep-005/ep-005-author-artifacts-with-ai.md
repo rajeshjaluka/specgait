@@ -60,7 +60,7 @@ A team follows one workflow definition, whose steps say which personas they invi
 
 ## Scope boundaries (Step 1.5)
 
-Non-functional requirements are NFR-016 to NFR-019 in `nfrs/`. Open questions are OQ-030 to OQ-034 in `open-questions/`. Solution ideas for Phase 2 are IDEA-017 to IDEA-019 in `ideas/`, drafted early at the owner's request; the mockup is DS-012, a Phase 3 draft.
+Non-functional requirements are NFR-016 to NFR-019 in `nfrs/`. Open questions are OQ-030 to OQ-034 in `open-questions/`. Solution ideas for Phase 2 are IDEA-017 to IDEA-019 in `ideas/`, drafted early at the owner's request, and IDEA-020 (tailorable content templates) is in the backlog; the mockup is DS-012, a Phase 3 draft.
 
 Out of scope:
 
