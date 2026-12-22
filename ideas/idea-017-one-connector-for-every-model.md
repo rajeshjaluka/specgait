@@ -29,8 +29,8 @@ SpecGait talks to every model through one small connector contract: send a promp
 | Effort | Medium | Two connectors, a connection test, settings |
 | Confidence | Medium | The OpenAI-compatible API is widely implemented; provider differences in streaming and token counts need tests |
 
-**Pros.** Covers local and SaaS models with little code.
+**Pros.** Covers local runners, most SaaS models, and Claude with its full features (streaming detail, prompt caching, exact token counts), with little code.
 
-**Cons.** Two connectors to maintain; provider features beyond chat are unused.
+**Cons.** Minor upkeep: two connectors to test against their providers and keep current as the APIs change; differences in streaming, token counts and errors need their own tests. A single OpenAI-compatible connector was considered and set aside, because Anthropic positions its compatibility endpoint for trying Claude, not for production.
 
-**Verdict.** Recommend, pending Phase 2 review.
+**Verdict.** Adopt, with two connectors: chosen by the owner on Dec 22, 2026 ("I am good with two connectors"). Each connector takes its credential from the source set in OQ-030.
