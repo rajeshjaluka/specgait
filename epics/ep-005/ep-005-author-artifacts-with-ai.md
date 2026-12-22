@@ -56,7 +56,7 @@ A team follows one workflow definition, whose steps say which personas they invi
 | ST-035 | See and choose what the AI reads | Context is visible, deliberate and permitted |
 | ST-036 | Ask the AI for options | Alternatives are compared, and none is lost |
 | ST-037 | Record every AI turn within budget | Attribution and cost stay visible |
-| ST-038 | Draft alongside the other invited personas | People work in parallel without overwriting each other |
+| ST-038 | Draft alongside the other invited personas | People work in parallel, and each one's contribution is visible |
 
 ## Scope boundaries (Step 1.5)
 

@@ -42,7 +42,12 @@ Each can be dropped at review.
 7. A token budget meter for the step (BA-165).
 8. Submit shows the ST-029 choices for dependents, then the item joins the review queues (BA-157).
 
-Tweaks on the canvas: the chat on the right or left of the draft, and AI edits highlighted or applied silently.
+Added after the owner's review of the mockup (Dec 22, 2026):
+
+9. A team icon beside the owner, with the number of collaborators; hovering or selecting it lists each one, including the AI model (BA-171). A tweak shows the list as a section at the bottom instead.
+10. Draft, History and Contributions tabs: the history of every change, and what each collaborator wrote, asked the AI or commented (BA-172, BA-173).
+
+Tweaks on the canvas: the chat on the right or left of the draft, AI edits highlighted or applied silently, and collaborators as a team icon or a section at the bottom.
 
 ## Not yet designed
 

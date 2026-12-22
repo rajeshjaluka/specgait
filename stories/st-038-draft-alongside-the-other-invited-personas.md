@@ -11,7 +11,7 @@ governed_by: [FND-002]
 
 # ST-038 Draft alongside the other invited personas
 
-As an invited persona, I want to see who else is working on the step and draft my artifacts while they draft theirs, so that we work in parallel without overwriting each other.
+As an invited persona, I want to see who else is working on the step and on each artifact, and what each of them contributed, and draft my artifacts while they draft theirs, so that we work in parallel without overwriting each other.
 
 **Constraint it targets:** People work in parallel without overwriting each other.
 
@@ -19,4 +19,6 @@ As an invited persona, I want to see who else is working on the step and draft m
 
 **Why.** Whether two people may edit one draft at the same time is OQ-033.
 
-Its assertions are BA-168 to BA-170, in `assertions/`.
+**Collaborators.** The owner asked on Dec 22, 2026 for a team icon beside the owner that lists every collaborator on hover (or a section at the bottom), and a tab showing the history and each collaborator's contribution.
+
+Its assertions are BA-168 to BA-173, in `assertions/`.

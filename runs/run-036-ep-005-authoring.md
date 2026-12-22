@@ -26,8 +26,9 @@ The owner asked to start with authoring rather than review: a guided workflow, t
 ## Tool calls and files changed
 
 - A clickable "Authoring" artboard on the design canvas, outside the repository; its screenshot is in `designs/ds-012/`.
-- EP-005 with its Problem Context Graph, nine stories (ST-030 to ST-038) and 30 assertions (BA-141 to BA-170), NFR-016 to NFR-019, OQ-030 to OQ-034, risks R-11 to R-15 and its Definition of Done.
+- EP-005 with its Problem Context Graph, nine stories (ST-030 to ST-038) and 33 assertions (BA-141 to BA-173), NFR-016 to NFR-019, OQ-030 to OQ-034, risks R-11 to R-15 and its Definition of Done.
 - Phase 2 drafts IDEA-017 to IDEA-019 and the Phase 3 draft DS-012.
+- After the owner's review of the mockup: a team icon listing every collaborator, and History and Contributions tabs (BA-171 to BA-173).
 - APR-049.
 
 ## Decisions
