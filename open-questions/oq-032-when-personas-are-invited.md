@@ -21,4 +21,4 @@ affects: [BA-148, BA-149]
 
 **Proposed answer.** C.
 
-**Decision.** Waiting for the owner.
+**Decision.** Option C.
