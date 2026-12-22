@@ -1,4 +1,4 @@
-// ST-003-006 Describe a PR from its increment: test results from the four sources the owner asked for (OQ-026).
+// ST-024 Describe a PR from its increment: test results from the four sources the owner asked for (OQ-026).
 // 1 a report file uploaded, 2 a test command SpecGait runs, 3 a result recorded by hand, 4 an LLM agent's report.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,7 +27,7 @@ const writes = (file: string, text: string) => [
   `require("fs").writeFileSync(${JSON.stringify(file)}, ${JSON.stringify(text)})`,
 ];
 
-describe("ST-003-006 Test results reach SpecGait (OQ-026)", () => {
+describe("ST-024 Test results reach SpecGait (OQ-026)", () => {
   it("OQ-026 Q2 a test is matched by the ID its name starts with", () => {
     expect(idOf("BA-003-006-001 lists the items")).toBe("BA-003-006-001");
     expect(idOf("EV-044: passes")).toBe("EV-044");

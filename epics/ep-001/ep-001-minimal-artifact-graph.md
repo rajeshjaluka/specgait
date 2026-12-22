@@ -44,17 +44,17 @@ An artifact keeps its identity across versions, while each version is immutable.
 
 | ID | Story | Constraint it targets |
 | --- | --- | --- |
-| ST-001-001 | Create and version artifacts | Identity and immutability |
-| ST-001-002 | Link artifacts with typed links | Valid relationships |
-| ST-001-003 | Manage the status lifecycle | Allowed transitions |
-| ST-001-004 | Approve versions through gates | Group and quorum rules |
-| ST-001-005 | Mark downstream artifacts stale | Change impact |
-| ST-001-006 | Trace and report coverage | Traceability and readiness |
-| ST-001-007 | Keep an append-only history | Integrity of the record |
+| ST-001 | Create and version artifacts | Identity and immutability |
+| ST-002 | Link artifacts with typed links | Valid relationships |
+| ST-003 | Manage the status lifecycle | Allowed transitions |
+| ST-004 | Approve versions through gates | Group and quorum rules |
+| ST-005 | Mark downstream artifacts stale | Change impact |
+| ST-006 | Trace and report coverage | Traceability and readiness |
+| ST-007 | Keep an append-only history | Integrity of the record |
 
 ## Scope boundaries (Step 1.5)
 
-Non-functional requirements are NFR-001 to NFR-006 in this folder.
+Non-functional requirements are NFR-001 to NFR-006 in `nfrs/`.
 
 Out of scope:
 
@@ -63,7 +63,7 @@ Out of scope:
 - Notifications and integrations, including import from existing trackers
 - Regulated-domain features such as validation records and retention rules
 - Multiple organizations and permissions beyond approval-group membership
-- Search and reporting beyond the traces and reports in ST-001-006
+- Search and reporting beyond the traces and reports in ST-006
 
 Later epics, now that the core is domain-neutral: workflow definition (steps, input and output slots, types), connector contract, review and feedback capture, and runs and data flow. They wait on two open decisions in `docs/workflow.md`: executor or system of record, and a second, non-software workflow to test the abstraction.
 

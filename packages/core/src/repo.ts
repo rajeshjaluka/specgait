@@ -210,7 +210,7 @@ export class FileRepo implements Repo {
     return "000";
   }
 
-  /** Refuses a link whose target is missing or whose type pair the workflow does not allow (BA-001-002-002). */
+  /** Refuses a link whose target is missing or whose type pair the workflow does not allow (BA-006). */
   private checkLink(snap: Snapshot, fromType: string, link: LinkType, to: string): ArtifactState {
     checkId(to, "target");
     if (!LINK_TYPES.includes(link)) {
@@ -230,7 +230,7 @@ export class FileRepo implements Repo {
     return target;
   }
 
-  /** A derives_from path from start to goal, if any (for cycle checks, BA-001-002-003). */
+  /** A derives_from path from start to goal, if any (for cycle checks, BA-007). */
   private derivesPath(snap: Snapshot, start: string, goal: string): string[] | undefined {
     const previous = new Map<string, string>();
     const queue = [start];
@@ -288,7 +288,7 @@ export class FileRepo implements Repo {
     appendHistory(source.stored.folder, { ...actorFields(actor), action: "unlinked", link: type, target: to });
   }
 
-  /** BA-001-002-005: a non-root artifact needs a derives_from link before it can be approved. */
+  /** BA-009: a non-root artifact needs a derives_from link before it can be approved. */
   requireParent(snap: Snapshot, state: ArtifactState): void {
     if (snap.workflow.isRoot(state.type)) return;
     if (state.links.some((l) => l.type === "derives_from")) return;
@@ -381,7 +381,7 @@ export class FileRepo implements Repo {
     return this.load().get(id).stored.entries;
   }
 
-  /** Draft to proposed (BA-001-003-001). The owner or an agent may submit, as docs/workflow.md allows for drafts. */
+  /** Draft to proposed (BA-011). The owner or an agent may submit, as docs/workflow.md allows for drafts. */
   async submit(id: string, actor: Actor): Promise<ArtifactRef> {
     const snap = this.load();
     const state = snap.get(id);
@@ -396,8 +396,8 @@ export class FileRepo implements Repo {
     return ref(this.load().get(id));
   }
   /**
-   * Approve, return or park (ST-001-004). Agents never decide (BA-001-004-005). A vote is recorded with the
-   * policy and membership in force (BA-001-004-007); the tally is recomputed now, and only the vote that
+   * Approve, return or park (ST-004). Agents never decide (BA-020). A vote is recorded with the
+   * policy and membership in force (BA-022); the tally is recomputed now, and only the vote that
    * completes the quorum carries quorum_met (DS-005 v3). The owner may park their own draft directly.
    */
   async decide(id: string, input: DecideInput): Promise<DecideResult> {
@@ -463,7 +463,7 @@ export class FileRepo implements Repo {
       counted,
     });
     const { met, shortRoles } = tally(group, votes, action);
-    // Staleness spreads only when a new baseline replaces an earlier one (ST-001-005).
+    // Staleness spreads only when a new baseline replaces an earlier one (ST-005).
     const replacesBaseline = state.versions.some((v) => v.status === "approved" || v.status === "stale");
     record(
       state,
@@ -479,7 +479,7 @@ export class FileRepo implements Repo {
     return { artifact: ref(state), outcome, counted, quorumMet: met, shortRoles, markedStale };
   }
 
-  /** Records a marked_stale entry on each dependent of id's new baseline (BA-001-005-001, BA-001-005-002). */
+  /** Records a marked_stale entry on each dependent of id's new baseline (BA-026, BA-027). */
   private markStale(snap: Snapshot, id: string, actor: Actor): ArtifactRef[] {
     const marks = staleMarks(snap, id);
     for (const mark of marks) {
@@ -499,7 +499,7 @@ export class FileRepo implements Repo {
   }
 
   /**
-   * Parked to draft, by the owner only (BA-001-003-005). Earlier outcomes and feedback stay in history;
+   * Parked to draft, by the owner only (BA-015). Earlier outcomes and feedback stay in history;
    * the version keeps its number so the review record stays attached to it.
    */
   async reactivate(id: string, actor: Actor): Promise<ArtifactRef> {
@@ -520,7 +520,7 @@ export class FileRepo implements Repo {
   }
   /**
    * A stale version is unaffected: when the gate's group meets quorum on confirmations, it returns to approved
-   * with no new content (BA-001-005-004). Confirming spreads no staleness, because nothing changed.
+   * with no new content (BA-029). Confirming spreads no staleness, because nothing changed.
    */
   async confirm(id: string, role: string, actor: Actor): Promise<DecideResult> {
     const snap = this.load();
@@ -565,7 +565,7 @@ export class FileRepo implements Repo {
     };
   }
 
-  /** What approving a new version of id would mark stale. Writes nothing (BA-001-005-006). */
+  /** What approving a new version of id would mark stale. Writes nothing (BA-031). */
   async impact(id: string): Promise<StaleMark[]> {
     const snap = this.load();
     snap.get(id);
@@ -628,7 +628,7 @@ export class FileRepo implements Repo {
   async readiness(epicIds: string[]): Promise<ReadinessResult> {
     return reports.readiness(this.load(), epicIds);
   }
-  /** The approval records for one version, as recorded at the time (BA-001-004-007). */
+  /** The approval records for one version, as recorded at the time (BA-022). */
   async approvals(id: string, version: number): Promise<ApprovalRecord[]> {
     return this.load()
       .get(id)
@@ -645,13 +645,13 @@ export class FileRepo implements Repo {
       }));
   }
 
-  /** Artifacts whose latest version is parked (BA-001-004-010). */
+  /** Artifacts whose latest version is parked (BA-025). */
   async parked(): Promise<ArtifactRef[]> {
     return [...this.load().artifacts.values()].filter((a) => latest(a).status === "parked").map((a) => ref(a));
   }
   /** Re-reads every artifact from disk and reports tampering, broken chains, schema problems and likely secrets. */
   // EP-003 (DS-008 version 2): built story by story in Sprint 002; their tests are pending until then.
-  /** The settings of the approved workflow version in force (BA-003-002-001 to -004, ADR-005). */
+  /** The settings of the approved workflow version in force (BA-097 to -004, ADR-005). */
   async settings(): Promise<SettingsResult> {
     const snap = this.load();
     const source = snap.workflow.source;
@@ -659,9 +659,9 @@ export class FileRepo implements Repo {
     return { workflow: ref(snap.get(source.id), source.version), ...snap.workflow.settings() };
   }
   /**
-   * Creates an INC draft implementing exactly the named approved items (BA-003-003-001, -002). An epic expands to
-   * its approved stories not yet implemented by a merged increment (BA-003-003-003). If an item is already in an
-   * open increment, the new one joins that stack as its next part (BA-003-003-004).
+   * Creates an INC draft implementing exactly the named approved items (BA-101, -002). An epic expands to
+   * its approved stories not yet implemented by a merged increment (BA-103). If an item is already in an
+   * open increment, the new one joins that stack as its next part (BA-104).
    */
   async createIncrement(input: {
     implements?: string[];
@@ -753,7 +753,7 @@ export class FileRepo implements Repo {
     };
   }
 
-  /** The approved sprint scope covering the items' epic, so the increment has a parent (BA-001-002-005). */
+  /** The approved sprint scope covering the items' epic, so the increment has a parent (BA-009). */
   private sprintScopeFor(snap: Snapshot, items: string[]): string | undefined {
     const epics = new Set<string>();
     const queue = [...items];
@@ -779,8 +779,8 @@ export class FileRepo implements Repo {
       .at(-1);
   }
   /**
-   * propose writes plan.yaml (BA-003-004-001, -002, -004); check re-checks an edited plan and changes nothing; save
-   * checks, then creates one INC draft per entry, split into a stack where marked (BA-003-004-003).
+   * propose writes plan.yaml (BA-105, -002, -004); check re-checks an edited plan and changes nothing; save
+   * checks, then creates one INC draft per entry, split into a stack where marked (BA-107).
    */
   async planIncrements(sprintId: string, mode: "propose" | "check" | "save", actor: Actor): Promise<PlanResult> {
     const snap = this.load();
@@ -821,7 +821,7 @@ export class FileRepo implements Repo {
     return result(true, saved);
   }
 
-  /** Turns an increment into a stack: a new increment for the rest that follows it (BA-003-004-005). */
+  /** Turns an increment into a stack: a new increment for the rest that follows it (BA-109). */
   async splitIncrement(id: string, actor: Actor): Promise<IncrementResult> {
     const snap = this.load();
     const state = snap.get(id);
@@ -839,7 +839,7 @@ export class FileRepo implements Repo {
     return this.createIncrement({ implements: items, branch, actor, follows: tail });
   }
   /**
-   * Records why an increment may exceed the review-size budget (BA-003-005-004) as a reason_recorded history line,
+   * Records why an increment may exceed the review-size budget (BA-114) as a reason_recorded history line,
    * so it can be given at any time, including during review (the owner's choice, Dec 17, 2026). The latest one counts.
    */
   async setIncrementReason(id: string, reason: string, actor: Actor): Promise<void> {
@@ -856,7 +856,7 @@ export class FileRepo implements Repo {
     });
   }
   /**
-   * Counts an increment's changed lines against the team budget (BA-003-005-001 to -005). Without an ID it uses the
+   * Counts an increment's changed lines against the team budget (BA-111 to -005). Without an ID it uses the
    * open increment recorded for the current branch. Each part of a stack is counted from the part before it.
    */
   async incrementSize(id?: string, base?: string): Promise<SizeResult> {
@@ -997,7 +997,7 @@ export class FileRepo implements Repo {
       .at(-1);
   }
   /**
-   * The pull request description (BA-003-006-001 to -003): items with titles, who raised its issues, the tests and
+   * The pull request description (BA-116 to -003): items with titles, who raised its issues, the tests and
    * evals that verify them, and the size against the budget with any reason, under the repository's template headings.
    */
   async describeIncrement(id?: string): Promise<{ increment: string; markdown: string }> {
@@ -1021,12 +1021,12 @@ export class FileRepo implements Repo {
     const markdown = describe({ snap, root: this.path, increment: incId, size, commit });
     return { increment: incId, markdown };
   }
-  /** Remote branches whose work is on the default branch, and those kept with the reason (BA-003-001-003/004). */
+  /** Remote branches whose work is on the default branch, and those kept with the reason (BA-094/004). */
   async branches(): Promise<BranchesResult> {
     return branchReport(await GitCli.open(this.path));
   }
   /**
-   * Deletes the named remote branches (BA-003-001-003). Refuses an agent (EV-035) and anyone who is neither a
+   * Deletes the named remote branches (BA-094). Refuses an agent (EV-035) and anyone who is neither a
    * branch's author nor a developer-group member (OQ-021); deletes nothing unless every name is offered (T-13).
    */
   async deleteBranches(names: string[], actor: Actor): Promise<BranchesResult> {
@@ -1059,12 +1059,12 @@ export class FileRepo implements Repo {
     for (const name of names) await git.deleteRemoteBranch(name);
     return { ...report, offered: report.offered.filter((b) => !names.includes(b.branch)), deleted: [...names] };
   }
-  /** Switches to the default branch, pulls and prunes deleted remote branches (BA-003-001-005). */
+  /** Switches to the default branch, pulls and prunes deleted remote branches (BA-096). */
   async sync(): Promise<SyncResult> {
     return (await GitCli.open(this.path)).syncDefault();
   }
   /**
-   * Records an issue against the artifacts it affects (BA-003-007-001): one ISS draft per gate group, each later
+   * Records an issue against the artifacts it affects (BA-119): one ISS draft per gate group, each later
    * one joined to the first by shares_cause (the issue policy, ADR-007). An agent may record an issue.
    */
   async newIssue(input: NewIssueInput): Promise<ArtifactRef[]> {
@@ -1139,7 +1139,7 @@ const SECRET_PATTERNS: [string, RegExp][] = [
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
 ];
 
-/** The checks for one artifact folder, as read from disk (ST-001-007, DS-004 T-1, T-3, T-8). */
+/** The checks for one artifact folder, as read from disk (ST-007, DS-004 T-1, T-3, T-8). */
 export function checkArtifact(artifact: StoredArtifact): CheckResult["problems"] {
   const id = artifact.id;
   const problems: CheckResult["problems"] = [];

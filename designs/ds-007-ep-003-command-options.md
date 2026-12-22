@@ -15,7 +15,7 @@ EP-003 has no screens, so Phase 3 uses the non-UI variant, as EP-001 did with DS
 
 Most of the shape is already fixed by the approved spec and ideas:
 
-- Settings live in the workflow definition, so a change is a new version with history and the FND-003 gate (BA-003-002-004). No new settings store.
+- Settings live in the workflow definition, so a change is a new version with history and the FND-003 gate (BA-100). No new settings store.
 - The size check warns and never blocks (OQ-016), so it always exits 0 unless git fails.
 - Git only (OQ-018). No host token (NFR-013).
 - Every new command keeps the Sprint 001 conventions: `--json` envelope, snake_case keys, exit codes 0 to 4.
@@ -27,14 +27,14 @@ Three choices remained. Each one changes what users type, so they were the owner
 **Option A: a group per new area, issues through the generic `new`.** (Recommended)
 
 ```
-specgait increment new --implements ST-003-002 ST-003-007
+specgait increment new --implements ST-020 ST-025
 specgait increment plan SPR-002
 specgait increment split INC-012 --parts 2
 specgait increment size [INC-012] [--base origin/main]
 specgait increment describe INC-012
 specgait branches [--delete]
 specgait sync
-specgait new issue "Coverage misses parked stories" --affects BA-001-006-003
+specgait new issue "Coverage misses parked stories" --affects BA-035
 ```
 
 - Groups the increment commands so `specgait increment --help` shows them together.
@@ -44,20 +44,20 @@ specgait new issue "Coverage misses parked stories" --affects BA-001-006-003
 **Option B: flat verbs.**
 
 ```
-specgait group ST-003-002 ST-003-007
+specgait group ST-020 ST-025
 specgait plan SPR-002
 specgait split INC-012 --parts 2
 specgait size [INC-012]
 specgait describe INC-012
 specgait branches [--delete]
 specgait sync
-specgait new issue "..." --affects BA-001-006-003
+specgait new issue "..." --affects BA-035
 ```
 
 - Shorter to type.
 - `plan`, `size` and `describe` read as if they apply to any artifact, which they do not, and they take names a later epic may want.
 
-## Choice 2: how a person adjusts a proposed plan (BA-003-004-003)
+## Choice 2: how a person adjusts a proposed plan (BA-107)
 
 **Option A: the plan is a file the person edits.** (Recommended)
 
@@ -75,7 +75,7 @@ specgait increment plan SPR-002 --save   # writes one INC draft per entry
 
 ```
 specgait increment plan SPR-002
-specgait increment plan SPR-002 --join 2,3 --move ST-003-006:1 --save
+specgait increment plan SPR-002 --join 2,3 --move ST-024:1 --save
 ```
 
 - Nothing to clean up if the plan is abandoned.

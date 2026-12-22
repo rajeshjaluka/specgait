@@ -1,4 +1,4 @@
-// The pull request description (ST-003-006, DS-008 §2): the increment's items, who raised its issues, the tests
+// The pull request description (ST-024, DS-008 §2): the increment's items, who raised its issues, the tests
 // that verify them and the size result, under the repository's own template headings.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";

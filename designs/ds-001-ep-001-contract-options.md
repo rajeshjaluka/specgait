@@ -21,10 +21,10 @@ One file per artifact, as today. The header holds the current version. Every act
 
 ```
 specgait new story "Create and version artifacts" --parent EP-001
-specgait save ST-001-001            # after editing the file
-specgait submit ST-001-001
-specgait approve ST-001-001 --role business-user
-specgait show ST-001-001@1          # earlier version, read from git
+specgait save ST-001            # after editing the file
+specgait submit ST-001
+specgait approve ST-001 --role business-user
+specgait show ST-001@1          # earlier version, read from git
 ```
 
 - Pull request diffs show exactly what changed in a version.
@@ -37,9 +37,9 @@ Each artifact is a folder. Each version is an immutable file (`v1.md`, `v2.md`, 
 
 ```
 specgait new story "Create and version artifacts" --parent EP-001   # writes v1.md and history.jsonl
-specgait edit ST-001-001        # copies the latest version to draft.md to work on
-specgait save ST-001-001        # freezes draft.md as v2.md
-specgait show ST-001-001@1      # reads v1.md
+specgait edit ST-001        # copies the latest version to draft.md to work on
+specgait save ST-001        # freezes draft.md as v2.md
+specgait show ST-001@1      # reads v1.md
 ```
 
 - Every version stays readable without git, and no saved version can change without its hash failing.

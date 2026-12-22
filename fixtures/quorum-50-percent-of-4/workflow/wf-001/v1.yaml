@@ -5,7 +5,7 @@ version: 1
 owner: rajeshjaluka
 # WF-001, the workflow definition for software engineering (DS-002 section 2, ADR-005; schema: schemas/v1/specgait-v1.schema.json).
 # A versioned artifact: change it with specgait edit, save, submit and a tech-lead approval. Only the latest approved version is in force.
-# Each artifact is a folder named by its lowercase ID inside its type's folder, for example epics/ep-001/stories/st-001-001.
+# Each artifact is a folder named by its lowercase ID inside its type's folder, for example stories/st-042. Every type is numbered on its own (EP-004, OQ-027), so an ID never changes when an artifact moves.
 # Approval groups come from FND-003. APR and RUN records are not here: the tool records approvals and runs in history.
 name: software-engineering
 schema_version: 1
@@ -13,22 +13,22 @@ description: The nine-phase AI-assisted software engineering workflow in docs/wo
 types:
   foundation: { prefix: FND, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: foundation }
   epic: { prefix: EP, id_levels: 1, gate: { phase: "1", group: business-user }, folder: epics }
-  story: { prefix: ST, id_levels: 2, numbered_within: epic, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/stories" }
-  assertion: { prefix: BA, id_levels: 3, numbered_within: story, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}/assertions" }
-  nfr: { prefix: NFR, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
-  open-question: { prefix: OQ, id_levels: 1, gate: { phase: "1", group: business-user }, folder: "epics/ep-{epic}" }
-  idea: { prefix: IDEA, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "epics/ep-{epic}" }
+  story: { prefix: ST, id_levels: 1, gate: { phase: "1", group: business-user }, folder: stories }
+  assertion: { prefix: BA, id_levels: 1, gate: { phase: "1", group: business-user }, folder: assertions }
+  nfr: { prefix: NFR, id_levels: 1, gate: { phase: "1", group: business-user }, folder: nfrs }
+  open-question: { prefix: OQ, id_levels: 1, gate: { phase: "1", group: business-user }, folder: open-questions }
+  idea: { prefix: IDEA, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: ideas }
   spike: { prefix: SPK, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "spikes/spk-{number}" }
   sprint-scope: { prefix: SPR, id_levels: 1, gate: { phase: "2", group: business-and-developer }, folder: "sprints/sprint-{number}" }
   design: { prefix: DS, id_levels: 1, gate: { phase: "3", group: business-and-developer }, folder: designs }
   adr: { prefix: ADR, id_levels: 1, gate: { phase: "4", group: developer }, folder: adrs }
-  eval: { prefix: EV, id_levels: 1, gate: { phase: "5", group: developer }, folder: "epics/ep-{epic}/evals" }
+  eval: { prefix: EV, id_levels: 1, gate: { phase: "5", group: developer }, folder: evals }
   increment: { prefix: INC, id_levels: 1, gate: { phase: "6", group: developer }, folder: increments }
   release: { prefix: REL, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: releases }
   signal: { prefix: SIG, id_levels: 1, gate: { phase: "8", group: release-owner }, folder: signals }
   workflow: { prefix: WF, id_levels: 1, gate: { phase: "0", group: tech-lead }, folder: workflow }
-  # An issue is reviewed by the gate group of what it affects (ADR-007, OQ-017); filed under that artifact's epic.
-  issue: { prefix: ISS, id_levels: 1, gate: { phase: any, from: affects }, folder: "epics/ep-{epic}/issues" }
+  # An issue is reviewed by the gate group of what it affects (ADR-007, OQ-017); filed in issues/ (OQ-028).
+  issue: { prefix: ISS, id_levels: 1, gate: { phase: any, from: affects }, folder: issues }
 links:
   derives_from:
     spreads_staleness: true

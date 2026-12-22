@@ -5,9 +5,9 @@ title: sax for reading JUnit XML test reports
 version: 1
 status: proposed
 owner: rajeshjaluka
-derives_from: [OQ-026, ST-003-006]
+derives_from: [OQ-026, ST-024]
 governed_by: [FND-001, FND-004]
-drivers: [BA-003-006-002, EV-044]
+drivers: [BA-117, EV-044]
 decision: read JUnit XML test reports with sax 1.8.1 in strict mode, pinned exactly, typed by a local declaration file
 alternatives: [fast-xml-parser, saxes, "@xmldom/xmldom", txml, a hand-written parser]
 reversibility: high

@@ -1,4 +1,4 @@
-// ST-001-004 Approve versions through gates
+// ST-004 Approve versions through gates
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GROUPS, group } from "./support/fixture-writer.ts";
@@ -19,8 +19,8 @@ async function proposedEpic(
 
 const bu = (...names: string[]) => names.map((n) => `${n} (business-user)`);
 
-describe("ST-001-004 Approve versions through gates", () => {
-  it("BA-001-004-001 rejects a quorum that is zero, negative, larger than the group, or a percentage outside 1 to 100", async () => {
+describe("ST-004 Approve versions through gates", () => {
+  it("BA-016 rejects a quorum that is zero, negative, larger than the group, or a percentage outside 1 to 100", async () => {
     for (const quorum of [0, -1, 3, "0%", "101%"]) {
       await refused(
         emptyRepo({ ...DEFAULT_GROUPS, "business-user": group(bu("ann", "ben"), quorum) }),
@@ -29,7 +29,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     }
   });
 
-  it("BA-001-004-002 approves when N distinct members have approved under a numeric overall quorum", async () => {
+  it("BA-017 approves when N distinct members have approved under a numeric overall quorum", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben", "cy"), 2);
     await approve(repo, id, "ann", "business-user");
     expect(await statusOf(repo, id)).toBe("proposed");
@@ -37,7 +37,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(repo, id)).toBe("approved");
   });
 
-  it("BA-001-004-003 approves when approvals reach P percent of the group, rounded up", async () => {
+  it("BA-018 approves when approvals reach P percent of the group, rounded up", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben", "cy"), "50%");
     await approve(repo, id, "ann", "business-user");
     expect(await statusOf(repo, id)).toBe("proposed");
@@ -45,7 +45,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(repo, id)).toBe("approved");
   });
 
-  it("BA-001-004-004 applies a per-role quorum to each role and names each role that is short", async () => {
+  it("BA-019 applies a per-role quorum to each role and names each role that is short", async () => {
     const { repo, id } = await proposedEpic(["dan (developer)", "bea (business-user)"], 1, "per_role");
     const result = await approve(repo, id, "dan", "developer");
     expect(result.quorumMet).toBe(false);
@@ -53,7 +53,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(repo, id)).toBe("proposed");
   });
 
-  it("BA-001-004-005 refuses approval by a non-member or by an agent", async () => {
+  it("BA-020 refuses approval by a non-member or by an agent", async () => {
     const { repo, id } = await proposedEpic(bu("ann"), 1);
     await refused(approve(repo, id, "mallory", "business-user"), "not_a_member");
     await refused(
@@ -63,7 +63,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(repo, id)).toBe("proposed");
   });
 
-  it("BA-001-004-006 counts a member who approves twice only once", async () => {
+  it("BA-021 counts a member who approves twice only once", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben"), 2);
     await approve(repo, id, "ann", "business-user");
     const again = await approve(repo, id, "ann", "business-user");
@@ -71,7 +71,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(repo, id)).toBe("proposed");
   });
 
-  it("BA-001-004-007 shows approver, time, version, quorum policy, membership and evidence, unchanged by later membership changes", async () => {
+  it("BA-022 shows approver, time, version, quorum policy, membership and evidence, unchanged by later membership changes", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben"), 1);
     await repo.decide(id, { outcome: "approve", role: "business-user", evidence: ["PR #1"], actor: user("ben") });
     const [record] = await repo.approvals(id, 1);
@@ -97,7 +97,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect((await repo.approvals(id, 1))[0]?.membership).toEqual(["ann", "ben"]);
   });
 
-  it("BA-001-004-008 stores return feedback against the version, refuses a return without feedback, and sends it to draft at quorum", async () => {
+  it("BA-023 stores return feedback against the version, refuses a return without feedback, and sends it to draft at quorum", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben", "cy"), 2);
     await refused(repo.decide(id, { outcome: "return", role: "business-user", actor: user("ann") }), "invalid_field");
     await repo.decide(id, { outcome: "return", role: "business-user", feedback: "Name the owner", actor: user("ann") });
@@ -115,7 +115,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(returns[1]?.attachment).toBe("notes.md");
   });
 
-  it("BA-001-004-009 records but does not count the owner's approval in a larger group; counts it in a group of one", async () => {
+  it("BA-024 records but does not count the owner's approval in a larger group; counts it in a group of one", async () => {
     const big = await proposedEpic(bu("ann", "ben"), 1, "overall", "ann");
     const own = await approve(big.repo, big.id, "ann", "business-user");
     expect(own.counted).toBe(false);
@@ -126,7 +126,7 @@ describe("ST-001-004 Approve versions through gates", () => {
     expect(await statusOf(solo.repo, solo.id)).toBe("approved");
   });
 
-  it("BA-001-004-010 parks at quorum with reasons stored, lists it as parked, never stale; the owner may park their own draft", async () => {
+  it("BA-025 parks at quorum with reasons stored, lists it as parked, never stale; the owner may park their own draft", async () => {
     const { repo, id } = await proposedEpic(bu("ann", "ben"), 2);
     await repo.decide(id, { outcome: "park", role: "business-user", reason: "Budget", actor: user("ann") });
     expect(await statusOf(repo, id)).toBe("proposed");

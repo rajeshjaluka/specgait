@@ -1,4 +1,4 @@
-// ST-003-007 Record an issue against an artifact (ADR-007). Active since its build pull request (DS-010).
+// ST-025 Record an issue against an artifact (ADR-007). Active since its build pull request (DS-010).
 import { describe, expect, it } from "vitest";
 import { sprintFor, storyWith } from "./support/ep003.ts";
 import { gitRepo } from "./support/git-repo.ts";
@@ -38,8 +38,8 @@ async function changedFor(repo: Awaited<ReturnType<typeof assertionAndAdr>>["rep
   return id;
 }
 
-describe("ST-003-007 Record an issue against an artifact", () => {
-  it("BA-003-007-001 records an ISS draft with an affects link, one issue per gate joined by shares_cause", async () => {
+describe("ST-025 Record an issue against an artifact", () => {
+  it("BA-119 records an ISS draft with an affects link, one issue per gate joined by shares_cause", async () => {
     const { repo, assertion, adr } = await assertionAndAdr();
     const one = await repo.newIssue({
       title: "Wrong limit",
@@ -63,7 +63,7 @@ describe("ST-003-007 Record an issue against an artifact", () => {
     expect(second.parents.filter((l) => l.type === "affects")).toHaveLength(1);
   });
 
-  it("BA-003-007-002 an issue is reviewed by the gate group of the artifact it affects", async () => {
+  it("BA-120 an issue is reviewed by the gate group of the artifact it affects", async () => {
     const { repo, assertion } = await assertionAndAdr();
     const [issue] = await repo.newIssue({
       title: "I",
@@ -78,7 +78,7 @@ describe("ST-003-007 Record an issue against an artifact", () => {
     expect(result.artifact.status).toBe("approved");
   });
 
-  it("BA-003-007-003 an increment can implement an approved issue, and the next version links back to it", async () => {
+  it("BA-121 an increment can implement an approved issue, and the next version links back to it", async () => {
     const { repo, assertion } = await assertionAndAdr();
     const [issue] = await repo.newIssue({
       title: "I",
@@ -98,7 +98,7 @@ describe("ST-003-007 Record an issue against an artifact", () => {
     expect((await repo.show(assertion)).parents).toContainEqual({ type: "caused_by", id });
   });
 
-  it("BA-003-007-004 tracing an artifact changed for an issue shows the issue and its affects link", async () => {
+  it("BA-122 tracing an artifact changed for an issue shows the issue and its affects link", async () => {
     const { repo, assertion } = await assertionAndAdr();
     const id = await changedFor(repo, assertion);
     const up = await repo.trace(assertion, "up");

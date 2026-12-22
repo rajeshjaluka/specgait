@@ -245,7 +245,7 @@ export function writeGraphBasic(root: string): void {
 }
 
 /**
- * EP-001 and ST-001-001 approved, and BA-001-001-001 proposed at version 1 and owned by `owner`.
+ * EP-001 and ST-001 approved, and BA-001 proposed at version 1 and owned by `owner`.
  * `businessUsers` replaces the business-user group, which gates assertions.
  */
 export function writeProposedAssertion(root: string, businessUsers: GroupConfig, owner = OWNER): void {

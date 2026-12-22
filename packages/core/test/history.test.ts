@@ -1,14 +1,15 @@
-// ST-001-007 Keep an append-only history, and the ADR-002 merge driver
+// ST-007 Keep an append-only history, and the ADR-002 merge driver
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { mergeHistory } from "@specgait/core";
 import { describe, expect, it } from "vitest";
 import { agent, approve, approvedChain, codeOf, emptyRepo, RJ, saveContent } from "./support/helpers.ts";
 
-const assertionHistory = (path: string) => join(path, "epics/ep-001/assertions/ba-001-001-001/history.jsonl");
+// Created through the engine with WF-001, which numbers every type on its own (version 5, EP-004).
+const assertionHistory = (path: string) => join(path, "assertions/ba-001/history.jsonl");
 
-describe("ST-001-007 Keep an append-only history", () => {
-  it("BA-001-007-001 records actor, time, action and the version affected for every kind of action", async () => {
+describe("ST-007 Keep an append-only history", () => {
+  it("BA-037 records actor, time, action and the version affected for every kind of action", async () => {
     const repo = await emptyRepo();
     const { story, assertion } = await approvedChain(repo);
     await saveContent(repo, assertion, "v2");
@@ -37,19 +38,17 @@ describe("ST-001-007 Keep an append-only history", () => {
     }
   });
 
-  it("BA-001-007-002 detects an edited or deleted history line", async () => {
+  it("BA-038 detects an edited or deleted history line", async () => {
     const repo = await emptyRepo();
     await approvedChain(repo);
     const file = assertionHistory(repo.path);
     const lines = readFileSync(file, "utf8").trimEnd().split("\n");
     writeFileSync(file, `${[lines[0], ...lines.slice(2)].join("\n")}\n`);
     const result = await repo.check();
-    expect(result.problems).toContainEqual(
-      expect.objectContaining({ id: "BA-001-001-001", code: "history_chain_broken" }),
-    );
+    expect(result.problems).toContainEqual(expect.objectContaining({ id: "BA-001", code: "history_chain_broken" }));
   });
 
-  it("BA-001-007-003 lists history in time order, marking user or agent", async () => {
+  it("BA-039 lists history in time order, marking user or agent", async () => {
     const repo = await emptyRepo();
     const { assertion } = await approvedChain(repo);
     await saveContent(repo, assertion, "agent edit", agent("1.3"));
@@ -60,7 +59,7 @@ describe("ST-001-007 Keep an append-only history", () => {
     expect(history[0]?.kind).toBe("user");
   });
 
-  it("BA-001-007-004 records the agent's identity and the workflow step", async () => {
+  it("BA-040 records the agent's identity and the workflow step", async () => {
     const repo = await emptyRepo();
     const epic = await repo.create({ type: "epic", title: "E", owner: RJ.name, actor: agent("1.1") });
     expect((await repo.history(epic.id))[0]).toMatchObject({ kind: "agent", agent: "claude-code", step: "1.1" });

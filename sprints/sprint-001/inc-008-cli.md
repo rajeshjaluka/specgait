@@ -6,7 +6,7 @@ version: 1
 status: approved
 owner: rajeshjaluka
 derives_from: [SPR-001]
-implements: [ST-001-001, ST-001-002, ST-001-003, ST-001-004, ST-001-005, ST-001-006, ST-001-007]
+implements: [ST-001, ST-002, ST-003, ST-004, ST-005, ST-006, ST-007]
 governed_by: [FND-001, DS-002, DS-005, DS-006]
 ---
 

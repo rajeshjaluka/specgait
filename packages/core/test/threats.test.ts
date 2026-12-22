@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { REPO_ROOT, sha256, writeBaseRepo } from "./support/fixture-writer.ts";
 import { agent, approvedChain, codeOf, emptyRepo, fromFixture, RJ, refused, tempDir } from "./support/helpers.ts";
 
-const historyOf = (root: string) => join(root, "epics/ep-001/assertions/ba-001-001-001/history.jsonl");
+// Created through the engine with WF-001, which numbers every type on its own (version 5, EP-004).
+const historyOf = (root: string) => join(root, "assertions/ba-001/history.jsonl");
 
 describe("DS-004 threats", () => {
   it("T-1 an agent cannot record an approval, even by naming a person as the actor through its environment", async () => {
@@ -33,7 +34,7 @@ describe("DS-004 threats", () => {
   it("T-3 an edited version file is caught by check with hash_mismatch", async () => {
     const repo = await emptyRepo();
     await approvedChain(repo);
-    const file = join(repo.path, "epics/ep-001/assertions/ba-001-001-001/v1.md");
+    const file = join(repo.path, "assertions/ba-001/v1.md");
     writeFileSync(file, `${readFileSync(file, "utf8")}tampered\n`);
     expect((await repo.check()).problems).toContainEqual(expect.objectContaining({ code: "hash_mismatch" }));
   });

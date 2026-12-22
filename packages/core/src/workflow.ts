@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS = {
   exclude: ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "linguist-generated"],
 };
 
-/** Refuses a bad settings value with invalid_setting, naming what is allowed (BA-003-002-003, EV-038). */
+/** Refuses a bad settings value with invalid_setting, naming what is allowed (BA-099, EV-038). */
 export function checkSettings(raw: unknown, where: string): void {
   const increments = (raw as RawWorkflow | undefined)?.settings?.increments as Record<string, unknown> | undefined;
   if (increments === undefined || increments === null) return;
@@ -162,7 +162,7 @@ export class Workflow {
     return this.raw.links[link]?.spreads_staleness ?? false;
   }
 
-  /** Allowed "from -> to" pairs for a link type, for messages (BA-001-002-002). */
+  /** Allowed "from -> to" pairs for a link type, for messages (BA-006). */
   allowedPairs(link: LinkType): string[] {
     return (this.raw.links[link]?.allowed ?? []).flatMap((rule) => rule.to.map((to) => `${rule.from} -> ${to}`));
   }

@@ -35,7 +35,8 @@ interface Result {
 const report = JSON.parse(readFileSync(out, "utf8")) as {
   testResults: { name: string; message: string; assertionResults: Result[] }[];
 };
-const PENDING_BLOCK = /^(ST-003-\d{3} |DS-008 EP-003 commands)/;
+// EP-003's stories (ST-019 to ST-025 since the flat IDs of EP-004, OQ-027).
+const PENDING_BLOCK = /^(ST-0(19|2[0-5]) |DS-008 EP-003 commands)/;
 const tests = report.testResults.flatMap((f) => f.assertionResults);
 const pending = tests.filter((t) => t.status === "pending" || t.status === "skipped" || t.status === "todo");
 const outside = pending.filter((t) => !PENDING_BLOCK.test(t.ancestorTitles[0] ?? ""));

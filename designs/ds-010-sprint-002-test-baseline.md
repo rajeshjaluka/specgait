@@ -29,20 +29,20 @@ To make pending tests compile, the library declares the EP-003 operations (`Incr
 
 | Source | Items | Tests | Where | Story |
 | --- | --- | --- | --- | --- |
-| BA-003-001-003 to -005 | 3 | 3 | `branches.test.ts` | ST-003-001 |
-| BA-003-002-001 to -004 | 4 | 4 | `settings.test.ts` | ST-003-002 |
-| BA-003-003-001 to -004 | 4 | 4 | `increments.test.ts` | ST-003-003 |
-| BA-003-004-001 to -006 | 6 | 6 | `increments.test.ts` | ST-003-004 |
-| BA-003-005-001 to -005 | 5 | 5 | `size.test.ts` | ST-003-005 |
-| BA-003-006-001 to -003 | 3 | 3 | `size.test.ts` | ST-003-006 |
-| BA-003-007-001 to -004 | 4 | 4 | `issues.test.ts` | ST-003-007 |
+| BA-094 to -005 | 3 | 3 | `branches.test.ts` | ST-019 |
+| BA-097 to -004 | 4 | 4 | `settings.test.ts` | ST-020 |
+| BA-101 to -004 | 4 | 4 | `increments.test.ts` | ST-021 |
+| BA-105 to -006 | 6 | 6 | `increments.test.ts` | ST-022 |
+| BA-111 to -005 | 5 | 5 | `size.test.ts` | ST-023 |
+| BA-116 to -003 | 3 | 3 | `size.test.ts` | ST-024 |
+| BA-119 to -004 | 4 | 4 | `issues.test.ts` | ST-025 |
 | Evals EV-034, EV-035, EV-037 to EV-046 | 12 | 12 | with their stories | |
 | Threats T-12 to T-16 (DS-009) | 5 | 5 | `branches.test.ts`, `settings.test.ts`, `issues.test.ts` | |
-| NFR-014 size check under 5 s | 1 | 1 | `size.test.ts` | ST-003-005 |
+| NFR-014 size check under 5 s | 1 | 1 | `size.test.ts` | ST-023 |
 | Commands (DS-008) | 13 | 11 tests naming all 13 | `packages/cli/test/cli-ep003.test.ts` | |
 | **Total** | | **58 pending** | | |
 
-Parked items (BA-003-001-001, BA-003-001-002, EV-036) have no tests until they are reactivated.
+Parked items (BA-092, BA-093, EV-036) have no tests until they are reactivated.
 
 ## Thresholds
 

@@ -1,4 +1,4 @@
-// The review-size check (ST-003-005, DS-008 §3): added plus removed lines from the merge base, less excluded
+// The review-size check (ST-023, DS-008 §3): added plus removed lines from the merge base, less excluded
 // paths. Over budget is a warning, never a refusal (OQ-016).
 import type { GitReader } from "./git.ts";
 import type { FileLines, SizeResult } from "./types.ts";
@@ -57,7 +57,7 @@ export async function measure(input: SizeInput): Promise<Omit<SizeResult, "incre
   const largest = [...counted]
     .sort((a, b) => b.added + b.removed - (a.added + a.removed) || a.path.localeCompare(b.path))
     .slice(0, LARGEST);
-  // Git can't tell which story a line belongs to, so each story's share is an even estimate (BA-003-005-003).
+  // Git can't tell which story a line belongs to, so each story's share is an even estimate (BA-113).
   const suggestedSplit =
     over && input.stories.length > 1
       ? input.stories.map((s) => ({ stories: [s], estimatedLines: Math.ceil(changedLines / input.stories.length) }))

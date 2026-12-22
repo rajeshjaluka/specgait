@@ -6,7 +6,7 @@ version: 1
 status: approved
 owner: rajeshjaluka
 derives_from: [IDEA-009]
-verifies: [BA-003-001-003, BA-003-001-004, NFR-015]
+verifies: [BA-094, BA-095, NFR-015]
 ---
 
 # SPK-002 Finding merged branches with git alone
@@ -42,4 +42,4 @@ All 44 branches were checked in 0.7 seconds.
 
 - A squash merge whose conflict was resolved by hand changes the patch, so the branch is kept. That is the safe direction; the report says "work not found on main" and a person can still delete it by hand.
 - After a squash merge, the number of "unmerged commits" is not meaningful (an extra commit after a squash merge showed 3), so the report should say that a branch has work not on the default branch, not count commits.
-- BA-003-001-003 and BA-003-001-004 say "commits ... on the default branch". After a squash merge, the branch's commits are never on the default branch, only their change is, so both assertions and EV-034 need version 2 wording: "whose changes are already on the default branch, whether merged, squashed or rebased".
+- BA-094 and BA-095 say "commits ... on the default branch". After a squash merge, the branch's commits are never on the default branch, only their change is, so both assertions and EV-034 need version 2 wording: "whose changes are already on the default branch, whether merged, squashed or rebased".
