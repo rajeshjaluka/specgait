@@ -34,7 +34,7 @@ The team chooses its AI model (a local model or a SaaS model with its key) and i
 Each can be dropped at review.
 
 1. A sprint band on top: the phase tracker from DS-011, the current step, and who is invited.
-2. A Sprint kickoff page for the Scrum Master: scope, AI model, and who each step invites, step by step (OQ-032).
+2. A Sprint kickoff page for the Scrum Master: scope, and who each step invites, step by step (OQ-032). The model is not chosen here: the team default applies and people switch in the chat (BA-146 v2; per-sprint limits are IDEA-021).
 3. AI changes arrive as suggestions shown beside the section, with Accept and Decline; nothing is applied until the person accepts, and both choices are recorded in history (BA-155, OQ-034, IDEA-018).
 4. The draft counts its template sections filled (BA-153).
 5. "The AI reads" chips show the context sent to the model (ST-035).
@@ -52,7 +52,7 @@ Version 2, after OQ-030 to OQ-034 and the Phase 2 verdicts:
 11. The History tab states the team's draft-versions setting (on save or submit by default) and lets the person compare any AI turn with the draft or restore it; a restore is recorded as a new turn (OQ-031, BA-174).
 12. A banner above the draft says who is editing; one editor at a time, with "Hand over" for the editor and "Ask to edit" for others (OQ-033, BA-170).
 13. The kickoff page sends everyone in the plan a heads-up of when their step opens; the invite itself arrives when the step opens (OQ-032).
-14. Model settings on the kickoff page and under the model picker show the provider, the connector (Anthropic or OpenAI-compatible) and where the key comes from (an environment variable, or none for a local model); the key is read when the AI is called and never saved (OQ-030, IDEA-017).
+14. Team model settings, shown read-only on the kickoff page and under the chat's model picker, show the default model, the provider, the connector (Anthropic or OpenAI-compatible) and where the key comes from (an environment variable, or none for a local model); the key is read when the AI is called and never saved (OQ-030, IDEA-017).
 
 Tweaks on the canvas: the chat on the right or left of the draft, and collaborators as a team icon or a section at the bottom. The "apply AI edits silently" tweak was removed by OQ-034.
 
