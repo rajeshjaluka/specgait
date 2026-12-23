@@ -57,6 +57,7 @@ A team follows one workflow definition, whose steps say which personas they invi
 | ST-036 | Ask the AI for options | Alternatives are compared, and none is lost |
 | ST-037 | Record every AI turn within budget | Attribution and cost stay visible |
 | ST-038 | Draft alongside the other invited personas | People work in parallel, and each one's contribution is visible |
+| ST-039 | Install SpecGait with a local AI model | AI drafting works as soon as SpecGait is installed, with no key or data leaving the server (added Dec 23, 2026) |
 
 ## Scope boundaries (Step 1.5)
 
