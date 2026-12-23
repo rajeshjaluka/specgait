@@ -1,14 +1,14 @@
 ---
 id: BA-155
 type: assertion
-title: AI edits are highlighted until kept
-version: 1
+title: AI suggestions wait for Accept
+version: 2
 status: proposed
 owner: rajeshjaluka
 derives_from: [ST-034]
 governed_by: [FND-001]
 ---
 
-# BA-155 AI edits are highlighted until kept
+# BA-155 AI suggestions wait for Accept
 
-Given sections the AI changed, when the person views the draft, then each changed section is highlighted with Keep and Undo; Undo restores the section's previous text.
+Given suggestions from the AI, when the person views the draft, then each is shown beside its section with Accept and Decline; Accept applies it and Decline drops it, and both are recorded in history (OQ-034).
